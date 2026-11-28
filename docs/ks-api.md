@@ -56,7 +56,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getBrightness` | Brightness from 0 to 1, or null if unavailable. `{}` reads the level controlled by the Screen light. `{"panel": true}` reads current panel brightness. `{"ceiling": true}` reads the adaptive brightness ceiling. Both flags accept booleans and cannot both be true |
 | `getAmbientDisplay` | Boolean indicating whether KS has detected that the device leaves an ambient display lit after screen-off |
 | `getVolume` | Volume percentage from 0 to 100. `{}` reads the master volume, the device's media volume. `{"channel": "media"}`, `"assistant"` or `"intercom"` reads that share of the master volume, as set in KS's Audio Volume settings. `"master"` is also accepted |
-| `getLightLevel` | `{present, lux, live}`. Sensor availability, latest lux reading and whether readings are live. Lux can be null |
+| `getLightLevel` | `{present, lux, live, source}`. Whether a light level is available, the latest lux reading and whether readings are live. `source` is `entity` while KS's Adaptive brightness follows a Home Assistant light sensor, which then stands in for the device's sensor, `sensor` for the device's own sensor and `none` when there is neither. Lux can be null |
 | `getStats` | `{battery, charging, cpu, cpuClock, temp, batteryTemp}`. Battery percentage, external power connected, CPU usage percentage, average CPU clock in MHz, CPU temperature in Celsius and battery temperature in Celsius. Unavailable numeric readings can be null. `cpu` is null on a device that does not let an app measure CPU load. `battery` and `batteryTemp` are null on a device without a battery |
 | `getUptime` | `{app, network}` in seconds. Network is null while offline |
 | `getDashboardState` | `{homeAssistantUrl, startUrl, currentUrl, currentPath}`. Sanitized HTTP/HTTPS URLs and the main WebView path. Fields can be null. See the [dashboard URL guide](dashboard.md) |
@@ -233,7 +233,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `device.power` | `charging`: boolean indicating external power connected |
 | `device.network` | `up`: boolean for the default network |
 | `device.volume` | No additional fields. Fires when the master volume or the media, assistant or intercom share changes. Read `getVolume` for each channel you need |
-| `device.light` | `lux`: ambient light reading |
+| `device.light` | `lux`: ambient light reading. `source`: `sensor` or `entity`, as in `getLightLevel`. Fires again with the new source's reading when the source changes |
 | `device.key` | `key`: Android key name without the `KEYCODE_` prefix, such as `VOLUME_UP`. `code`: Android key code. `scanCode`: hardware scan code. `action`: `down` or `up`. `repeat`: repeat count while held. See [hardware keys](#hardware-keys) |
 | `detection.motion` | No additional fields |
 | `detection.face` | No additional fields |
