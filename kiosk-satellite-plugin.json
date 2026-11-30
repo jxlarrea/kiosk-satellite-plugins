@@ -583,6 +583,25 @@
         "message": "Pairing replaces any earlier pairing of this demo.",
         "confirmLabel": "Pair"
       }
+    },
+    {
+      "id": "storageDownload",
+      "title": "Download the sample pack",
+      "label": "Download",
+      "group": "Storage demo",
+      "description": "Button: downloads three small files from GitHub into the plugin's storage and checks the size and SHA-256 of each."
+    },
+    {
+      "id": "storageDelete",
+      "title": "Delete the sample pack",
+      "label": "Delete",
+      "group": "Storage demo",
+      "description": "Button: deletes the pack's files. Clear under Storage deletes every file the plugin keeps.",
+      "confirm": {
+        "title": "Delete the sample pack?",
+        "message": "Its files leave this kiosk. You can download them again at any time.",
+        "confirmLabel": "Delete"
+      }
     }
   ],
   "commands": [
@@ -756,6 +775,13 @@
     },
     {
       "title": "Setup demo"
+    },
+    {
+      "title": "Storage demo",
+      "readingsTitle": "Storage readings",
+      "readings": [
+        "text_sensor.storage_pack"
+      ]
     },
     {
       "title": "Music Assistant demo",

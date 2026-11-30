@@ -71,11 +71,28 @@ plugin.jar
 LICENSE
 ```
 
-Optional files under `assets/` are included by the build tool for screensaver rendering. Asset contents count toward the existing 4 MiB package and expanded-size limits. See the [screensaver guide](screensavers.md) for supported paths and loading behavior.
+Optional files under `assets/` are included by the build tool for screensaver rendering. Asset contents count toward the existing 4 MiB package and expanded-size limits. See the [screensaver guide](screensavers.md) for supported paths and loading behavior. Files too large for the package or that only some users want go in [plugin storage](#plugin-storage).
 
 `plugin.jar` contains `classes.dex` and optional additional `classesN.dex` files. It must not contain a copy of the SDK, Java class files or native libraries. The build tool compiles against the SDK and packages only your plugin classes. External dependencies need their own build integration and license review.
 
 The complete ZIP, expanded files and expanded DEX content each have a 4 MB limit. The manifest has a 32 KB limit. SDK 1 permits up to eight installed plugins per kiosk.
+
+## Plugin storage
+
+Files too large for the package or that only some users want, such as sound or picture packs, go in the plugin's own storage. `host.dataDirectory()` returns the absolute path of a directory private to the plugin and creates it on the first call:
+
+```java
+File sounds = new File(host.dataDirectory(), "sounds");
+```
+
+- The directory survives app restarts and plugin updates. Uninstalling the plugin deletes it.
+- KS does not check, sync or export these files. Each kiosk in a fleet downloads its own copy and settings exports leave them out.
+- While the directory holds files, the plugin subpage shows a **Storage** section with their size, on the kiosk and in Remote Admin. **Clear** deletes every file. A running plugin stops first and starts again without them, so check for missing files in `start`. KS deletes a symbolic link without following it.
+- KS sets no size limit. Download only what the user asks for, such as from a [settings button](setup-controls.md) that reports progress with `setupResult`. Check `storageFree` from [`getDeviceInfo`](ks-api.md) before a large download.
+- Run downloads on a thread of your own with timeouts. Check each file against a size and SHA-256 kept in your code and stop reading once it passes that size. Write to a temporary name and rename it once it checks out, so a cut download never looks complete. Stop writing when `stop()` runs.
+- Kiosk Satellite releases without plugin storage throw `UnsupportedOperationException`. Catch it or set `minAppVersion` to the first release with plugin storage.
+
+Hello World's **Storage demo** group downloads a sample pack of three files from this repository with progress, checks each one and shows the pack under Storage readings. See [StorageDemo.java](../src/me/jxl/kiosk/plugins/hello/StorageDemo.java).
 
 ## Manifest
 

@@ -44,7 +44,9 @@ ZIPs must be at most 4 MB and contain `kiosk-satellite-plugin.json`, `plugin.jar
 
 ## Lifecycle and updates
 
-New plugins start disabled. Enabling a plugin runs it immediately and saves that choice for the next app start. Disabling removes its window, revokes its host callbacks and asks it to stop. Removing also deletes its settings.
+New plugins start disabled. Enabling a plugin runs it immediately and saves that choice for the next app start. Disabling removes its window, revokes its host callbacks and asks it to stop. Removing also deletes its settings and the files it keeps in its storage.
+
+A plugin can download files it needs, such as sound packs, into its own storage. While it keeps files there, its page shows a **Storage** section with their size. **Clear** deletes them and restarts a running plugin without them. Updates keep them.
 
 To update a plugin, use its check for updates button and review the replacement release before choosing **Trust and update**. KS validates the replacement before stopping the active session, then restores the enabled state automatically. Disabled plugins stay disabled. If the master switch is off, the saved enabled choice is retained without running code. A normal update does not require an app restart. If activation fails, KS restores the previous package and settings and resumes it when shutdown was clean. Compatible settings are retained. A replacement with incompatible saved setting types is rejected, leaving the old package installed. A release that needs a newer Kiosk Satellite than the kiosk runs, through its `minAppVersion`, is rejected the same way, with a message that names both versions. Remove and reinstall if you want to discard those settings.
 
@@ -82,6 +84,8 @@ The existing authenticated command API exposes these commands:
 | `enablePlugin` | `id` |
 | `disablePlugin` | `id` |
 | `removePlugin` | `id` |
+| `getPluginStorage` | `id`. Returns `exists`, whether the plugin has asked for its storage directory, and the `bytes` and `files` it keeps there |
+| `clearPluginStorage` | `id`. Deletes the plugin's stored files. A running plugin stops and starts again without them. Returns the storage after |
 | `configurePlugin` | `id`, `values`: complete settings object. With `patch`: true, `values` holds only the settings to change and the rest keep their saved values. A `secret` setting that is omitted or set to `__set__` keeps its saved value. An empty string clears it |
 | `getPluginSetup` | `id`. Returns the settings button and choices runs and the listed choices |
 | `runPluginSetup` | `id`, `target`: `button` or `choices`, `key`: button ID or setting key |

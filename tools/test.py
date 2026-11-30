@@ -23,8 +23,9 @@ except ValueError as error:
 sources = [*sorted((root / 'sdk/src').rglob('*.java')), *sorted((root / 'src').rglob('*.java')), *sorted((root / 'tests').rglob('*.java'))]
 with tempfile.TemporaryDirectory(prefix='kiosk-plugin-test-') as directory:
     subprocess.run([tool('javac'), '--release', '8', '-cp', platform, '-d', directory, *map(str, sources)], check=True)
-    for test in ['HelloWorldTest', 'me.jxl.kiosk.plugins.hello.ShizukuDemoTest', 'me.jxl.kiosk.plugins.hello.HomeAssistantDemoTest', 'me.jxl.kiosk.plugins.hello.VoiceDemoTest', 'me.jxl.kiosk.plugins.hello.VoiceSkinDemoTest', 'me.jxl.kiosk.plugins.hello.IntercomDemoTest', 'me.jxl.kiosk.plugins.hello.AlarmDemoTest', 'me.jxl.kiosk.plugins.hello.OverlayDemoTest', 'me.jxl.kiosk.plugins.hello.ListDemoTest', 'me.jxl.kiosk.plugins.hello.ActionDemoTest', 'me.jxl.kiosk.plugins.hello.LinkDemoTest', 'me.jxl.kiosk.plugins.hello.SetupDemoTest', 'me.jxl.kiosk.plugins.hello.BarcodeDemoTest', 'me.jxl.kiosk.plugins.hello.CameraDemoTest', 'me.jxl.kiosk.plugins.hello.MusicAssistantDemoTest', 'me.jxl.kiosk.plugins.hello.StatsDemoTest', 'me.jxl.kiosk.plugins.hello.ArchivePlayerDemoTest']:
-        subprocess.run([tool('java'), '-ea', '-cp', os.pathsep.join([directory, platform]), test], check=True)
+    for test in ['HelloWorldTest', 'me.jxl.kiosk.plugins.hello.ShizukuDemoTest', 'me.jxl.kiosk.plugins.hello.HomeAssistantDemoTest', 'me.jxl.kiosk.plugins.hello.VoiceDemoTest', 'me.jxl.kiosk.plugins.hello.VoiceSkinDemoTest', 'me.jxl.kiosk.plugins.hello.IntercomDemoTest', 'me.jxl.kiosk.plugins.hello.AlarmDemoTest', 'me.jxl.kiosk.plugins.hello.OverlayDemoTest', 'me.jxl.kiosk.plugins.hello.ListDemoTest', 'me.jxl.kiosk.plugins.hello.ActionDemoTest', 'me.jxl.kiosk.plugins.hello.LinkDemoTest', 'me.jxl.kiosk.plugins.hello.SetupDemoTest', 'me.jxl.kiosk.plugins.hello.StorageDemoTest', 'me.jxl.kiosk.plugins.hello.BarcodeDemoTest', 'me.jxl.kiosk.plugins.hello.CameraDemoTest', 'me.jxl.kiosk.plugins.hello.MusicAssistantDemoTest', 'me.jxl.kiosk.plugins.hello.StatsDemoTest', 'me.jxl.kiosk.plugins.hello.ArchivePlayerDemoTest']:
+        # From the repository root, where tests find the packaged assets.
+        subprocess.run([tool('java'), '-ea', '-cp', os.pathsep.join([directory, platform]), test], check=True, cwd=root)
 
 subprocess.run([sys.executable, str(root / 'tools/test_android_sdk.py')], check=True)
 

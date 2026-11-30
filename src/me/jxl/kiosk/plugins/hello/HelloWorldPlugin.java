@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 import me.jxl.kiosk.plugins.KioskPlugin;
 import me.jxl.kiosk.plugins.PluginHost;
 
-/** Settings controls including lists, pickers, buttons, plugin choices and action settings, a floating window, kiosk links and the alarm list, native overlays, actions, live readings, a read-only chart, an Overview status tile, hardware keys, Voice Satellite state, a voice skin, intercom state, alarm state with Snooze and Stop, camera frames, barcode scans, a native screensaver of the kiosk's own stats and a music player with a library and a queue. */
+/** Settings controls including lists, pickers, buttons, plugin choices and action settings, downloads into plugin storage, a floating window, kiosk links and the alarm list, native overlays, actions, live readings, a read-only chart, an Overview status tile, hardware keys, Voice Satellite state, a voice skin, intercom state, alarm state with Snooze and Stop, camera frames, barcode scans, a native screensaver of the kiosk's own stats and a music player with a library and a queue. */
 public final class HelloWorldPlugin implements KioskPlugin {
     private final HomeAssistantDemo homeAssistant = new HomeAssistantDemo();
     private final StatusTileDemo statusTile = new StatusTileDemo();
@@ -26,6 +26,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
     private final LinkDemo links = new LinkDemo();
     private final OverlayDemo overlays = new OverlayDemo(actions);
     private final SetupDemo setup = new SetupDemo();
+    private final StorageDemo storage = new StorageDemo();
     private final CameraDemo camera = new CameraDemo();
     private final BarcodeDemo barcode = new BarcodeDemo();
     private final MusicAssistantDemo musicAssistant = new MusicAssistantDemo();
@@ -59,6 +60,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         overlays.start(host);
         voiceSkin.start(host);
         setup.start(host);
+        storage.start(host);
         camera.start(host);
         barcode.start(host);
         musicAssistant.start(host);
@@ -217,6 +219,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         intercom.onEvent(event, payload);
         alarms.onEvent(event, payload);
         setup.onEvent(event, payload);
+        storage.onEvent(event, payload);
         actions.onEvent(event, payload);
         links.onEvent(event, payload);
         camera.onEvent(event, payload);
@@ -274,6 +277,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         actions.stop();
         links.stop();
         setup.stop();
+        storage.stop();
         camera.stop();
         barcode.stop();
         musicAssistant.stop();
