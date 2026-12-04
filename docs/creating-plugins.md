@@ -111,7 +111,7 @@ See [kiosk-satellite-plugin.json](../kiosk-satellite-plugin.json) for a complete
 | `description` | Plain text, at most 1000 characters |
 | `author` | Author name, at most 120 characters |
 | `license` | License identifier, at most 120 characters |
-| `capabilities` | Any required entries from `overlay`, `native`, `entities`, `host.read`, `host.control`, `ha`, `shizuku`, `screensaver`, `screensaver.mode`, `noise`, `voice.skin`, `voice.text`, `camera`, `barcode`, `ma` and `player`. `noise` and `voice.text` require `host.read`. `voice.skin` requires `overlay` and `host.read` |
+| `capabilities` | Any required entries from `overlay`, `native`, `entities`, `host.read`, `host.control`, `ha`, `shizuku`, `screensaver`, `screensaver.mode`, `noise`, `voice.skin`, `voice.text`, `camera`, `barcode`, `ma`, `player` and `device.owner`. `noise` and `voice.text` require `host.read`. `voice.skin` requires `overlay` and `host.read` |
 | `settings` | Up to 50 settings. Kiosk Satellite versions without native overlays accept up to 20 |
 | `commands` | Up to 20 named commands |
 | `triggers` | Up to 20 named [gesture triggers](#gesture-triggers) |
@@ -323,6 +323,10 @@ Declare `barcode` to open the KS scanner and get back the code it reads, or `cam
 ## Shizuku
 
 Declare `shizuku` for optional privileged command execution through KS. The [Shizuku guide](shizuku.md) documents setup, user permission, state events, command results and lifecycle limits. Use the separate example to test access without changing the standard Hello World template.
+
+## Device owner
+
+Declare `device.owner` to change Android settings through Kiosk Satellite's device owner admin, such as keeping wired debugging on. It works only where Kiosk Satellite is the device owner and needs Kiosk Satellite 2026.12.2. The [device owner guide](device-owner.md) documents the methods, the settings Android allows and the notice users see before they install.
 
 ## Screensavers
 

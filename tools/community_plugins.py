@@ -47,7 +47,7 @@ ALLOWED_HOSTS = {
 CAPABILITIES = {
     'overlay', 'native', 'entities', 'host.read', 'host.control', 'shizuku',
     'screensaver', 'screensaver.mode', 'noise', 'ha', 'voice.skin', 'voice.text', 'camera',
-    'barcode', 'ma', 'player', 'face.recognition',
+    'barcode', 'ma', 'player', 'face.recognition', 'device.owner',
 }
 SETTING_TYPES = {
     'string', 'secret', 'entity', 'icon', 'dashboard', 'cameraView', 'boolean',

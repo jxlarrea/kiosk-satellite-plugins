@@ -136,6 +136,7 @@ class ManifestTest(unittest.TestCase):
         cp.validate_manifest(manifest(capabilities=['camera', 'barcode', 'ma', 'player']))
         cp.validate_manifest(manifest(capabilities=['screensaver', 'screensaver.mode']))
         cp.validate_manifest(manifest(capabilities=['host.read', 'face.recognition']))
+        cp.validate_manifest(manifest(capabilities=['entities', 'device.owner']))
         cp.validate_manifest(manifest(settings=[{'key': 'tap', 'title': 'Tap', 'type': 'action', 'default': {}}]))
 
     def test_rules_from_the_app(self):
