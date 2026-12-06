@@ -109,6 +109,7 @@ Picks leave out entities that cannot be reached and those Home Assistant hides, 
 | `"@lights"` | Every entity the slot picked, as a list of IDs |
 | `"@lights.0"` | The first entity it picked, `"@lights.1"` the second |
 | `"@item"` | The entity at hand in a `for_each` |
+| `"@name"` | That entity's name without its area's, such as `Main Light` for Balcony Main Light, for a card's `name` under a heading that names the area |
 | `"@area"` | The area's name in a section repeated `by` area |
 | `"@group"` | That area's entities, for a card inside to repeat over |
 
