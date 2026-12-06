@@ -99,6 +99,7 @@ Cards are the cards of native dashboards, with their settings as the editors sto
 | `avoid` | Optional. Words in the name or ID that leave an entity out |
 | `recent` | Optional. `true` to put scenes, scripts and automations used last first |
 | `diagnostic` | Optional. `true` to also pick entities Home Assistant files under settings or diagnostics, such as System Monitor's processor use |
+| `unique` | Optional. `true` to leave out what an earlier `unique` slot picked, so slots of the same kind get different entities, such as one slot for each of three light tiles |
 
 Picks leave out those Home Assistant hides, and without `diagnostic` those it files under settings or diagnostics. They also leave out entities that cannot be reached, unless the entity dropped out less than 15 minutes ago, as a camera that reconnects does. Those come after every entity that can be reached. Scenes and scripts that never ran still count. Then picks come in this order: preferred words, used last (with `recent`), entities in an area before those in none, then by area and name. A handful of lights then comes room by room.
 
