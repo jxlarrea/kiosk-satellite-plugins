@@ -14,7 +14,7 @@
 
 - Add two examples: examples/neon-dashboard, a plugin without code with a skin, looks for the Tile and Button cards, a template card, a vector card you drag to set a light's brightness and a dashboard template, and examples/live-cards, a plugin that publishes the data of a vector card and draws a texture card.
 
-- Add examples/wall-panels, a plugin without code with two complete wall panel looks, Evening and Vivid. Each brings a skin with its own Tile looks, cards of its own and a dashboard to start from.
+- Add examples/wall-panels, a plugin without code with two complete wall panel looks, Evening and Vivid. Each brings a skin with its own Tile looks, cards of its own and a dashboard to start from. Evening follows u/ElementZoom's tablet dashboard on Reddit and Vivid follows matt8707's ha-fusion, both credited in its README.
 
 - The Community Plugins check accepts the three dashboard capabilities and checks each skin, card and template the way Kiosk Satellite does, down to the files a package must carry.
 

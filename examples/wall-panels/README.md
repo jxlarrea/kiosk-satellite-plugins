@@ -22,6 +22,13 @@ A bright gradient with a side panel and bold room headings.
 - **Now Playing Poster**, what a media player plays over its artwork (`assets/cards/poster.json`).
 - **Vivid Panel**, a dashboard with Home and Climate views and the side panel in a dock (`assets/templates/vivid-panel.json`).
 
+## Credits
+
+Both looks recreate dashboards made by members of the Home Assistant community, with cards built from scratch for Kiosk Satellite's native dashboards:
+
+- **Evening** follows u/ElementZoom's [tablet dashboard for Home Assistant](https://www.reddit.com/r/homeassistant/comments/1qq2xyi/new_tablet_dashboard_for_home_assistant_clean/) on Reddit.
+- **Vivid** follows matt8707's [ha-fusion](https://github.com/matt8707/ha-fusion).
+
 Build it from the repository root:
 
 ```sh
