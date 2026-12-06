@@ -100,7 +100,7 @@ Cards are the cards of native dashboards, with their settings as the editors sto
 | `recent` | Optional. `true` to put scenes, scripts and automations used last first |
 | `diagnostic` | Optional. `true` to also pick entities Home Assistant files under settings or diagnostics, such as System Monitor's processor use |
 
-Picks leave out entities that cannot be reached and those Home Assistant hides, and without `diagnostic` those it files under settings or diagnostics. Scenes and scripts that never ran still count. Then they come in this order: preferred words, used last (with `recent`), entities in an area before those in none, then by area and name. A handful of lights then comes room by room.
+Picks leave out those Home Assistant hides, and without `diagnostic` those it files under settings or diagnostics. They also leave out entities that cannot be reached, unless the entity dropped out less than 15 minutes ago, as a camera that reconnects does. Those come after every entity that can be reached. Scenes and scripts that never ran still count. Then picks come in this order: preferred words, used last (with `recent`), entities in an area before those in none, then by area and name. A handful of lights then comes room by room.
 
 ### References
 
