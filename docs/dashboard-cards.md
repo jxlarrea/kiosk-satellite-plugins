@@ -108,7 +108,7 @@ Any value can be an [expression](#expressions): text that starts with `=`. Text 
 | --- | --- |
 | `box` | `child` or `children`, `width`, `height`, `padding`, `margin`, `align`, `fill` (a color or `{"gradient": {...}}`), `radius`, `border`, `border_width`, `clip` |
 | `row`, `column` | `children`, `gap`, `justify` (`start`, `center`, `end`, `between`, `around`), `align` (`start`, `center`, `end`, `stretch`), `fill` (take the whole width or height). A child with `flex` shares the room left |
-| `stack` | `children` drawn over each other. A child with `position` `{left, top, right, bottom}` sits there, else at its `align` |
+| `stack` | `children` drawn over each other. A child with `position` `{left, top, right, bottom}` sits there, else at its `align`. A stack fills its space. In a row or column it takes the size of its largest child, or its own `width` and `height` |
 | `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing` |
 | `icon` | `icon` (an `mdi:` name), `size`, `color` |
 | `image` | `src` (`asset:FILE` under `assets/`, or a Home Assistant image path or URL), `width`, `height`, `fit` (`cover`, `contain`, `fill`), `radius` |
@@ -178,7 +178,7 @@ Strings take single or double quotes. Numbers, `true`, `false`, `null` and lists
 | `skin` | The skin's colors, and `dark` |
 | `size` | The dashboard's sizes on this screen: `title`, `name`, `state`, `disc`, `inset`, `gap`, `radius`, `row`, `feature` |
 | `now` | `second`, `minute`, `hour`, `day`, `month`, `year`, `weekday`, `iso`, `ms`. Reading `now` draws the card again each minute, and reading `now.second` each second |
-| `views`, `view` | The dashboard's views (`path`, `title`, `icon`, `current`) and the one on screen |
+| `views`, `view` | The dashboard's views (`path`, `title`, `icon`, `current`) and the one on screen. `current` follows each switch, and marks the first view while none is picked |
 | `forecast` | The daily forecast of the card's weather entity, or of the `forecast_entity` setting |
 | `data` | What the plugin [publishes](#card-data) |
 | `item`, `index` | In a `repeat`, the item at hand and its place |

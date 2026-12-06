@@ -94,11 +94,13 @@ Cards are the cards of native dashboards, with their settings as the editors sto
 | `device_class` | Optional. A device class or a list of them |
 | `numeric` | Optional. `true` for states that are numbers, such as sensors with readings |
 | `count` | How many to pick, 1 by default, at most 48 |
-| `prefer` | Optional. Words in the name, ID or area that put an entity first, the earlier words first |
+| `match` | Optional. Words of which the name, ID or area must hold one, such as `["processor_use", "cpu"]` |
+| `prefer` | Optional. Words in the name, ID, area or state that put an entity first, the earlier words first. `["playing"]` puts a media player that plays first |
 | `avoid` | Optional. Words in the name or ID that leave an entity out |
 | `recent` | Optional. `true` to put scenes, scripts and automations used last first |
+| `diagnostic` | Optional. `true` to also pick entities Home Assistant files under settings or diagnostics, such as System Monitor's processor use |
 
-Picks leave out entities that cannot be reached and those Home Assistant hides or files under settings or diagnostics. Scenes and scripts that never ran still count. Then they come in this order: preferred words, used last (with `recent`), entities in an area before those in none, then by area and name. A handful of lights then comes room by room.
+Picks leave out entities that cannot be reached and those Home Assistant hides, and without `diagnostic` those it files under settings or diagnostics. Scenes and scripts that never ran still count. Then they come in this order: preferred words, used last (with `recent`), entities in an area before those in none, then by area and name. A handful of lights then comes room by room.
 
 ### References
 
