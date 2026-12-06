@@ -1,0 +1,86 @@
+{
+  "type": "box",
+  "padding": [
+    8,
+    24
+  ],
+  "align": "top-left",
+  "child": {
+    "type": "column",
+    "align": "stretch",
+    "gap": 14,
+    "children": [
+      {
+        "type": "row",
+        "gap": 16,
+        "children": [
+          {
+            "type": "arc",
+            "size": 48,
+            "width": 6,
+            "start": -90,
+            "sweep": 360,
+            "animate": 600,
+            "value": "=num(state(config.cpu) ?? 0) / 100",
+            "color": "#ffffff",
+            "track": "#ffffff40"
+          },
+          {
+            "type": "column",
+            "align": "start",
+            "children": [
+              {
+                "type": "text",
+                "text": "CPU",
+                "size": 18,
+                "color": "#ffffff"
+              },
+              {
+                "type": "text",
+                "text": "=round(num(state(config.cpu) ?? 0)) + ' %'",
+                "size": 18,
+                "color": "#ffffff"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "column",
+        "align": "stretch",
+        "gap": 8,
+        "children": [
+          {
+            "type": "row",
+            "fill": true,
+            "children": [
+              {
+                "type": "text",
+                "text": "RAM",
+                "size": 18,
+                "color": "#ffffff"
+              },
+              {
+                "type": "spacer"
+              },
+              {
+                "type": "text",
+                "text": "=round(num(state(config.ram) ?? 0)) + ' %'",
+                "size": 18,
+                "color": "#ffffff"
+              }
+            ]
+          },
+          {
+            "type": "progress",
+            "height": 7,
+            "animate": 600,
+            "value": "=num(state(config.ram) ?? 0) / 100",
+            "color": "#ffffff",
+            "track": "#ffffff40"
+          }
+        ]
+      }
+    ]
+  }
+}

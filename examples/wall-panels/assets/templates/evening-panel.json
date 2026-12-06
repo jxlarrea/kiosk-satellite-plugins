@@ -1,0 +1,362 @@
+{
+  "icon": "mdi:weather-night",
+  "slots": {
+    "weather": {
+      "domain": "weather"
+    },
+    "climates": {
+      "domain": "climate",
+      "count": 2,
+      "prefer": [
+        "living"
+      ]
+    },
+    "temps": {
+      "domain": "sensor",
+      "device_class": "temperature",
+      "numeric": true,
+      "count": 4,
+      "prefer": [
+        "living",
+        "indoor",
+        "inside"
+      ]
+    },
+    "lights": {
+      "domain": "light",
+      "count": 12,
+      "avoid": [
+        "screen",
+        "display",
+        "backlight"
+      ]
+    },
+    "living_lights": {
+      "domain": "light",
+      "count": 6,
+      "prefer": [
+        "living",
+        "dining",
+        "kitchen",
+        "sofa"
+      ],
+      "avoid": [
+        "screen",
+        "display",
+        "backlight"
+      ]
+    },
+    "cameras": {
+      "domain": "camera",
+      "prefer": [
+        "living",
+        "room",
+        "dining"
+      ],
+      "avoid": [
+        "screenshot",
+        "package"
+      ]
+    },
+    "scenes": {
+      "domain": [
+        "scene",
+        "script"
+      ],
+      "count": 4,
+      "recent": true
+    },
+    "people": {
+      "domain": "person",
+      "count": 2,
+      "prefer": [
+        "home"
+      ]
+    },
+    "players": {
+      "domain": "media_player",
+      "prefer": [
+        "playing"
+      ],
+      "avoid": [
+        "ks "
+      ]
+    },
+    "calendars": {
+      "domain": "calendar"
+    },
+    "cpu": {
+      "domain": "sensor",
+      "match": [
+        "processor_use",
+        "cpu_usage",
+        "cpu_load",
+        "cpu use",
+        "processor use"
+      ],
+      "prefer": [
+        "processor_use"
+      ],
+      "numeric": true,
+      "diagnostic": true
+    },
+    "ram": {
+      "domain": "sensor",
+      "match": [
+        "memory_use_percent",
+        "memory_usage",
+        "ram_usage",
+        "memory use"
+      ],
+      "prefer": [
+        "memory_use_percent"
+      ],
+      "numeric": true,
+      "diagnostic": true
+    }
+  },
+  "views": [
+    {
+      "path": "living",
+      "title": "Living Area",
+      "icon": "mdi:sofa",
+      "max_columns": 3,
+      "column_widths": [
+        33.5,
+        33,
+        33.5
+      ],
+      "fit": true,
+      "header": {
+        "cards": [
+          {
+            "type": "plugin:wall-panels/greeting",
+            "entity": "@people.0",
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "plugin:wall-panels/weather-chips",
+            "entity": "@weather.0",
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "plugin:wall-panels/room-tabs",
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      "sections": [
+        {
+          "column": 0,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Lights"
+            },
+            {
+              "for_each": "living_lights",
+              "type": "tile",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 6,
+                "rows": 2
+              }
+            }
+          ]
+        },
+        {
+          "column": 1,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Climate Control"
+            },
+            {
+              "type": "thermostat",
+              "entity": "@climates.0",
+              "grid_options": {
+                "columns": 12,
+                "rows": 4
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "@temps.0",
+              "icon": "mdi:chart-areaspline",
+              "grid_options": {
+                "columns": 12,
+                "rows": 1
+              }
+            }
+          ]
+        },
+        {
+          "column": 2,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Room Design"
+            },
+            {
+              "type": "picture-entity",
+              "entity": "@cameras.0",
+              "show_name": false,
+              "show_state": false,
+              "grid_options": {
+                "columns": 12,
+                "rows": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "lights",
+      "title": "All Lights",
+      "icon": "mdi:lightbulb-group",
+      "max_columns": 3,
+      "fit": true,
+      "header": {
+        "cards": [
+          {
+            "type": "plugin:wall-panels/greeting",
+            "entity": "@people.0",
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "plugin:wall-panels/weather-chips",
+            "entity": "@weather.0",
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "plugin:wall-panels/room-tabs",
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      "sections": [
+        {
+          "for_each": "lights",
+          "by": "area",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "@area"
+            },
+            {
+              "for_each": "@group",
+              "type": "tile",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 6,
+                "rows": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "climate",
+      "title": "Climate",
+      "icon": "mdi:thermostat",
+      "max_columns": 3,
+      "fit": true,
+      "header": {
+        "cards": [
+          {
+            "type": "plugin:wall-panels/greeting",
+            "entity": "@people.0",
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "plugin:wall-panels/weather-chips",
+            "entity": "@weather.0",
+            "grid_options": {
+              "columns": 6,
+              "rows": 2
+            }
+          },
+          {
+            "type": "plugin:wall-panels/room-tabs",
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      "sections": [
+        {
+          "for_each": "climates",
+          "cards": [
+            {
+              "type": "thermostat",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 12,
+                "rows": 4
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "docks": [
+    {
+      "id": "rail",
+      "edge": "left",
+      "size": 92,
+      "cards": [
+        {
+          "type": "navigation",
+          "buttons": [
+            {
+              "icon": "mdi:star",
+              "name": "Default",
+              "navigation_path": "living"
+            },
+            {
+              "icon": "mdi:calendar-month",
+              "name": "Calendar",
+              "navigation_path": "ks://calendar"
+            },
+            {
+              "icon": "mdi:music",
+              "name": "Music",
+              "navigation_path": "ks://music-library"
+            },
+            {
+              "icon": "mdi:alarm",
+              "name": "Alarms",
+              "navigation_path": "ks://alarms"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

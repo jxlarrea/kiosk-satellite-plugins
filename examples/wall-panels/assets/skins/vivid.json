@@ -1,0 +1,72 @@
+{
+  "radius": 14,
+  "textOnDark": true,
+  "colors": {
+    "background": "#b0128a",
+    "card": "#00000033",
+    "text": "#ffffff",
+    "muted": "#ffffffc2",
+    "primary": "#ffffff",
+    "box": "#ffffff29",
+    "border": "#00000000",
+    "dialog": "#4a1150",
+    "fill": "#ffffff",
+    "inactive": "#ffffff"
+  },
+  "controls": {
+    "roundness": 0.5,
+    "maxRadius": 12
+  },
+  "material": {
+    "fill": "#36003a30",
+    "on": {
+      "fill": "#ffffff"
+    },
+    "pressed": {
+      "opacity": 0.85
+    },
+    "unavailable": {
+      "opacity": 0.6
+    }
+  },
+  "background": {
+    "gradient": {
+      "type": "linear",
+      "begin": "top-left",
+      "end": "bottom-right",
+      "colors": [
+        "#8a2be2",
+        "#d4148f",
+        "#ff1d6c",
+        "#ff7a45"
+      ],
+      "stops": [
+        0,
+        0.38,
+        0.62,
+        1
+      ]
+    },
+    "glows": [
+      {
+        "at": "bottom-left",
+        "radius": 0.9,
+        "color": "#5aa7ffcc"
+      },
+      {
+        "at": "bottom-right",
+        "radius": 0.6,
+        "color": "#ffc1d8aa"
+      },
+      {
+        "at": "top-left",
+        "radius": 0.6,
+        "color": "#7a1fd8aa"
+      }
+    ]
+  },
+  "cards": {
+    "tile": "cards/vivid-tile.json",
+    "heading": "cards/vivid-heading.json"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "column",
+  "shell": false,
+  "fill": true,
+  "align": "start",
+  "justify": "center",
+  "gap": 6,
+  "children": [
+    {
+      "type": "row",
+      "gap": 10,
+      "children": [
+        {
+          "type": "icon",
+          "size": 26,
+          "color": "#f5c84c",
+          "icon": "=now.hour < 6 || now.hour >= 18 ? 'mdi:moon-waning-crescent' : 'mdi:white-balance-sunny'"
+        },
+        {
+          "type": "text",
+          "size": 30,
+          "color": "#f4f4f4",
+          "text": "=(now.hour < 5 ? 'Good Night,' : now.hour < 12 ? 'Good Morning,' : now.hour < 18 ? 'Good Afternoon,' : 'Good Evening,') + (config.entity != null ? ' ' + card.name : '')"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "size": 17,
+      "color": "#e2e2de",
+      "text": "='Today is ' + date(now.iso, 'EEE MMM d') + ' - ' + time(now.iso)"
+    }
+  ]
+}

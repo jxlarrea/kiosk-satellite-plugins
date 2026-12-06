@@ -1,0 +1,68 @@
+{
+  "type": "box",
+  "padding": [
+    0,
+    16
+  ],
+  "align": "left",
+  "child": {
+    "type": "row",
+    "fill": true,
+    "gap": 14,
+    "children": [
+      {
+        "type": "stack",
+        "width": 42,
+        "height": 42,
+        "children": [
+          {
+            "type": "box",
+            "width": 42,
+            "height": 42,
+            "radius": 21,
+            "align": "center",
+            "animate": 200,
+            "fill": "=card.active ? (entity.domain == 'person' ? '#e0e0e0' : card.color) : '#ffffff24'",
+            "child": {
+              "type": "icon",
+              "icon": "=card.icon",
+              "size": 22,
+              "color": "#ffffff"
+            }
+          },
+          {
+            "type": "image",
+            "src": "=entity.attributes.entity_picture",
+            "width": 42,
+            "height": 42,
+            "radius": 21,
+            "visible": "=entity.domain == 'person' && entity.attributes.entity_picture != null"
+          }
+        ]
+      },
+      {
+        "type": "column",
+        "flex": 1,
+        "align": "start",
+        "justify": "center",
+        "gap": 1,
+        "children": [
+          {
+            "type": "text",
+            "text": "=card.name",
+            "size": 15,
+            "weight": "medium",
+            "color": "=card.active ? '#1c1c1e' : '#ffffff'"
+          },
+          {
+            "type": "text",
+            "text": "=entity.domain == 'light' && card.active && card.level != null ? round(card.level * 100) + ' %' : entity.domain == 'scene' && num(entity.state) == null && len(entity.state) > 12 ? ago(entity.state) : card.state",
+            "size": 13,
+            "color": "=card.active ? '#55555a' : '#ffffffc2'",
+            "visible": "=!config.hide_state"
+          }
+        ]
+      }
+    ]
+  }
+}

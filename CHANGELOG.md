@@ -14,6 +14,8 @@
 
 - Add two examples: examples/neon-dashboard, a plugin without code with a skin, looks for the Tile and Button cards, a template card, a vector card you drag to set a light's brightness and a dashboard template, and examples/live-cards, a plugin that publishes the data of a vector card and draws a texture card.
 
+- Add examples/wall-panels, a plugin without code with two complete wall panel looks, Evening and Vivid. Each brings a skin with its own Tile looks, cards of its own and a dashboard to start from.
+
 - The Community Plugins check accepts the three dashboard capabilities and checks each skin, card and template the way Kiosk Satellite does, down to the files a package must carry.
 
 - Add the `device.owner` capability. `deviceOwnerState()` says whether Kiosk Satellite is the device owner, `readDeviceSetting(namespace, key)` reads a global, secure or system setting and `writeDeviceSetting(namespace, key, value)` changes one through Kiosk Satellite's device owner admin with `DevicePolicyManager`. Android decides which keys a device owner may change. Each change is written to the plugin's log and the review before an install shows a notice for plugins that declare it. Needs Kiosk Satellite 2026.12.2. The Community Plugins check accepts the capability. docs/device-owner.md describes it.

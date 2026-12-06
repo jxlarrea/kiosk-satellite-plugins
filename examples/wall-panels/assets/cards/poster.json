@@ -1,0 +1,122 @@
+{
+  "type": "stack",
+  "children": [
+    {
+      "type": "box",
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fill": {
+        "gradient": {
+          "type": "linear",
+          "begin": "top-left",
+          "end": "bottom-right",
+          "colors": [
+            "#3a1d5c",
+            "#1b1b22"
+          ]
+        }
+      }
+    },
+    {
+      "type": "icon",
+      "align": "center",
+      "icon": "=contains(lower(entity.attributes.app_name ?? ''), 'youtube') ? 'mdi:youtube' : card.icon",
+      "size": 96,
+      "color": "#ffffff30",
+      "visible": "=entity.attributes.entity_picture == null"
+    },
+    {
+      "type": "image",
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "src": "=entity.attributes.entity_picture",
+      "fit": "cover",
+      "visible": "=entity.attributes.entity_picture != null"
+    },
+    {
+      "type": "box",
+      "position": {
+        "left": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "height": 84,
+      "fill": {
+        "gradient": {
+          "type": "linear",
+          "begin": "top",
+          "end": "bottom",
+          "colors": [
+            "#00000000",
+            "#000000cc"
+          ]
+        }
+      }
+    },
+    {
+      "type": "box",
+      "position": {
+        "left": 18,
+        "right": 18,
+        "bottom": 14
+      },
+      "child": {
+        "type": "row",
+        "gap": 14,
+        "children": [
+          {
+            "type": "box",
+            "width": 34,
+            "height": 34,
+            "radius": 8,
+            "fill": "#ffffffe6",
+            "align": "center",
+            "tap": {
+              "action": "perform-action",
+              "perform_action": "media_player.media_play_pause",
+              "target": {
+                "entity_id": "=entity.id"
+              }
+            },
+            "child": {
+              "type": "icon",
+              "icon": "=entity.state == 'playing' ? 'mdi:pause' : 'mdi:play'",
+              "size": 22,
+              "color": "#1b1b22"
+            }
+          },
+          {
+            "type": "column",
+            "flex": 1,
+            "align": "start",
+            "children": [
+              {
+                "type": "text",
+                "text": "=entity.attributes.media_artist ?? (entity.state == 'playing' ? 'Now playing' : card.name)",
+                "size": 15,
+                "color": "#ffffffcc",
+                "max_lines": 1
+              },
+              {
+                "type": "text",
+                "text": "=entity.attributes.media_title ?? entity.attributes.app_name ?? card.state",
+                "size": 17,
+                "weight": "semibold",
+                "color": "#ffffff",
+                "max_lines": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

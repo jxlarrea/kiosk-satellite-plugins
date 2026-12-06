@@ -28,6 +28,7 @@ All documented features use **SDK 1**, the first public plugin SDK. Plugins requ
 - [SDK source](../sdk/src/me/jxl/kiosk/plugins): the `KioskPlugin` and `PluginHost` interfaces and the overlay classes supplied by Kiosk Satellite at runtime.
 - [Read-only example](../examples/read-only): a buildable plugin that observes screen, screensaver and dashboard state.
 - [Neon Dashboard example](../examples/neon-dashboard): a plugin without code that brings a skin, looks for built-in cards, a template card, a vector card and a dashboard template.
+- [Wall Panels example](../examples/wall-panels): a plugin without code with two complete wall panel looks, each a skin, its own cards and a dashboard to start from.
 - [Live Cards example](../examples/live-cards): a plugin that publishes data to a vector card and draws a texture card.
 
 ## Get started

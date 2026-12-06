@@ -1,0 +1,152 @@
+{
+  "type": "column",
+  "shell": false,
+  "fill": true,
+  "align": "end",
+  "justify": "center",
+  "gap": 10,
+  "children": [
+    {
+      "type": "row",
+      "gap": 10,
+      "children": [
+        {
+          "type": "text",
+          "text": "Outside is",
+          "size": 14,
+          "color": "#eeeeea"
+        },
+        {
+          "type": "box",
+          "fill": "#141414e6",
+          "radius": 999,
+          "padding": [
+            6,
+            14
+          ],
+          "child": {
+            "type": "row",
+            "gap": 6,
+            "children": [
+              {
+                "type": "text",
+                "text": "=round(entity.attributes.temperature, 1) + ' °C, ' + entity.text",
+                "size": 14,
+                "weight": "semibold",
+                "color": "#ffffff"
+              },
+              {
+                "type": "icon",
+                "icon": "=entity.state == 'sunny' ? 'mdi:weather-sunny' : entity.state == 'clear-night' ? 'mdi:weather-night' : entity.state == 'partlycloudy' ? 'mdi:weather-partly-cloudy' : entity.state == 'rainy' ? 'mdi:weather-rainy' : entity.state == 'pouring' ? 'mdi:weather-pouring' : entity.state == 'lightning-rainy' ? 'mdi:weather-lightning-rainy' : entity.state == 'fog' ? 'mdi:weather-fog' : entity.state == 'windy' ? 'mdi:weather-windy' : 'mdi:weather-cloudy'",
+                "size": 18,
+                "color": "#ffffff"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "gap": 8,
+      "children": [
+        {
+          "type": "text",
+          "text": "Wind",
+          "size": 14,
+          "color": "#eeeeea"
+        },
+        {
+          "type": "box",
+          "fill": "#141414e6",
+          "radius": 999,
+          "padding": [
+            6,
+            14
+          ],
+          "child": {
+            "type": "row",
+            "gap": 6,
+            "children": [
+              {
+                "type": "text",
+                "text": "=round(entity.attributes.wind_speed ?? 0, 1) + ' ' + (entity.attributes.wind_speed_unit ?? 'km/h')",
+                "size": 14,
+                "weight": "semibold",
+                "color": "#ffffff"
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "· High",
+          "size": 14,
+          "color": "#eeeeea"
+        },
+        {
+          "type": "box",
+          "fill": "#141414e6",
+          "radius": 999,
+          "padding": [
+            6,
+            14
+          ],
+          "child": {
+            "type": "row",
+            "gap": 6,
+            "children": [
+              {
+                "type": "text",
+                "text": "=round(forecast[0].temperature ?? entity.attributes.temperature, 1) + ' °C'",
+                "size": 14,
+                "weight": "semibold",
+                "color": "#ffffff"
+              },
+              {
+                "type": "text",
+                "text": "▲",
+                "size": 10,
+                "color": "#ff5a6e"
+              }
+            ]
+          }
+        },
+        {
+          "type": "text",
+          "text": "Low",
+          "size": 14,
+          "color": "#eeeeea"
+        },
+        {
+          "type": "box",
+          "fill": "#141414e6",
+          "radius": 999,
+          "padding": [
+            6,
+            14
+          ],
+          "child": {
+            "type": "row",
+            "gap": 6,
+            "children": [
+              {
+                "type": "text",
+                "text": "=round(forecast[0].templow ?? entity.attributes.temperature, 1) + ' °C'",
+                "size": 14,
+                "weight": "semibold",
+                "color": "#ffffff"
+              },
+              {
+                "type": "text",
+                "text": "▼",
+                "size": 10,
+                "color": "#ff5a6e"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

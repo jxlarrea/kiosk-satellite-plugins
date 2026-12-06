@@ -1,0 +1,15 @@
+{
+  "type": "box",
+  "padding": [
+    0,
+    24
+  ],
+  "align": "left",
+  "child": {
+    "type": "text",
+    "size": 17,
+    "max_lines": 2,
+    "color": "#ffffff",
+    "text": "=entity.attributes.message != null ? entity.attributes.message + ' in ' + days_until(entity.attributes.start_time) + ' days on ' + date(entity.attributes.start_time, 'EEEE') + ' at ' + time(entity.attributes.start_time) : 'Nothing on ' + card.name + \"'s calendar\""
+  }
+}

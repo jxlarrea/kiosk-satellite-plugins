@@ -1,0 +1,16 @@
+{
+  "type": "column",
+  "shell": false,
+  "fill": true,
+  "align": "start",
+  "justify": "end",
+  "children": [
+    {
+      "type": "text",
+      "text": "=config.heading ?? ''",
+      "size": 22,
+      "weight": "semibold",
+      "color": "#ffffff"
+    }
+  ]
+}

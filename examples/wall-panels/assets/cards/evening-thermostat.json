@@ -1,0 +1,151 @@
+{
+  "type": "stack",
+  "children": [
+    {
+      "type": "box",
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "fill": "=entity.state == 'off' ? '#4a3a35' : '#5b3a30'",
+      "animate": 300
+    },
+    {
+      "type": "box",
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "padding": [
+        16,
+        18,
+        18,
+        18
+      ],
+      "child": {
+        "type": "column",
+        "fill": true,
+        "align": "stretch",
+        "children": [
+          {
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "type": "row",
+                "flex": 1,
+                "gap": 10,
+                "children": [
+                  {
+                    "type": "icon",
+                    "icon": "mdi:thermostat-auto",
+                    "size": 24,
+                    "color": "#f3d3c4"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=card.name",
+                    "flex": 1,
+                    "size": 15,
+                    "weight": "medium",
+                    "color": "#f3d3c4",
+                    "max_lines": 1
+                  }
+                ]
+              },
+              {
+                "type": "icon",
+                "icon": "mdi:chevron-right",
+                "size": 24,
+                "color": "#f3d3c4",
+                "tap": {
+                  "action": "more-info"
+                }
+              }
+            ]
+          },
+          {
+            "type": "spacer",
+            "flex": 1
+          },
+          {
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "type": "box",
+                "width": 78,
+                "height": 56,
+                "radius": 28,
+                "fill": "#00000038",
+                "align": "center",
+                "tap": {
+                  "action": "perform-action",
+                  "perform_action": "climate.set_temperature",
+                  "target": {
+                    "entity_id": "=entity.id"
+                  },
+                  "data": {
+                    "temperature": "=(entity.attributes.temperature ?? 22) - 1"
+                  }
+                },
+                "child": {
+                  "type": "icon",
+                  "icon": "mdi:minus",
+                  "size": 28,
+                  "color": "#f6d9cb"
+                }
+              },
+              {
+                "type": "text",
+                "text": "=round(entity.attributes.temperature ?? 0)",
+                "size": 72,
+                "weight": "light",
+                "color": "#f8dccd"
+              },
+              {
+                "type": "box",
+                "width": 78,
+                "height": 56,
+                "radius": 28,
+                "fill": "#00000038",
+                "align": "center",
+                "tap": {
+                  "action": "perform-action",
+                  "perform_action": "climate.set_temperature",
+                  "target": {
+                    "entity_id": "=entity.id"
+                  },
+                  "data": {
+                    "temperature": "=(entity.attributes.temperature ?? 22) + 1"
+                  }
+                },
+                "child": {
+                  "type": "icon",
+                  "icon": "mdi:plus",
+                  "size": 28,
+                  "color": "#f6d9cb"
+                }
+              }
+            ]
+          },
+          {
+            "type": "spacer",
+            "flex": 1
+          },
+          {
+            "type": "text",
+            "align": "center",
+            "size": 15,
+            "color": "#e9cfc3",
+            "text": "=entity.text + (entity.attributes.current_temperature != null ? ' • ' + entity.attributes.current_temperature + ' °C' : '')"
+          }
+        ]
+      }
+    }
+  ]
+}

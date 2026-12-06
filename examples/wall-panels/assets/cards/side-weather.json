@@ -1,0 +1,58 @@
+{
+  "type": "box",
+  "padding": [
+    0,
+    24
+  ],
+  "align": "left",
+  "child": {
+    "type": "row",
+    "fill": true,
+    "gap": 16,
+    "children": [
+      {
+        "type": "icon",
+        "icon": "=entity.state == 'sunny' ? 'mdi:weather-sunny' : entity.state == 'clear-night' ? 'mdi:weather-night' : entity.state == 'partlycloudy' ? 'mdi:weather-partly-cloudy' : entity.state == 'rainy' ? 'mdi:weather-rainy' : entity.state == 'pouring' ? 'mdi:weather-pouring' : entity.state == 'lightning-rainy' ? 'mdi:weather-lightning-rainy' : entity.state == 'fog' ? 'mdi:weather-fog' : entity.state == 'windy' ? 'mdi:weather-windy' : 'mdi:weather-cloudy'",
+        "size": 48,
+        "color": "#ffffff"
+      },
+      {
+        "type": "column",
+        "flex": 1,
+        "align": "start",
+        "children": [
+          {
+            "type": "text",
+            "text": "=round(entity.attributes.temperature) + '°C'",
+            "size": 18,
+            "color": "#ffffff"
+          },
+          {
+            "type": "text",
+            "text": "=entity.text",
+            "size": 18,
+            "color": "#ffffff"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "gap": 4,
+        "children": [
+          {
+            "type": "icon",
+            "icon": "mdi:water",
+            "size": 18,
+            "color": "#ffffff"
+          },
+          {
+            "type": "text",
+            "text": "=entity.attributes.humidity + ' %'",
+            "size": 18,
+            "color": "#ffffff"
+          }
+        ]
+      }
+    ]
+  }
+}

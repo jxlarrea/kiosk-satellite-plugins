@@ -1,0 +1,48 @@
+{
+  "type": "row",
+  "shell": false,
+  "fill": true,
+  "justify": "center",
+  "children": [
+    {
+      "type": "repeat",
+      "items": "=views",
+      "direction": "row",
+      "gap": 10,
+      "template": {
+        "type": "box",
+        "radius": 999,
+        "padding": [
+          10,
+          20
+        ],
+        "animate": 200,
+        "fill": "=item.current ? '#f4f4f2' : '#1a1a1a8c'",
+        "border": "=item.current ? null : '#ffffff26'",
+        "tap": {
+          "action": "navigate",
+          "navigation_path": "=item.path"
+        },
+        "child": {
+          "type": "row",
+          "gap": 8,
+          "children": [
+            {
+              "type": "icon",
+              "icon": "=item.icon ?? 'mdi:view-dashboard'",
+              "size": 20,
+              "color": "=item.current ? '#1b1b1b' : '#e8e8e6'"
+            },
+            {
+              "type": "text",
+              "text": "=item.title",
+              "size": 15,
+              "weight": "medium",
+              "color": "=item.current ? '#1b1b1b' : '#e8e8e6'"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

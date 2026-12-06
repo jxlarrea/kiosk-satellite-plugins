@@ -1,0 +1,58 @@
+{
+  "type": "box",
+  "padding": [
+    22,
+    24,
+    6,
+    24
+  ],
+  "align": "top-left",
+  "child": {
+    "type": "column",
+    "align": "start",
+    "gap": 2,
+    "children": [
+      {
+        "type": "text",
+        "text": "=time(now.iso)",
+        "size": 54,
+        "weight": "medium",
+        "color": "#ffffff"
+      },
+      {
+        "type": "text",
+        "text": "=date(now.iso, 'EEEE')",
+        "size": 18,
+        "color": "#ffffff"
+      },
+      {
+        "type": "text",
+        "text": "=date(now.iso, 'MMMM d')",
+        "size": 18,
+        "color": "#ffffff"
+      },
+      {
+        "type": "spacer",
+        "size": 12
+      },
+      {
+        "type": "text",
+        "text": "Week {{ now().isocalendar()[1] }}",
+        "size": 18,
+        "weight": "bold",
+        "color": "#ffffff"
+      },
+      {
+        "type": "spacer",
+        "size": 12
+      },
+      {
+        "type": "text",
+        "size": 18,
+        "weight": "bold",
+        "color": "#ffffff",
+        "text": "=(now.hour < 12 ? 'Good morning' : now.hour < 18 ? 'Good afternoon' : 'Good evening') + ' 😊'"
+      }
+    ]
+  }
+}

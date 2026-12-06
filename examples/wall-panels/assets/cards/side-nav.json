@@ -1,0 +1,47 @@
+{
+  "type": "box",
+  "padding": [
+    4,
+    12
+  ],
+  "child": {
+    "type": "repeat",
+    "items": "=views",
+    "gap": 4,
+    "template": {
+      "type": "box",
+      "radius": 8,
+      "padding": [
+        10,
+        12
+      ],
+      "animate": 200,
+      "fill": "=item.current ? '#ffffff29' : '#ffffff00'",
+      "tap": {
+        "action": "navigate",
+        "navigation_path": "=item.path"
+      },
+      "child": {
+        "type": "row",
+        "fill": true,
+        "children": [
+          {
+            "type": "text",
+            "text": "=item.title",
+            "size": 18,
+            "color": "#ffffff"
+          },
+          {
+            "type": "spacer"
+          },
+          {
+            "type": "icon",
+            "icon": "=item.icon ?? 'mdi:view-dashboard'",
+            "size": 22,
+            "color": "#ffffff"
+          }
+        ]
+      }
+    }
+  }
+}

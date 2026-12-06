@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "wall-panels",
+  "name": "Wall Panels",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "description": "Two wall panel looks for native dashboards, Evening and Vivid, with the cards and dashboards to start from that go with them. No code.",
+  "author": "Kiosk Satellite contributors",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "dashboard.skin",
+    "dashboard.card",
+    "dashboard.template"
+  ],
+  "settings": [],
+  "dashboard": {
+    "skins": [
+      {
+        "key": "evening",
+        "name": "Evening",
+        "skin": "skins/evening.json"
+      },
+      {
+        "key": "vivid",
+        "name": "Vivid",
+        "skin": "skins/vivid.json"
+      }
+    ],
+    "cards": [
+      {
+        "key": "greeting",
+        "name": "Greeting",
+        "description": "Good evening and a name, with the date and time.",
+        "icon": "mdi:hand-wave",
+        "group": "layout",
+        "template": "cards/greeting.json",
+        "size": {
+          "columns": 6,
+          "rows": 2
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Person",
+            "domains": [
+              "person"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "weather-chips",
+        "name": "Weather Chips",
+        "description": "The weather now, the wind and the day's high and low.",
+        "icon": "mdi:weather-partly-cloudy",
+        "group": "information",
+        "template": "cards/weather-chips.json",
+        "size": {
+          "columns": 6,
+          "rows": 2
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Weather",
+            "domains": [
+              "weather"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "room-tabs",
+        "name": "Room Pills",
+        "description": "The dashboard's views as pills.",
+        "icon": "mdi:tab",
+        "group": "layout",
+        "template": "cards/room-tabs.json",
+        "size": {
+          "columns": 12,
+          "rows": 1
+        }
+      },
+      {
+        "key": "view-tabs",
+        "name": "View Tabs",
+        "description": "The dashboard's views as underlined tabs.",
+        "icon": "mdi:tab-search",
+        "group": "layout",
+        "template": "cards/view-tabs.json",
+        "size": {
+          "columns": 12,
+          "rows": 1
+        }
+      },
+      {
+        "key": "side-clock",
+        "name": "Side Clock",
+        "description": "A big clock with the day, the week and a greeting.",
+        "icon": "mdi:clock-outline",
+        "group": "information",
+        "template": "cards/side-clock.json",
+        "size": {
+          "columns": 12,
+          "rows": 4
+        }
+      },
+      {
+        "key": "side-weather",
+        "name": "Side Weather",
+        "description": "The weather with its humidity, in one row.",
+        "icon": "mdi:weather-cloudy",
+        "group": "information",
+        "template": "cards/side-weather.json",
+        "size": {
+          "columns": 12,
+          "rows": 1
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Weather",
+            "domains": [
+              "weather"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "side-event",
+        "name": "Next Event",
+        "description": "A calendar's next event, in how many days and when.",
+        "icon": "mdi:calendar-clock",
+        "group": "information",
+        "template": "cards/side-event.json",
+        "size": {
+          "columns": 12,
+          "rows": 1
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Calendar",
+            "domains": [
+              "calendar"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "side-nav",
+        "name": "View List",
+        "description": "The dashboard's views as a list.",
+        "icon": "mdi:format-list-bulleted",
+        "group": "layout",
+        "template": "cards/side-nav.json",
+        "size": {
+          "columns": 12,
+          "rows": 2
+        }
+      },
+      {
+        "key": "side-stats",
+        "name": "System Load",
+        "description": "CPU on a ring and memory on a bar.",
+        "icon": "mdi:chip",
+        "group": "information",
+        "template": "cards/side-stats.json",
+        "size": {
+          "columns": 12,
+          "rows": 2
+        },
+        "settings": [
+          {
+            "key": "cpu",
+            "type": "entity",
+            "name": "CPU sensor",
+            "domains": [
+              "sensor"
+            ]
+          },
+          {
+            "key": "ram",
+            "type": "entity",
+            "name": "Memory sensor",
+            "domains": [
+              "sensor"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "poster",
+        "name": "Now Playing Poster",
+        "description": "What a media player plays, over its artwork.",
+        "icon": "mdi:movie-open",
+        "group": "controls",
+        "template": "cards/poster.json",
+        "size": {
+          "columns": 12,
+          "rows": 4
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Media player",
+            "domains": [
+              "media_player"
+            ]
+          }
+        ]
+      }
+    ],
+    "templates": [
+      {
+        "key": "evening-panel",
+        "name": "Evening Panel",
+        "description": "A greeting, weather chips, room pills, lights that fill and a big thermostat.",
+        "template": "templates/evening-panel.json",
+        "preview": "templates/evening-panel.webp",
+        "skin": "evening"
+      },
+      {
+        "key": "vivid-panel",
+        "name": "Vivid Panel",
+        "description": "A side panel with the time, weather, next event and system load, and bold rooms.",
+        "template": "templates/vivid-panel.json",
+        "preview": "templates/vivid-panel.webp",
+        "skin": "vivid"
+      }
+    ]
+  }
+}

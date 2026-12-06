@@ -1,0 +1,43 @@
+{
+  "type": "row",
+  "shell": false,
+  "fill": true,
+  "align": "start",
+  "children": [
+    {
+      "type": "repeat",
+      "items": "=views",
+      "direction": "row",
+      "gap": 26,
+      "template": {
+        "type": "stack",
+        "tap": {
+          "action": "navigate",
+          "navigation_path": "=item.path"
+        },
+        "children": [
+          {
+            "type": "text",
+            "align": "top-left",
+            "text": "=item.title",
+            "size": 22,
+            "weight": "semibold",
+            "color": "=item.current ? '#ffffff' : '#ffffff80'"
+          },
+          {
+            "type": "box",
+            "position": {
+              "left": 0,
+              "right": 0,
+              "top": 31
+            },
+            "height": 3,
+            "radius": 2,
+            "animate": 200,
+            "fill": "=item.current ? '#ffffff' : '#ffffff00'"
+          }
+        ]
+      }
+    }
+  ]
+}

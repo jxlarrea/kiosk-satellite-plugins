@@ -1,0 +1,314 @@
+{
+  "icon": "mdi:home-heart",
+  "slots": {
+    "weather": {
+      "domain": "weather"
+    },
+    "climates": {
+      "domain": "climate",
+      "count": 2,
+      "prefer": [
+        "living"
+      ]
+    },
+    "temps": {
+      "domain": "sensor",
+      "device_class": "temperature",
+      "numeric": true,
+      "count": 4,
+      "prefer": [
+        "living",
+        "indoor",
+        "inside"
+      ]
+    },
+    "lights": {
+      "domain": "light",
+      "count": 12,
+      "avoid": [
+        "screen",
+        "display",
+        "backlight"
+      ]
+    },
+    "living_lights": {
+      "domain": "light",
+      "count": 6,
+      "prefer": [
+        "living",
+        "dining",
+        "kitchen",
+        "sofa"
+      ],
+      "avoid": [
+        "screen",
+        "display",
+        "backlight"
+      ]
+    },
+    "cameras": {
+      "domain": "camera",
+      "prefer": [
+        "living",
+        "room",
+        "dining"
+      ],
+      "avoid": [
+        "screenshot",
+        "package"
+      ]
+    },
+    "scenes": {
+      "domain": [
+        "scene",
+        "script"
+      ],
+      "count": 4,
+      "recent": true
+    },
+    "people": {
+      "domain": "person",
+      "count": 2,
+      "prefer": [
+        "home"
+      ]
+    },
+    "players": {
+      "domain": "media_player",
+      "prefer": [
+        "playing"
+      ],
+      "avoid": [
+        "ks "
+      ]
+    },
+    "calendars": {
+      "domain": "calendar"
+    },
+    "cpu": {
+      "domain": "sensor",
+      "match": [
+        "processor_use",
+        "cpu_usage",
+        "cpu_load",
+        "cpu use",
+        "processor use"
+      ],
+      "prefer": [
+        "processor_use"
+      ],
+      "numeric": true,
+      "diagnostic": true
+    },
+    "ram": {
+      "domain": "sensor",
+      "match": [
+        "memory_use_percent",
+        "memory_usage",
+        "ram_usage",
+        "memory use"
+      ],
+      "prefer": [
+        "memory_use_percent"
+      ],
+      "numeric": true,
+      "diagnostic": true
+    }
+  },
+  "views": [
+    {
+      "path": "home",
+      "title": "Home",
+      "icon": "mdi:home-outline",
+      "max_columns": 2,
+      "fit": true,
+      "header": {
+        "cards": [
+          {
+            "type": "plugin:wall-panels/view-tabs",
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      "sections": [
+        {
+          "for_each": "lights",
+          "by": "area",
+          "limit": 6,
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "@area"
+            },
+            {
+              "for_each": "@group",
+              "limit": 4,
+              "type": "tile",
+              "entity": "@item",
+              "name": "@name",
+              "grid_options": {
+                "columns": 6,
+                "rows": 1
+              }
+            }
+          ]
+        },
+        {
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Media"
+            },
+            {
+              "type": "plugin:wall-panels/poster",
+              "entity": "@players.0",
+              "grid_options": {
+                "columns": 12,
+                "rows": 4
+              }
+            }
+          ]
+        },
+        {
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Home"
+            },
+            {
+              "for_each": "people",
+              "type": "tile",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 12,
+                "rows": 1
+              }
+            },
+            {
+              "for_each": "scenes",
+              "limit": 2,
+              "type": "tile",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 12,
+                "rows": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "climate",
+      "title": "Climate",
+      "icon": "mdi:thermostat",
+      "max_columns": 2,
+      "fit": true,
+      "header": {
+        "cards": [
+          {
+            "type": "plugin:wall-panels/view-tabs",
+            "grid_options": {
+              "columns": 12,
+              "rows": 1
+            }
+          }
+        ]
+      },
+      "sections": [
+        {
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Climate"
+            },
+            {
+              "for_each": "climates",
+              "type": "tile",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 6,
+                "rows": 1
+              }
+            }
+          ]
+        },
+        {
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Temperatures"
+            },
+            {
+              "for_each": "temps",
+              "type": "tile",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 12,
+                "rows": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "docks": [
+    {
+      "id": "side",
+      "edge": "left",
+      "size": 300,
+      "style": "flat",
+      "cards": [
+        {
+          "type": "plugin:wall-panels/side-clock",
+          "grid_options": {
+            "rows": 4
+          }
+        },
+        {
+          "type": "plugin:wall-panels/side-weather",
+          "entity": "@weather.0",
+          "grid_options": {
+            "rows": 1
+          }
+        },
+        {
+          "type": "plugin:wall-panels/side-event",
+          "entity": "@calendars.0",
+          "grid_options": {
+            "rows": 1
+          }
+        },
+        {
+          "type": "plugin:wall-panels/side-nav",
+          "grid_options": {
+            "rows": 2
+          }
+        },
+        {
+          "type": "plugin:wall-panels/side-stats",
+          "cpu": "@cpu.0",
+          "ram": "@ram.0",
+          "grid_options": {
+            "rows": 2
+          }
+        },
+        {
+          "type": "mini-graph",
+          "entities": [
+            {
+              "entity": "@temps.0"
+            }
+          ],
+          "grid_options": {
+            "rows": 3
+          }
+        }
+      ]
+    }
+  ]
+}

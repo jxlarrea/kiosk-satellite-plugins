@@ -4,7 +4,7 @@ A plugin with the `dashboard.template` capability offers whole dashboards to sta
 
 The user picks a template in the Start from template wizard, on the kiosk and in Remote Admin, under **Plugins**, with its preview, its description and the plugin's name. A template made for one of the plugin's skins offers to switch **Skin** to it once the dashboard is made.
 
-Kiosk Satellite's own Tablet, Small screen and Extra small screen templates use the same format. [examples/neon-dashboard](../examples/neon-dashboard) brings a template made for its skin.
+Kiosk Satellite's own Tablet, Small screen and Extra small screen templates use the same format. [examples/neon-dashboard](../examples/neon-dashboard) brings a template made for its skin, and [examples/wall-panels](../examples/wall-panels) two whole wall panels, each with a skin, cards of its own and a dock.
 
 Native dashboard templates need Kiosk Satellite 2026.12.3 or later. Older releases refuse a manifest that declares `dashboard.template`.
 
