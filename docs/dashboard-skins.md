@@ -4,7 +4,7 @@ A plugin with the `dashboard.skin` capability brings skins for Kiosk Satellite's
 
 A skin is files only. It needs no Java code, so a plugin that brings nothing else can leave out `entryClass` and `src/`. See [Plugins without code](creating-plugins.md#plugins-without-code). [examples/neon-dashboard](../examples/neon-dashboard) is a complete skin.
 
-Native dashboard skins need the Kiosk Satellite release after 2026.12.2. Older releases refuse a manifest that declares `dashboard.skin`.
+Native dashboard skins need Kiosk Satellite 2026.12.3 or later. Older releases refuse a manifest that declares `dashboard.skin`.
 
 ## Manifest
 

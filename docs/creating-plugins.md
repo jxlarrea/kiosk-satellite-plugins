@@ -85,7 +85,7 @@ A plugin can be files only: a manifest without `entryClass`, a `LICENSE` and fil
 
 Such a plugin declares only capabilities Kiosk Satellite reads from files, `dashboard.skin`, `dashboard.card` and `dashboard.template`, and no commands, triggers or buttons. It can still declare settings. `tools/build.py` builds it without compiling anything. [examples/neon-dashboard](../examples/neon-dashboard) is one.
 
-Plugins without code need the Kiosk Satellite release after 2026.12.2.
+Plugins without code need Kiosk Satellite 2026.12.3 or later.
 
 ## Native dashboards
 

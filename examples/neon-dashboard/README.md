@@ -13,4 +13,4 @@ Build it from the repository root:
 python3 tools/build.py examples/neon-dashboard
 ```
 
-It needs the Kiosk Satellite release after 2026.12.2. See [Native dashboard skins](../../docs/dashboard-skins.md), [cards](../../docs/dashboard-cards.md) and [templates](../../docs/dashboard-templates.md).
+It needs Kiosk Satellite 2026.12.3 or later. See [Native dashboard skins](../../docs/dashboard-skins.md), [cards](../../docs/dashboard-cards.md) and [templates](../../docs/dashboard-templates.md).

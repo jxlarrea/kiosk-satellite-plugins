@@ -16,7 +16,7 @@ Skins use the same templates to replace the look of built-in cards. See [Card lo
 
 [examples/neon-dashboard](../examples/neon-dashboard) brings a template card and a vector card without code. [examples/live-cards](../examples/live-cards) publishes card data and draws a texture card.
 
-Native dashboard cards need the Kiosk Satellite release after 2026.12.2. Older releases refuse a manifest that declares `dashboard.card`.
+Native dashboard cards need Kiosk Satellite 2026.12.3 or later. Older releases refuse a manifest that declares `dashboard.card`.
 
 ## Manifest
 

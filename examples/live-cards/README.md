@@ -11,4 +11,4 @@ Build it from the repository root:
 python3 tools/build.py examples/live-cards
 ```
 
-It needs the Kiosk Satellite release after 2026.12.2. See [Native dashboard cards](../../docs/dashboard-cards.md).
+It needs Kiosk Satellite 2026.12.3 or later. See [Native dashboard cards](../../docs/dashboard-cards.md).

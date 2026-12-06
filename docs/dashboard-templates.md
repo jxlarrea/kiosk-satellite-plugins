@@ -6,7 +6,7 @@ The user picks a template in the Start from template wizard, on the kiosk and in
 
 Kiosk Satellite's own Tablet, Small screen and Extra small screen templates use the same format. [examples/neon-dashboard](../examples/neon-dashboard) brings a template made for its skin.
 
-Native dashboard templates need the Kiosk Satellite release after 2026.12.2. Older releases refuse a manifest that declares `dashboard.template`.
+Native dashboard templates need Kiosk Satellite 2026.12.3 or later. Older releases refuse a manifest that declares `dashboard.template`.
 
 ## Manifest
 
