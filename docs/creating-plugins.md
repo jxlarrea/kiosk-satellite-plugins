@@ -168,6 +168,8 @@ Kiosk Satellite releases after 2026.10.39 check it at preview, install, update a
 
 Kiosk Satellite 2026.10.39 and older ignore `minAppVersion`. If the plugin still supports them, keep the `LinkageError` guards from [Older versions](setup-controls.md#older-versions).
 
+A plugin without code, or with `dashboard.skin`, `dashboard.card` or `dashboard.template`, needs Kiosk Satellite 2026.12.3 or later. Community Plugins refuses a submission of one whose `minAppVersion` names an older release. For a plugin already listed, the index names 2026.12.3 even when the manifest names less, so **Browse plugins** on an older kiosk says which release it needs.
+
 ## Gesture triggers
 
 Declared triggers let a plugin start any gesture action, the way a corner tap or a clap does. Users pick them in **Gestures > Plugin trigger** and choose what each one runs: a dashboard view, a Home Assistant script or anything else the Gestures page offers. Fire a trigger with `host.fireTrigger(id)` when the plugin notices something KS does not watch by itself, such as a button press reported through [`device.key`](ks-api.md#hardware-keys) or a proprietary sensor.

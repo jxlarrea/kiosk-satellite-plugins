@@ -70,6 +70,9 @@ ID_PATTERN = re.compile(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*')
 VERSION_PATTERN = re.compile(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?')
 # A Kiosk Satellite release: year, month and the release within the month, without padding.
 APP_VERSION_PATTERN = re.compile(r'[0-9]{4}\.(?:[1-9]|1[0-2])\.(?:0|[1-9][0-9]{0,3})')
+# The first Kiosk Satellite release that installs plugins without code and the dashboard capabilities.
+# Older releases refuse such a plugin, so the index never offers it to them.
+DASHBOARD_APP_VERSION = '2026.12.3'
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')
 REPOSITORY_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+')
@@ -582,6 +585,26 @@ def _step(name, action):
         raise CheckError(name, message) from error
 
 
+def _version_key(version):
+    return tuple(int(part) for part in version.split('.'))
+
+
+def needs_dashboard_release(manifest):
+    """Whether only Kiosk Satellite DASHBOARD_APP_VERSION and later can install the plugin."""
+    return 'entryClass' not in manifest or bool(set(manifest.get('capabilities') or []) & DATA_CAPABILITIES)
+
+
+def app_version_for_index(manifest):
+    """The minAppVersion the index names: the manifest's, raised to DASHBOARD_APP_VERSION for a plugin
+    that needs it, so an older app says which release it needs instead of offering a plugin it refuses."""
+    declared = manifest.get('minAppVersion')
+    if not needs_dashboard_release(manifest):
+        return declared
+    if declared is None or _version_key(declared) < _version_key(DASHBOARD_APP_VERSION):
+        return DASHBOARD_APP_VERSION
+    return declared
+
+
 def check_plugin(github, repository, previous=None):
     """Everything KS checks before it installs, plus the repository facts the directory shows.
 
@@ -680,7 +703,11 @@ def check_plugin(github, repository, previous=None):
         'tag': tag,
         'released': release.get('published_at'),
         'minAndroidSdk': manifest['minAndroidSdk'],
-        'minAppVersion': manifest.get('minAppVersion'),
+        'minAppVersion': app_version_for_index(manifest),
+        # What the manifest itself says, for the submission check. Left out of the index.
+        'declaredMinAppVersion': manifest.get('minAppVersion'),
+        # A plugin of files only, such as dashboard skins: it runs no code on the kiosk.
+        'noCode': 'entryClass' not in manifest,
         'headless': manifest.get('headless') is True,
         'capabilities': sorted(manifest['capabilities']),
         'repository': f'https://github.com/{full_name}',
@@ -771,7 +798,12 @@ def check_submission(github, repository, author, maintainer, entries):
         for name, _ in STEPS[index + 1:]:
             results[name] = 'Not checked'
         return results, None
-    results['appVersion'] = app_version_problem(github, facts['minAppVersion'])
+    declared = facts['declaredMinAppVersion']
+    results['appVersion'] = app_version_problem(github, declared)
+    if not results['appVersion'] and declared != facts['minAppVersion']:
+        results['appVersion'] = (f'Plugins without code and plugins with dashboard skins, cards or templates need '
+                                 f'Kiosk Satellite {DASHBOARD_APP_VERSION} or later. Set minAppVersion to '
+                                 f'{DASHBOARD_APP_VERSION} or a newer release')
     owner = facts['owner'] or ''
     if author.lower() not in (owner.lower(), maintainer.lower()) and not (
             facts['ownerType'] == 'Organization' and github.is_public_member(owner, author)):
@@ -857,6 +889,7 @@ def build_index(github, entries, previous=None, installs=None, now=None, icons=N
             if facts['id'] != entry['id']:
                 raise CheckError('manifest', f'The plugin ID changed from {entry["id"]} to {facts["id"]}')
             icon = facts.pop('iconBytes')
+            facts.pop('declaredMinAppVersion', None)
             unchanged = facts.pop('unchanged')
             item.update(facts, added=entry.get('added'), status='ok', icon=None)
             if icon and icons:

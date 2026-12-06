@@ -348,6 +348,14 @@ class SubmissionTest(unittest.TestCase):
         github.files[f'https://github.com/{REPO}/releases/download/{TAG}/{name}'] = package(manifest(name='Other'))
         self.assertIn('checksum', cp.check_submission(github, REPO, 'alice', 'x', [])[0]['package'])
 
+    def test_a_plugin_without_code_names_the_release_that_installs_it(self):
+        data = dashboard_manifest()
+        github = FakeGitHub(data, package(data, dashboard_files(), code=False))
+        results, facts = cp.check_submission(github, REPO, 'alice', 'x', [])
+        self.assertIn(cp.DASHBOARD_APP_VERSION, results['appVersion'])
+        self.assertTrue(all(error is None for step, error in results.items() if step != 'appVersion'), results)
+        self.assertTrue(facts['noCode'])
+
     def test_a_submission_names_a_published_kiosk_satellite_release(self):
         results, _ = cp.check_submission(FakeGitHub(manifest(minAppVersion=None)), REPO, 'alice', 'x', [])
         self.assertIn('Add minAppVersion', results['appVersion'])
@@ -389,6 +397,17 @@ class IndexTest(unittest.TestCase):
         self.assertEqual(cp.build_index(FakeGitHub(), self.entries)['plugins'][0]['minAppVersion'], '2026.10.40')
         plugin = cp.build_index(FakeGitHub(manifest(minAppVersion=None)), self.entries)['plugins'][0]
         self.assertEqual((plugin['status'], plugin['minAppVersion']), ('ok', None))
+
+    def test_older_apps_are_never_offered_a_plugin_they_refuse(self):
+        data = dashboard_manifest()
+        github = FakeGitHub(data, package(data, dashboard_files(), code=False))
+        plugin = cp.build_index(github, self.entries)['plugins'][0]
+        # The manifest names 2026.10.40, which refuses plugins without code.
+        self.assertEqual((plugin['status'], plugin['minAppVersion'], plugin['noCode']),
+                         ('ok', cp.DASHBOARD_APP_VERSION, True))
+        self.assertNotIn('declaredMinAppVersion', plugin)
+        coded = cp.build_index(FakeGitHub(), self.entries)['plugins'][0]
+        self.assertEqual((coded['minAppVersion'], coded['noCode']), ('2026.10.40', False))
 
     def test_small_install_counts_stay_hidden(self):
         self.assertIsNone(cp.build_index(FakeGitHub(), self.entries, installs={'weather': 4})['plugins'][0]['installs'])
