@@ -1,0 +1,24 @@
+{
+  "type": "column",
+  "fill": true,
+  "justify": "center",
+  "gap": 8,
+  "children": [
+    {
+      "type": "icon",
+      "icon": "=card.icon",
+      "size": "=size.disc",
+      "color": "=card.active ? card.color : skin.muted",
+      "spin": {
+        "speed": 240,
+        "while": "=card.active && entity.domain == 'fan'"
+      }
+    },
+    {
+      "type": "text",
+      "text": "=card.name",
+      "size": "=size.name",
+      "align": "center"
+    }
+  ]
+}

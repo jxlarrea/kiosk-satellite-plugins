@@ -1,0 +1,58 @@
+{
+  "type": "stack",
+  "children": [
+    {
+      "type": "arc",
+      "align": "center",
+      "value": "=card.level ?? 0",
+      "size": "=size.disc * 2.4",
+      "width": 6,
+      "color": "=card.active ? card.color : skin.muted",
+      "track": "=alpha(skin.muted, 0.2)",
+      "animate": 400
+    },
+    {
+      "type": "icon",
+      "align": "center",
+      "icon": "=card.icon",
+      "size": "=size.disc * 1.1",
+      "color": "=card.active ? card.color : skin.muted",
+      "spin": {
+        "speed": "=config.speed",
+        "while": "=card.active && config.spin"
+      }
+    },
+    {
+      "type": "box",
+      "align": "bottom",
+      "padding": [
+        0,
+        8,
+        10,
+        8
+      ],
+      "child": {
+        "type": "text",
+        "text": "=config.label ?? card.name",
+        "size": "=size.state",
+        "align": "center"
+      }
+    },
+    {
+      "type": "box",
+      "align": "top-right",
+      "padding": [
+        10,
+        12,
+        0,
+        0
+      ],
+      "child": {
+        "type": "text",
+        "text": "=card.level == null ? '' : round(card.level * 100) + '%'",
+        "size": "=size.state",
+        "color": "skin.muted"
+      }
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+# Native dashboard cards
+
+A plugin with the `dashboard.card` capability brings cards for Kiosk Satellite's native dashboards. They join **Add card** on the kiosk and in Remote Admin, next to the built-in cards of their kind, with settings the card editors draw from the manifest.
+
+A card is drawn from a **template**: a tree of building blocks whose values bind to Home Assistant state, the card's settings, the skin and the time. Flutter draws templates at the display's frame rate. There are three ways to draw a card, from no code to full control:
+
+| Way | Code | What it draws |
+| --- | --- | --- |
+| [Template blocks](#templates) | None | Text, icons, boxes, rows, rings, sliders and the rest, animated |
+| [Vector drawings](#vector-drawings) | None | Shapes, paths and text you place yourself, with animation channels and touch |
+| [Texture cards](#texture-cards) | Java | Anything, drawn by your code into a surface |
+
+A code plugin can also [publish data](#card-data) its templates read, such as values to show or a whole drawing.
+
+Skins use the same templates to replace the look of built-in cards. See [Card looks](dashboard-skins.md#card-looks).
+
+[examples/neon-dashboard](../examples/neon-dashboard) brings a template card and a vector card without code. [examples/live-cards](../examples/live-cards) publishes card data and draws a texture card.
+
+Native dashboard cards need the Kiosk Satellite release after 2026.12.2. Older releases refuse a manifest that declares `dashboard.card`.
+
+## Manifest
+
+```json
+"capabilities": ["dashboard.card"],
+"dashboard": {
+  "cards": [
+    {
+      "key": "fan-ring",
+      "name": "Fan Ring",
+      "description": "A ring that fills with the level and a spinning icon while on.",
+      "icon": "mdi:fan",
+      "group": "controls",
+      "template": "cards/fan-ring.json",
+      "size": {"columns": 4, "rows": 3},
+      "settings": [
+        {"key": "entity", "type": "entity", "name": "Entity", "domains": ["fan", "light"]},
+        {"key": "label", "type": "text", "name": "Label", "placeholder": "From the entity"},
+        {"key": "speed", "type": "number", "name": "Spin speed", "min": 30, "max": 720, "step": 30, "default": 240},
+        {"key": "spin", "type": "switch", "name": "Spin while on", "default": true}
+      ]
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `key` | Lowercase letters, digits and hyphens, starting with a letter. Unique in the plugin. A card's type on a dashboard is `plugin:PLUGIN_ID/KEY` |
+| `name` | What Add card shows, at most 40 characters |
+| `description` | Optional, under the name in Add card, at most 120 characters |
+| `icon` | Optional `mdi:` icon for Add card |
+| `group` | Optional. `controls`, `information` (the default) or `layout`: where Add card lists it |
+| `template` | The card's [template](#templates) under `assets/`, a JSON object of at most 64 KB |
+| `size` | Optional `columns` and `rows`, 1 to 12, on a section's 12 column grid when the card is added |
+| `settings` | Optional. Up to 24 [settings](#settings) |
+
+A plugin brings up to 16 cards. A card whose plugin is off or removed shows its type name on the dashboard, as an unknown card does, and comes back when the plugin does.
+
+### Settings
+
+Each setting is a row in the card's settings, on the kiosk and in Remote Admin, in a group named after the card. Its value is stored on the card under its `key` and reads as `config.KEY` in the template. A setting the card has not stored yet reads as its `default`.
+
+| `type` | Row | `default` |
+| --- | --- | --- |
+| `text` | A text field | Text |
+| `template` | A Home Assistant template field, several lines | Text |
+| `number` | A stepper. `min`, `max` and `step` are whole numbers | A whole number |
+| `switch` | A switch | `true` or `false` |
+| `entity` | An entity picker. `domains` lists up to 8 domains it offers | An entity ID |
+| `entities` | A list of entities, each stored as `{"entity": "light.desk"}` | A list of entity IDs |
+| `select` | A dropdown of 1 to 24 `options`, each `{"value": "ring", "label": "Ring"}` | An option's value |
+| `color` | Default or a color | A color name or `#rrggbb` |
+| `icon` | An icon picker | An `mdi:` name |
+
+Keys are lowercase letters, digits and underscores. `type`, `grid_options`, `visibility`, `tap_action`, `hold_action`, `double_tap_action`, `view_layout`, `layout_options` and `background_color` belong to the dashboard and cannot be setting keys. A setting named `entity` is the card's entity: Kiosk Satellite subscribes to it, the template reads it as `entity` and the card's own tap and hold act on it unless the template sets its own.
+
+Every plugin card also gets the Actions, Visibility and Size every card has.
+
+## Templates
+
+A template is a JSON object: one block, which may hold others. The card's material comes from the skin, and the card's own tap and hold run unless the root block sets its own.
+
+```json
+{
+  "type": "row",
+  "fill": true,
+  "gap": 12,
+  "children": [
+    {"type": "icon", "icon": "=card.icon", "color": "=card.active ? card.color : skin.muted"},
+    {
+      "type": "column",
+      "flex": 1,
+      "align": "start",
+      "children": [
+        {"type": "text", "text": "=card.name", "weight": "medium"},
+        {"type": "text", "text": "=card.state", "size": "=size.state", "color": "skin.muted"}
+      ]
+    }
+  ]
+}
+```
+
+Any value can be an [expression](#expressions): text that starts with `=`. Text with `{{ }}` in a `text` block is a Home Assistant template, rendered by Home Assistant as on the Markdown card.
+
+### Blocks
+
+| `type` | Keys |
+| --- | --- |
+| `box` | `child` or `children`, `width`, `height`, `padding`, `margin`, `align`, `fill` (a color or `{"gradient": {...}}`), `radius`, `border`, `border_width`, `clip` |
+| `row`, `column` | `children`, `gap`, `justify` (`start`, `center`, `end`, `between`, `around`), `align` (`start`, `center`, `end`, `stretch`), `fill` (take the whole width or height). A child with `flex` shares the room left |
+| `stack` | `children` drawn over each other. A child with `position` `{left, top, right, bottom}` sits there, else at its `align` |
+| `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing` |
+| `icon` | `icon` (an `mdi:` name), `size`, `color` |
+| `image` | `src` (`asset:FILE` under `assets/`, or a Home Assistant image path or URL), `width`, `height`, `fit` (`cover`, `contain`, `fill`), `radius` |
+| `path` | `d` (SVG path data), `view_box` `[width, height]` (24 by 24 by default), `fill`, `stroke`, `stroke_width`, `width`, `height` |
+| `arc` | A ring: `value` (0 to 1), `size`, `width`, `start` and `sweep` in degrees clockwise from 3 o'clock (135 and 270 by default), `color`, `track` |
+| `progress` | A bar: `value` (0 to 1), `direction` (`up` for a vertical bar), `width`, `height`, `radius`, `color`, `track` |
+| `slider` | `value`, `min`, `max`, `step`, `direction`, `height`, `radius`, `color`, `track` and `on_change`, an action run with `value` when the finger lifts |
+| `toggle` | A switch: `value`, `color` and `on_change`, an action run with the new `value`. Without `on_change` it toggles the card's entity |
+| `spacer` | Room: `size`, or the room left in a row or column |
+| `repeat` | `items` (a list), `as` (the name each item reads as, `item` by default), `template` (a block drawn for each item, with `index`), `direction` (`column`, `row` or `wrap`), `gap`. At most 50 items |
+| `vector` | A [vector drawing](#vector-drawings) |
+| `texture` | A [texture card](#texture-cards) surface |
+
+Every block also takes:
+
+| Key | Meaning |
+| --- | --- |
+| `visible` | Drawn only while true |
+| `opacity` | 0 to 1 |
+| `animate` | `true`, milliseconds or `{"duration": 300}`: changes of size, color, fill, opacity and an `arc`'s or `progress`'s value ease into place |
+| `spin` | `{"speed": 240, "while": "=card.active"}`: turns at that many degrees a second while `while` holds |
+| `tap`, `hold`, `double_tap` | An action for that block alone |
+
+The root block can set `"shell": false` to draw without the card's material.
+
+### Colors
+
+A color is a Home Assistant color name such as `amber`, CSS (`#22d3ee`, `rgba(34, 211, 238, .45)`) or a skin color: `skin.text`, `skin.muted`, `skin.primary`, `skin.card`, `skin.box`, `skin.background`, `skin.border`, `skin.fill` or `skin.inactive`.
+
+### Actions
+
+Actions are Home Assistant's dashboard actions, and their values can be expressions, worked out when the action runs:
+
+```json
+"tap": {
+  "action": "perform-action",
+  "perform_action": "climate.set_temperature",
+  "target": {"entity_id": "=entity.id"},
+  "data": {"temperature": "=entity.attributes.temperature + 0.5"}
+}
+```
+
+`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards.
+
+## Expressions
+
+An expression is text that starts with `=`.
+
+```text
+=card.name
+=round(card.level * 100) + "%"
+=state("sensor.outside") + "°"
+=entity.state == "on" ? "#22d3ee" : skin.muted
+=config.label ?? card.name
+=forecast[0].temperature
+```
+
+Strings take single or double quotes. Numbers, `true`, `false`, `null` and lists `[1, 2]` are literals. Read keys with `a.b` or `a["b"]`, list items with `a[0]` and a list's or text's `length`. Operators are `!`, `-`, `* / %`, `+ -` (`+` joins text), `< <= > >=`, `== !=` (numbers compare as numbers, so `"5" == 5`), `&&`, `||`, `??` (the right side when the left is null) and `a ? b : c`. An expression that fails gives null instead of an error. Text `on` and `off` count as true and false.
+
+### Names
+
+| Name | What it reads |
+| --- | --- |
+| `card` | What the built-in card would show: `name`, `icon`, `color`, `active`, `unavailable`, `state` (in words) and `level`, 0 to 1 (a light's brightness, a cover's position, a fan's speed, a media player's volume or a number's place in its range) |
+| `entity` | The card's entity: `id`, `state`, `attributes`, `domain`, `name`, `icon`, `active`, `unavailable`, `text` (the state in words) and `last_changed` |
+| `config` | The card's settings |
+| `skin` | The skin's colors, and `dark` |
+| `size` | The dashboard's sizes on this screen: `title`, `name`, `state`, `disc`, `inset`, `gap`, `radius`, `row`, `feature` |
+| `now` | `second`, `minute`, `hour`, `day`, `month`, `year`, `weekday`, `iso`, `ms`. Reading `now` draws the card again each minute, and reading `now.second` each second |
+| `views`, `view` | The dashboard's views (`path`, `title`, `icon`, `current`) and the one on screen |
+| `forecast` | The daily forecast of the card's weather entity, or of the `forecast_entity` setting |
+| `data` | What the plugin [publishes](#card-data) |
+| `item`, `index` | In a `repeat`, the item at hand and its place |
+| `value` | In a `slider`'s or `toggle`'s `on_change`, the new value |
+
+Reading another entity, such as `state("sensor.outside")`, subscribes to it while the card shows.
+
+### Functions
+
+| Function | Result |
+| --- | --- |
+| `state(id)`, `attr(id, name)`, `entity(id)` | Another entity's state, attribute or the same fields as `entity` |
+| `name(id)`, `icon(id)`, `text(id)`, `active(id)` | Another entity's name, icon, state in words and whether it is on |
+| `color(v)`, `domain_color(id)` | A color by name or CSS, and the color Home Assistant gives an entity's state |
+| `mix(a, b, t)`, `alpha(c, v)` | A color between two, and a color at an opacity |
+| `date(t, pattern)`, `time(t)`, `ago(t)` | A time as a date in the app's language (`yMMMd` by default), as a clock time, and as "5 minutes ago" |
+| `minutes_until(t)`, `hours_until(t)`, `days_until(t)` | Whole minutes, hours or days until a time |
+| `round(x, digits)`, `floor`, `ceil`, `abs`, `min`, `max`, `clamp(x, lo, hi)` | Math |
+| `sin`, `cos`, `tan`, `atan2(y, x)` | Trigonometry in degrees |
+| `sqrt`, `pow(x, y)` | Roots and powers |
+| `num`, `str`, `lower`, `upper`, `len` | Conversions and lengths |
+| `contains(v, x)`, `join(list, sep)`, `fixed(x, digits)`, `pad(x, width)` | Text and lists. `fixed(21.456, 1)` is `21.5` and `pad(7, 2)` is `07` |
+
+Times are ISO text, a `now` value or a number of seconds or milliseconds since 1970.
+
+## Vector drawings
+
+A `vector` block is a drawing: shapes, paths and text you place yourself, in a box of your own coordinates. Flutter paints it at the display's frame rate. The parts of a drawing that do not move are recorded once and played back each frame, and nothing runs while nothing moves.
+
+```json
+{
+  "type": "vector",
+  "view_box": [200, 200],
+  "channels": {
+    "level": {"follow": "=card.level ?? 0", "duration": 500},
+    "spin": {"from": 0, "to": 360, "period": 1200, "while": "=card.active"}
+  },
+  "ops": [
+    {"type": "arc", "cx": 100, "cy": 100, "r": 80, "start": 135, "sweep": 270, "stroke": "skin.box", "width": 14},
+    {"type": "arc", "cx": 100, "cy": 100, "r": 80, "start": 135, "sweep": "=270 * anim.level", "stroke": "=card.color", "width": 14},
+    {"type": "group", "rotate": "=anim.spin", "origin": [100, 100], "ops": [
+      {"type": "icon", "cx": 100, "cy": 100, "size": 56, "icon": "=card.icon", "fill": "=card.color"}
+    ]},
+    {"type": "hit", "cx": 100, "cy": 100, "r": 36, "tap": {"action": "toggle"}}
+  ]
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `view_box` | `[width, height]` the drawing uses, fitted to the block by `fit` (`contain`, `cover` or `fill`). Without it the drawing uses the block's own logical pixels, `box.w` by `box.h` |
+| `ops` | The drawing, in order, or an expression that gives it, such as `=data.scene` |
+| `channels` | Animations the app runs, read as `anim.NAME` |
+| `width`, `height` | The block's size, else the room it is given |
+
+### Operations
+
+Every operation has a `type` and may have `visible` and `opacity`.
+
+| `type` | Keys |
+| --- | --- |
+| `rect` | `x`, `y`, `w`, `h`, `r` (corner radius) |
+| `circle` | `cx`, `cy`, `r` |
+| `arc` | `cx`, `cy`, `r`, `start`, `sweep`: degrees clockwise from 3 o'clock. Draws its `stroke` |
+| `line` | `x1`, `y1`, `x2`, `y2` |
+| `poly` | `points` (`[x, y, x, y, ...]` or `[[x, y], ...]`), `closed`, `smooth` for curves through the points |
+| `path` | `d`, SVG path data |
+| `text` | `x`, `y`, `text`, `size`, `weight`, `align` (`start`, `center`, `end`), `baseline` (`top`, `middle`, `bottom`), `fill` |
+| `icon` | `cx`, `cy`, `size`, `icon`, `fill` |
+| `image` | `x`, `y`, `w`, `h`, `src` (`asset:FILE`), `fit`, `r` |
+| `group` | `ops`, `translate` `[x, y]`, `rotate` (degrees), `scale`, `origin` `[x, y]` for rotate and scale, `clip` (`{x, y, w, h, r}` or `{cx, cy, r}`) |
+| `repeat` | `items`, `as`, `ops`: once per item, with the item and `index`. Up to 200 items |
+| `hit` | A place to touch: `x`, `y`, `w`, `h` or `cx`, `cy`, `r`, with `tap`, `hold` and `drag` |
+
+Shapes take `fill` (a color or `{"gradient": {"type": "linear", "colors": [...], "x1": 0, "y1": 0, "x2": 0, "y2": 100}}`, or `radial` with `cx`, `cy`, `r`), `stroke`, `width` (the stroke's), `cap` (`round`, `butt`, `square`) and `blur` for a soft glow. Glows are left out on devices with about 1 GB of memory. A drawing draws at most 2000 operations a frame.
+
+### Channels
+
+| Channel | Keys | Value |
+| --- | --- | --- |
+| Loop | `from`, `to`, `period` (milliseconds), `while` | Goes from `from` to `to` every period while `while` holds, then holds still where it stopped |
+| Wave | `"wave": true`, `min`, `max`, `period`, `while` | Rises and falls smoothly between `min` and `max` |
+| Follow | `follow` (an expression), `duration` | Eases to each new value of `follow`, such as a level that changes |
+
+The app runs a channel on the display's clock and stops drawing frames once nothing moves. Keep `while` honest: a loop that always runs draws every frame for as long as the card shows.
+
+### Touch
+
+A `hit` with `tap` or `hold` runs that action. Touches outside every hit reach the card's own tap. A `hit` with a `name` and `drag` sets a value with the finger:
+
+```json
+{"type": "hit", "name": "dial", "cx": 100, "cy": 100, "r": 90,
+ "drag": {"axis": "angle", "start": 135, "sweep": 270, "min": 1, "max": 100, "step": 1,
+          "on_change": {"action": "perform-action", "perform_action": "light.turn_on",
+                        "target": {"entity_id": "=entity.id"}, "data": {"brightness_pct": "=value"}}}}
+```
+
+`axis` is `x`, `y` (bottom is `min`) or `angle` around the hit's center over `start` and `sweep`. While the finger moves the drawing reads the value as `input.dial`, so a ring can follow it: `"sweep": "=270 * (input.dial != null ? input.dial / 100 : anim.level)"`. `on_change` runs with `value` when the finger lifts, and the drawing keeps the finger's value for 2 seconds while the state catches up.
+
+## Card data
+
+A plugin with code publishes data its cards and skin card looks read as `data`:
+
+```java
+Map<String, Object> meter = new HashMap<>();
+meter.put("bars", Arrays.asList(0.4, 0.8, 0.6));
+meter.put("count", 12);
+host.publishCardData("meter", meter);
+```
+
+A template reads it as `data.meter.bars`. Data holds maps, lists, strings, numbers, booleans and null: at most 16 keys and 64 KB in all, nested at most 8 deep, with strings of up to 4096 characters and lists of up to 4096 items. Publish at most ten changes a second. Cards draw new data at once. `host.removeCardData(key)` takes a key away, and the data ends with the plugin's session.
+
+Publish changes of state, not frames. A drawing animates with its own channels. Data that changes ten times a second redraws the card ten times a second and records its still parts again each time.
+
+`publishCardData` needs `dashboard.card` or `dashboard.skin`. Older releases throw `UnsupportedOperationException`.
+
+## Texture cards
+
+A texture card is drawn by your code. A `texture` block in a card's template names a renderer, and the app shows a surface the renderer draws into:
+
+```json
+{"type": "texture", "renderer": "particles", "touch": true,
+ "args": {"level": "=card.level ?? 0", "accent": "=config.accent ?? '#22d3ee'"}}
+```
+
+Publish the renderer from `start`:
+
+```java
+host.publishCardRenderer("particles", (surface, args) -> new Particles(surface, args));
+```
+
+```java
+final class Particles implements CardRenderer {
+    @Override public void onFrame(CardSurface surface, long frameTimeNanos) {
+        Canvas canvas = surface.lockCanvas();
+        if (canvas == null) return;
+        try {
+            canvas.drawColor(Color.BLACK);
+            // Draw the frame.
+        } finally {
+            surface.unlockCanvasAndPost(canvas);
+        }
+        surface.requestFrame(); // Animate: ask for the next frame.
+    }
+}
+```
+
+| `CardRenderer` | When |
+| --- | --- |
+| `Factory.create(surface, args)` | A card that shows the renderer appeared. One renderer for each card |
+| `onFrame(surface, frameTimeNanos)` | Draw a frame. Called once the card appears and after each `requestFrame()` |
+| `onResize(surface, width, height)` | The card's size in pixels changed, or its surface was made again |
+| `onArgs(surface, args)` | The block's `args` changed, such as with the state they read |
+| `onTouch(surface, action, x, y)` | A touch on a block with `touch` on, in the surface's pixels. `action` is `CardSurface.TOUCH_DOWN`, `TOUCH_MOVE`, `TOUCH_UP` or `TOUCH_CANCEL` |
+| `onDestroy()` | The card left the dashboard |
+
+| `CardSurface` | Meaning |
+| --- | --- |
+| `width()`, `height()`, `density()` | The size in pixels, and pixels per dp with the kiosk's UI scale |
+| `lockCanvas()`, `unlockCanvasAndPost(canvas)` | A hardware canvas over the whole surface. `lockCanvas()` is null while the surface is gone, such as while the app is in the background. Draw everything each frame |
+| `surface()` | The `Surface` itself for OpenGL ES. Make the EGL surface again after `onResize` |
+| `requestFrame()` | Asks for another `onFrame` |
+| `frameIntervalNanos()` | The shortest time between frames the card's CPU share allows now |
+
+Every callback runs on a render thread of the plugin's own, never the main thread. The app shows the card's surface as a Flutter texture, with the card's material and anything else the template puts over it.
+
+**Frames are on request.** A renderer that does not call `requestFrame()` draws once and then costs nothing.
+
+**The CPU budget.** The app times each frame and spaces frames out so a card keeps to a share of a CPU core: 30% for a card and 60% for all texture cards together, or 15% and 30% on devices with about 1 GB of memory. A renderer that takes 2 ms a frame draws at the display's rate. One that takes 20 ms gets about 15 frames a second on a tablet. The kiosk stays smooth either way.
+
+**Off screen, no frames.** Frames stop while the card's view is not on screen and while the screensaver covers it, and start again when it shows.
+
+**Failures.** A renderer that throws, or spends 3 seconds in one call, turns its plugin off, as overlays do.
+
+The Remote API command `dashboardTextureStats` lists each texture card with its size, frames in the last second, frame time and share. `publishCardRenderer` and `removeCardRenderer` need `dashboard.card`. A plugin publishes up to 8 renderers. Older releases throw `UnsupportedOperationException`.
+
+## Performance
+
+- Templates draw at the display's frame rate on every kiosk, including the Echo Show 5. Prefer them to texture cards when they can do the job.
+- A drawing animates only while a channel moves. Gate loops with `while`.
+- Read `now.second` only on a card that shows seconds.
+- Glows (`blur`) and many large shadows are the costly parts on slow devices.
+- Keep images small. They are decoded once, at their full size.

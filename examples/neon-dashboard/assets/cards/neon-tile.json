@@ -1,0 +1,76 @@
+{
+  "type": "stack",
+  "children": [
+    {
+      "type": "progress",
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "value": "=card.level ?? 0",
+      "color": "=alpha(card.color, 0.22)",
+      "track": "#00000000",
+      "radius": 0,
+      "animate": 350
+    },
+    {
+      "type": "box",
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "padding": [
+        0,
+        14
+      ],
+      "child": {
+        "type": "row",
+        "fill": true,
+        "gap": 12,
+        "children": [
+          {
+            "type": "box",
+            "width": "=size.disc",
+            "height": "=size.disc",
+            "radius": "=size.disc / 2",
+            "fill": "=card.active ? alpha(card.color, 0.25) : skin.box",
+            "border": "=card.active ? card.color : null",
+            "align": "center",
+            "animate": 250,
+            "child": {
+              "type": "icon",
+              "icon": "=card.icon",
+              "size": "=size.disc * 0.55",
+              "color": "=card.active ? card.color : skin.muted"
+            }
+          },
+          {
+            "type": "column",
+            "flex": 1,
+            "align": "start",
+            "justify": "center",
+            "children": [
+              {
+                "type": "text",
+                "text": "=card.name",
+                "size": "=size.name",
+                "weight": "medium"
+              },
+              {
+                "type": "text",
+                "text": "=entity.domain == 'light' && card.active ? card.state + ' \u00b7 ' + round(card.level * 100) + '%' : card.state",
+                "size": "=size.state",
+                "color": "skin.muted",
+                "visible": "=!config.hide_state"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

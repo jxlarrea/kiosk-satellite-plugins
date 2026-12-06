@@ -71,11 +71,25 @@ plugin.jar
 LICENSE
 ```
 
+A [plugin without code](#plugins-without-code) has no `plugin.jar`.
+
 Optional files under `assets/` are included by the build tool for screensaver rendering. Asset contents count toward the existing 4 MiB package and expanded-size limits. See the [screensaver guide](screensavers.md) for supported paths and loading behavior. Files too large for the package or that only some users want go in [plugin storage](#plugin-storage).
 
 `plugin.jar` contains `classes.dex` and optional additional `classesN.dex` files. It must not contain a copy of the SDK, Java class files or native libraries. The build tool compiles against the SDK and packages only your plugin classes. External dependencies need their own build integration and license review.
 
 The complete ZIP, expanded files and expanded DEX content each have a 4 MB limit. The manifest has a 32 KB limit. SDK 1 permits up to eight installed plugins per kiosk.
+
+## Plugins without code
+
+A plugin can be files only: a manifest without `entryClass`, a `LICENSE` and files under `assets/`, with no `src/` and no `plugin.jar`. It installs, updates, turns on and off and syncs to a fleet like any plugin. Turning it on makes its files available and runs nothing, and its review before installing says it has no code in place of the warning that plugins run code.
+
+Such a plugin declares only capabilities Kiosk Satellite reads from files, `dashboard.skin`, `dashboard.card` and `dashboard.template`, and no commands, triggers or buttons. It can still declare settings. `tools/build.py` builds it without compiling anything. [examples/neon-dashboard](../examples/neon-dashboard) is one.
+
+Plugins without code need the Kiosk Satellite release after 2026.12.2.
+
+## Native dashboards
+
+Kiosk Satellite draws native dashboards itself, without a WebView. Plugins can bring [skins](dashboard-skins.md) for them, [cards](dashboard-cards.md) drawn from templates, vector drawings or a texture of their own, and whole [dashboards to start from](dashboard-templates.md).
 
 ## Plugin storage
 
@@ -107,16 +121,17 @@ See [kiosk-satellite-plugin.json](../kiosk-satellite-plugin.json) for a complete
 | `version` | Default local build version, formatted as `major.minor.patch` with optional prerelease suffix. Release builds override it from the tag |
 | `minAndroidSdk` | Android API level, at least `24` |
 | `minAppVersion` | The oldest Kiosk Satellite release the plugin works on, such as `2026.10.40`. Required to submit to Community Plugins. See [Minimum Kiosk Satellite version](#minimum-kiosk-satellite-version) |
-| `entryClass` | Public class implementing `KioskPlugin` with a public no-argument constructor |
+| `entryClass` | Public class implementing `KioskPlugin` with a public no-argument constructor. Leave it out for a [plugin without code](#plugins-without-code) |
 | `description` | Plain text, at most 1000 characters |
 | `author` | Author name, at most 120 characters |
 | `license` | License identifier, at most 120 characters |
-| `capabilities` | Any required entries from `overlay`, `native`, `entities`, `host.read`, `host.control`, `ha`, `shizuku`, `screensaver`, `screensaver.mode`, `noise`, `voice.skin`, `voice.text`, `camera`, `barcode`, `ma`, `player` and `device.owner`. `noise` and `voice.text` require `host.read`. `voice.skin` requires `overlay` and `host.read` |
+| `capabilities` | Any required entries from `overlay`, `native`, `entities`, `host.read`, `host.control`, `ha`, `shizuku`, `screensaver`, `screensaver.mode`, `noise`, `voice.skin`, `voice.text`, `camera`, `barcode`, `ma`, `player`, `device.owner`, `dashboard.skin`, `dashboard.card` and `dashboard.template`. `noise` and `voice.text` require `host.read`. `voice.skin` requires `overlay` and `host.read` |
 | `settings` | Up to 50 settings. Kiosk Satellite versions without native overlays accept up to 20 |
 | `commands` | Up to 20 named commands |
 | `triggers` | Up to 20 named [gesture triggers](#gesture-triggers) |
 | `icon` | Optional. A 256 by 256 PNG under `assets/`, at most 256 KB, that stands for the plugin in Community Plugins and Browse plugins. Without one they show the generic plugin icon |
 | `voiceSkinThumbnail` | Optional. A PNG, JPEG or WebP under `assets/`, at most 256 KB, that shows the plugin's voice skin in the Skin picker. Requires `voice.skin`. See [Voice skins](voice-skins.md#thumbnail) |
+| `dashboard` | Optional. The [skins](dashboard-skins.md), [cards](dashboard-cards.md) and [templates](dashboard-templates.md) the plugin brings for native dashboards, under `skins`, `cards` and `templates` |
 | `headless` | Optional. `true` when the plugin also runs on a device without a screen, such as an Echo Dot. See [Devices without a screen](#devices-without-a-screen) |
 
 A setting declares `key`, `title`, `type` and `default`. Types are `string`, `secret`, `boolean`, `number`, `color`, `select`, `entity`, `icon`, `dashboard`, `cameraView`, `list` and `action`. Strings and secrets allow up to 512 characters. See [Pickers, lists and conditions](#pickers-lists-and-conditions) for `icon`, `dashboard`, `cameraView` and `list`, and [Action settings](#action-settings) for `action`. Keys start with a letter and contain letters, digits or underscores. A command or trigger declares `id` and `title`. Their IDs start with a lowercase letter and contain letters or digits. IDs must be unique within their respective lists.

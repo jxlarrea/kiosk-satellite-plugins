@@ -1,0 +1,121 @@
+{
+  "radius": 20,
+  "textOnDark": true,
+  "colors": {
+    "background": "#05070d",
+    "card": "#101820",
+    "text": "#e8f7ff",
+    "muted": "#8fb0c4",
+    "primary": "#22d3ee",
+    "box": "#16242f",
+    "border": "#22d3ee55",
+    "dialog": "#0b1118"
+  },
+  "controls": {
+    "roundness": 0.5,
+    "rim": "rgba(34, 211, 238, .45)",
+    "rimWidth": 1
+  },
+  "textShadow": {
+    "color": "#22d3ee55",
+    "blur": 6
+  },
+  "material": {
+    "shape": {
+      "squircle": true
+    },
+    "fill": {
+      "gradient": {
+        "type": "linear",
+        "begin": "top-left",
+        "end": "bottom-right",
+        "colors": [
+          "#18283a",
+          "#0c131b"
+        ]
+      }
+    },
+    "border": {
+      "width": 1.4,
+      "gradient": {
+        "begin": "top-left",
+        "end": "bottom-right",
+        "colors": [
+          "#22d3ee",
+          "#a855f7"
+        ]
+      }
+    },
+    "shadows": [
+      {
+        "color": "#22d3ee30",
+        "blur": 16
+      }
+    ],
+    "highlights": [
+      {
+        "gradient": {
+          "type": "radial",
+          "center": "top-left",
+          "radius": 1.2,
+          "colors": [
+            "#22d3ee1f",
+            "#22d3ee00"
+          ]
+        }
+      }
+    ],
+    "on": {
+      "fill": {
+        "gradient": {
+          "begin": "top-left",
+          "end": "bottom-right",
+          "colors": [
+            "#0f4b5a",
+            "#0c1d28"
+          ]
+        }
+      },
+      "shadows": [
+        {
+          "color": "#22d3ee70",
+          "blur": 22
+        }
+      ]
+    },
+    "pressed": {
+      "opacity": 0.85
+    },
+    "unavailable": {
+      "opacity": 0.5
+    }
+  },
+  "background": {
+    "gradient": {
+      "type": "linear",
+      "begin": "top-left",
+      "end": "bottom-right",
+      "colors": [
+        "#05070d",
+        "#0b1a2a",
+        "#120a24"
+      ]
+    },
+    "glows": [
+      {
+        "at": "top-right",
+        "radius": 0.55,
+        "color": "#a855f733"
+      },
+      {
+        "at": "bottom-left",
+        "radius": 0.6,
+        "color": "#22d3ee26"
+      }
+    ]
+  },
+  "cards": {
+    "tile": "cards/neon-tile.json",
+    "button": "cards/neon-button.json"
+  }
+}

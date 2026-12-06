@@ -22,8 +22,13 @@ All documented features use **SDK 1**, the first public plugin SDK. Plugins requ
 - [Players](players.md): be one of the kiosk's own players, with audio through the echo canceller, Now Playing, a queue and a Music Library source.
 - [Sensors, selects, switches and numbers](entities.md): show live readings in KS, publish them to Home Assistant and handle writable controls.
 - [Dashboard URLs](dashboard.md): discover the configured server and current view without duplicating URL settings.
+- [Native dashboard skins](dashboard-skins.md): colors, fonts, card materials and backgrounds for Kiosk Satellite's native dashboards, and looks for its built-in cards.
+- [Native dashboard cards](dashboard-cards.md): cards drawn from templates, vector drawings or a texture your code draws, with settings in the card editors and data your plugin publishes.
+- [Native dashboard templates](dashboard-templates.md): whole dashboards to start from, filled with the user's own entities and laid out for their screen.
 - [SDK source](../sdk/src/me/jxl/kiosk/plugins): the `KioskPlugin` and `PluginHost` interfaces and the overlay classes supplied by Kiosk Satellite at runtime.
 - [Read-only example](../examples/read-only): a buildable plugin that observes screen, screensaver and dashboard state.
+- [Neon Dashboard example](../examples/neon-dashboard): a plugin without code that brings a skin, looks for built-in cards, a template card, a vector card and a dashboard template.
+- [Live Cards example](../examples/live-cards): a plugin that publishes data to a vector card and draws a texture card.
 
 ## Get started
 

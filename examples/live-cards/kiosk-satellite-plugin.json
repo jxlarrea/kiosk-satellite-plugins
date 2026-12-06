@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "ks-live-cards-example",
+  "name": "KS Live Cards Example",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "entryClass": "example.livecards.LiveCards",
+  "description": "Two native dashboard cards drawn with plugin code: a meter whose bars the plugin publishes as card data and particles the plugin draws into a texture.",
+  "author": "Kiosk Satellite contributors",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "dashboard.card"
+  ],
+  "settings": [],
+  "commands": [],
+  "dashboard": {
+    "cards": [
+      {
+        "key": "meter",
+        "name": "Live Meter",
+        "description": "Bars the plugin publishes every two seconds, and a light's level on a dial.",
+        "icon": "mdi:chart-donut",
+        "group": "information",
+        "template": "cards/meter.json",
+        "size": {
+          "columns": 12,
+          "rows": 5
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Light",
+            "domains": [
+              "light",
+              "fan"
+            ]
+          },
+          {
+            "key": "accent",
+            "type": "color",
+            "name": "Accent"
+          }
+        ]
+      },
+      {
+        "key": "particles",
+        "name": "Particles",
+        "description": "Particles the plugin draws, quicker as the light gets brighter. Touch to throw a burst.",
+        "icon": "mdi:creation",
+        "group": "information",
+        "template": "cards/particles.json",
+        "size": {
+          "columns": 12,
+          "rows": 4
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Light",
+            "domains": [
+              "light",
+              "fan"
+            ]
+          },
+          {
+            "key": "accent",
+            "type": "color",
+            "name": "Accent"
+          },
+          {
+            "key": "load",
+            "type": "number",
+            "name": "Extra work a frame (ms)",
+            "min": 0,
+            "max": 40,
+            "step": 2,
+            "default": 0
+          }
+        ]
+      }
+    ]
+  }
+}

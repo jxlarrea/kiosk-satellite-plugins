@@ -1,0 +1,112 @@
+{
+  "type": "vector",
+  "view_box": [
+    200,
+    200
+  ],
+  "channels": {
+    "level": {
+      "follow": "=card.level ?? 0",
+      "duration": 500
+    },
+    "glow": {
+      "wave": true,
+      "period": 2400,
+      "min": 0.3,
+      "max": 0.9,
+      "while": "=card.active"
+    }
+  },
+  "ops": [
+    {
+      "type": "circle",
+      "cx": 100,
+      "cy": 100,
+      "r": 92,
+      "fill": "=alpha(color(config.accent ?? '#22d3ee'), anim.glow * 0.16)",
+      "visible": "=card.active"
+    },
+    {
+      "type": "arc",
+      "cx": 100,
+      "cy": 100,
+      "r": 80,
+      "start": 135,
+      "sweep": 270,
+      "stroke": "=alpha(skin.muted, 0.25)",
+      "width": 14
+    },
+    {
+      "type": "arc",
+      "cx": 100,
+      "cy": 100,
+      "r": 80,
+      "start": 135,
+      "sweep": "=270 * (input.dial != null ? input.dial / 100 : anim.level)",
+      "stroke": "=config.accent ?? '#22d3ee'",
+      "width": 14
+    },
+    {
+      "type": "icon",
+      "cx": 100,
+      "cy": 92,
+      "size": 44,
+      "icon": "=card.icon",
+      "fill": "=card.active ? (config.accent ?? '#22d3ee') : skin.muted"
+    },
+    {
+      "type": "text",
+      "x": 100,
+      "y": 128,
+      "align": "center",
+      "text": "=round(input.dial ?? anim.level * 100) + '%'",
+      "size": 18,
+      "weight": "medium",
+      "fill": "skin.text"
+    },
+    {
+      "type": "text",
+      "x": 100,
+      "y": 186,
+      "align": "center",
+      "baseline": "bottom",
+      "text": "=config.label ?? card.name",
+      "size": 13,
+      "fill": "skin.muted"
+    },
+    {
+      "type": "hit",
+      "cx": 100,
+      "cy": 100,
+      "r": 40,
+      "tap": {
+        "action": "toggle"
+      }
+    },
+    {
+      "type": "hit",
+      "name": "dial",
+      "cx": 100,
+      "cy": 100,
+      "r": 96,
+      "drag": {
+        "axis": "angle",
+        "start": 135,
+        "sweep": 270,
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "on_change": {
+          "action": "perform-action",
+          "perform_action": "light.turn_on",
+          "target": {
+            "entity_id": "=entity.id"
+          },
+          "data": {
+            "brightness_pct": "=value"
+          }
+        }
+      }
+    }
+  ]
+}

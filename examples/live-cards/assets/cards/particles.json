@@ -1,0 +1,35 @@
+{
+  "type": "stack",
+  "children": [
+    {
+      "type": "texture",
+      "renderer": "particles",
+      "touch": true,
+      "position": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "args": {
+        "level": "=card.level ?? 0",
+        "active": "=card.active",
+        "accent": "=config.accent ?? '#22d3ee'",
+        "load": "=config.load ?? 0"
+      }
+    },
+    {
+      "type": "box",
+      "position": {
+        "left": 16,
+        "top": 12
+      },
+      "child": {
+        "type": "text",
+        "text": "=card.name + ' \u00b7 ' + card.state",
+        "size": "=size.name",
+        "color": "#e8f7ff"
+      }
+    }
+  ]
+}

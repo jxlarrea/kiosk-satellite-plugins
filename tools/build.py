@@ -53,24 +53,29 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-') as temp:
     subprocess.run([java_tool('javac'), '--release', '8', '-cp', str(platform), '-d', str(sdk_classes), *map(str, sorted((ROOT / 'sdk/src').rglob('*.java')))], check=True)
     sdk_jar = out / 'kiosk-plugin-sdk-1.jar'
     subprocess.run([java_tool('jar'), 'cf', str(sdk_jar), '-C', str(sdk_classes), '.'], check=True)
-    subprocess.run([java_tool('javac'), '--release', '8', '-cp', os.pathsep.join([str(sdk_jar), str(platform)]), '-d', str(classes), *map(str, sorted((plugin / 'src').rglob('*.java')))], check=True)
-    subprocess.run([str(build_tools[-1]), '--min-api', str(manifest['minAndroidSdk']), '--lib', str(platform), '--classpath', str(sdk_jar), '--output', str(dex), *map(str, sorted(classes.rglob('*.class')))], check=True)
+    # A plugin without an entry class has no code: its package is the manifest, the license and its assets.
+    code = 'entryClass' in manifest
+    if code:
+        subprocess.run([java_tool('javac'), '--release', '8', '-cp', os.pathsep.join([str(sdk_jar), str(platform)]), '-d', str(classes), *map(str, sorted((plugin / 'src').rglob('*.java')))], check=True)
+        subprocess.run([str(build_tools[-1]), '--min-api', str(manifest['minAndroidSdk']), '--lib', str(platform), '--classpath', str(sdk_jar), '--output', str(dex), *map(str, sorted(classes.rglob('*.class')))], check=True)
     jar = temp / 'plugin.jar'
     def add(archive, name, data):
         info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
         info.compress_type = zipfile.ZIP_DEFLATED
         info.external_attr = 0o644 << 16
         archive.writestr(info, data)
-    with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED) as archive:
-        for file in sorted(dex.glob('*.dex')):
-            add(archive, file.name, file.read_bytes())
+    if code:
+        with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED) as archive:
+            for file in sorted(dex.glob('*.dex')):
+                add(archive, file.name, file.read_bytes())
     package = out / f"{manifest['id']}-{manifest['version']}.zip"
-    expanded = len(manifest_bytes) + jar.stat().st_size + (plugin / 'LICENSE').stat().st_size + sum(file.stat().st_size for _, file in assets)
+    expanded = len(manifest_bytes) + (jar.stat().st_size if code else 0) + (plugin / 'LICENSE').stat().st_size + sum(file.stat().st_size for _, file in assets)
     if expanded > MAX_PACKAGE_BYTES:
         raise SystemExit('Expanded plugin exceeds 4 MB')
     with zipfile.ZipFile(package, 'w', zipfile.ZIP_DEFLATED) as archive:
         add(archive, 'kiosk-satellite-plugin.json', manifest_bytes)
-        add(archive, 'plugin.jar', jar.read_bytes())
+        if code:
+            add(archive, 'plugin.jar', jar.read_bytes())
         add(archive, 'LICENSE', (plugin / 'LICENSE').read_bytes())
         for name, file in assets:
             add(archive, name, file.read_bytes())

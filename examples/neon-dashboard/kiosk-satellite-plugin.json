@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "neon-dashboard",
+  "name": "Neon Dashboard",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "description": "A native dashboard skin with glowing cards, a fan ring card, a light dial you can drag and a panel to start from. No code.",
+  "author": "Kiosk Satellite contributors",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "dashboard.skin",
+    "dashboard.card",
+    "dashboard.template"
+  ],
+  "settings": [],
+  "dashboard": {
+    "skins": [
+      {
+        "key": "neon",
+        "name": "Neon",
+        "skin": "skins/neon.json"
+      }
+    ],
+    "cards": [
+      {
+        "key": "fan-ring",
+        "name": "Fan Ring",
+        "description": "A ring that fills with the level and an icon that spins while on.",
+        "icon": "mdi:fan",
+        "group": "controls",
+        "template": "cards/fan-ring.json",
+        "size": {
+          "columns": 4,
+          "rows": 3
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Entity",
+            "domains": [
+              "fan",
+              "light"
+            ]
+          },
+          {
+            "key": "label",
+            "type": "text",
+            "name": "Label",
+            "placeholder": "From the entity"
+          },
+          {
+            "key": "speed",
+            "type": "number",
+            "name": "Spin speed",
+            "min": 30,
+            "max": 720,
+            "step": 30,
+            "default": 240
+          },
+          {
+            "key": "spin",
+            "type": "switch",
+            "name": "Spin while on",
+            "default": true
+          }
+        ]
+      },
+      {
+        "key": "light-dial",
+        "name": "Light Dial",
+        "description": "Drag around the ring to set a light's brightness.",
+        "icon": "mdi:knob",
+        "group": "controls",
+        "template": "cards/light-dial.json",
+        "size": {
+          "columns": 4,
+          "rows": 4
+        },
+        "settings": [
+          {
+            "key": "entity",
+            "type": "entity",
+            "name": "Light",
+            "domains": [
+              "light"
+            ]
+          },
+          {
+            "key": "label",
+            "type": "text",
+            "name": "Label",
+            "placeholder": "From the light"
+          },
+          {
+            "key": "accent",
+            "type": "color",
+            "name": "Accent"
+          }
+        ]
+      }
+    ],
+    "templates": [
+      {
+        "key": "neon-panel",
+        "name": "Neon Panel",
+        "description": "Weather, climate, scenes and lights as glowing rings.",
+        "template": "templates/neon-panel.json",
+        "preview": "templates/neon-panel.webp",
+        "skin": "neon"
+      }
+    ]
+  }
+}

@@ -79,6 +79,8 @@ Or search for `My Plugin` in **Settings > Plugin Manager > Browse plugins** in K
 
 Plugins are Java code that runs inside Kiosk Satellite. They can draw over the dashboard, add screensavers and voice skins and publish entities to Home Assistant. Start from Hello World, which already shows every feature of the SDK.
 
+Plugins can also bring skins, cards and whole dashboards for Kiosk Satellite's native dashboards, with or without code. See [Native dashboard skins](docs/dashboard-skins.md), [Native dashboard cards](docs/dashboard-cards.md) and [Native dashboard templates](docs/dashboard-templates.md), and the [Neon Dashboard](examples/neon-dashboard) and [Live Cards](examples/live-cards) examples.
+
 Read [Getting started](docs/getting-started.md) to build Hello World, change it into your own plugin and publish your first release.
 
 ## License

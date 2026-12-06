@@ -37,11 +37,12 @@ def jar(files=None):
     return buffer.getvalue()
 
 
-def package(data=None, extra=None):
+def package(data=None, extra=None, code=True):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w') as archive:
         archive.writestr('kiosk-satellite-plugin.json', json.dumps(data or manifest()))
-        archive.writestr('plugin.jar', jar())
+        if code:
+            archive.writestr('plugin.jar', jar())
         archive.writestr('LICENSE', 'MIT')
         for name, body in (extra or {}).items():
             archive.writestr(name, body)
@@ -153,6 +154,106 @@ class ManifestTest(unittest.TestCase):
         ]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 cp.validate_manifest(manifest(**change))
+
+
+def dashboard_manifest(**overrides):
+    """A plugin without code that brings a skin, a card and a dashboard template."""
+    data = manifest(entryClass=None, capabilities=['dashboard.skin', 'dashboard.card', 'dashboard.template'],
+                    dashboard={
+                        'skins': [{'key': 'neon', 'name': 'Neon', 'skin': 'skins/neon.json', 'fonts': ['fonts/Oswald.ttf']}],
+                        'cards': [{
+                            'key': 'ring', 'name': 'Ring', 'description': 'A ring.', 'icon': 'mdi:fan',
+                            'group': 'controls', 'template': 'cards/ring.json', 'size': {'columns': 4, 'rows': 3},
+                            'settings': [
+                                {'key': 'entity', 'type': 'entity', 'name': 'Entity', 'domains': ['fan', 'light']},
+                                {'key': 'speed', 'type': 'number', 'name': 'Speed', 'min': 30, 'max': 720,
+                                 'step': 30, 'default': 240},
+                                {'key': 'look', 'type': 'select', 'name': 'Look',
+                                 'options': [{'value': 'ring', 'label': 'Ring'}]},
+                                {'key': 'spin', 'type': 'switch', 'name': 'Spin', 'default': True},
+                            ],
+                        }],
+                        'templates': [{'key': 'panel', 'name': 'Panel', 'description': 'Lights and climate.',
+                                       'template': 'templates/panel.json', 'preview': 'templates/panel.webp',
+                                       'skin': 'neon'}],
+                    })
+    data.update(overrides)
+    return data
+
+
+def dashboard_files(skin=None):
+    return {
+        'assets/skins/neon.json': json.dumps(skin if skin is not None else {'cards': {'tile': 'cards/tile.json'}}),
+        'assets/fonts/Oswald.ttf': b'\0\1\0\0',
+        'assets/cards/tile.json': '{"type": "box"}',
+        'assets/cards/ring.json': '{"type": "vector", "ops": []}',
+        'assets/templates/panel.json': '{"slots": {}, "views": []}',
+        'assets/templates/panel.webp': b'RIFF',
+    }
+
+
+class DashboardTest(unittest.TestCase):
+    def test_a_plugin_without_code_brings_dashboard_files(self):
+        cp.validate_manifest(dashboard_manifest())
+        cp.validate_package(package(dashboard_manifest(), dashboard_files(), code=False), dashboard_manifest())
+        # A plugin with code can bring them too.
+        coded = dashboard_manifest(entryClass='me.alice.Dash', capabilities=['overlay', 'dashboard.skin',
+                                                                             'dashboard.card', 'dashboard.template'])
+        cp.validate_manifest(coded)
+        cp.validate_package(package(coded, dashboard_files()), coded)
+
+    def test_manifest_rules_from_the_app(self):
+        base = dashboard_manifest()
+        def changed(edit):
+            data = json.loads(json.dumps(base))
+            edit(data)
+            return data
+        cases = [
+            changed(lambda d: d['capabilities'].append('overlay')),
+            changed(lambda d: d.update(commands=[{'id': 'run', 'title': 'Run'}])),
+            changed(lambda d: d['capabilities'].remove('dashboard.skin')),
+            changed(lambda d: d['dashboard'].update(skins=[])),
+            changed(lambda d: d['dashboard'].update(extra=[])),
+            changed(lambda d: d['dashboard']['skins'][0].update(key='Bad Key')),
+            changed(lambda d: d['dashboard']['skins'][0].update(fonts=['fonts/x.woff'])),
+            changed(lambda d: d['dashboard']['cards'][0].update(template='cards/ring.js')),
+            changed(lambda d: d['dashboard']['cards'][0].update(icon='fan')),
+            changed(lambda d: d['dashboard']['cards'][0].update(group='plugins')),
+            changed(lambda d: d['dashboard']['cards'][0].update(size={'columns': 13})),
+            changed(lambda d: d['dashboard']['cards'][0]['settings'].append(
+                {'key': 'visibility', 'type': 'text', 'name': 'V'})),
+            changed(lambda d: d['dashboard']['cards'][0]['settings'].append(
+                {'key': 'speed', 'type': 'text', 'name': 'Again'})),
+            changed(lambda d: d['dashboard']['cards'][0]['settings'].append({'key': 'a', 'type': 'script', 'name': 'A'})),
+            changed(lambda d: d['dashboard']['cards'][0]['settings'].append({'key': 'a', 'type': 'select', 'name': 'A'})),
+            changed(lambda d: d['dashboard']['cards'][0]['settings'].append(
+                {'key': 'a', 'type': 'text', 'name': 'A', 'min': 1})),
+            changed(lambda d: d['dashboard']['cards'][0]['settings'].append(
+                {'key': 'a', 'type': 'switch', 'name': 'A', 'default': 'yes'})),
+            changed(lambda d: d['dashboard']['templates'][0].update(skin='paper')),
+            changed(lambda d: d['dashboard']['templates'][0].update(preview='templates/panel.gif')),
+            changed(lambda d: d['dashboard'].update(cards=[d['dashboard']['cards'][0]] * 2)),
+        ]
+        for data in cases:
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                cp.validate_manifest(data)
+
+    def test_package_rules_from_the_app(self):
+        data = dashboard_manifest()
+        missing = dashboard_files()
+        del missing['assets/templates/panel.webp']
+        cases = [
+            # No code, no plugin.jar.
+            package(data, dashboard_files()),
+            package(data, missing, code=False),
+            package(data, {**dashboard_files(), 'assets/cards/ring.json': '[]'}, code=False),
+            package(data, dashboard_files(skin={'cards': {'Tile': 'cards/tile.json'}}), code=False),
+            package(data, dashboard_files(skin={'cards': {'tile': 'cards/missing.json'}}), code=False),
+            package(data, {**dashboard_files(), 'assets/skins/neon.json': 'not json'}, code=False),
+        ]
+        for case in cases:
+            with self.assertRaises(ValueError):
+                cp.validate_package(case, data)
 
 
 class PackageTest(unittest.TestCase):

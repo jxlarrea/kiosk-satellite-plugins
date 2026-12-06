@@ -1,0 +1,100 @@
+{
+  "icon": "mdi:view-dashboard",
+  "screen": [
+    961,
+    601
+  ],
+  "slots": {
+    "weather": {
+      "domain": "weather"
+    },
+    "lights": {
+      "domain": "light",
+      "count": 4,
+      "avoid": [
+        "screen",
+        "display",
+        "backlight"
+      ]
+    },
+    "scenes": {
+      "domain": [
+        "scene",
+        "script"
+      ],
+      "count": 4,
+      "recent": true
+    },
+    "climates": {
+      "domain": "climate",
+      "count": 2
+    }
+  },
+  "views": [
+    {
+      "path": "panel",
+      "title": "Panel",
+      "icon": "mdi:view-dashboard",
+      "max_columns": 2,
+      "fit": true,
+      "sections": [
+        {
+          "column": 0,
+          "cards": [
+            {
+              "type": "clock-weather",
+              "entity": "@weather.0"
+            },
+            {
+              "for_each": "climates",
+              "type": "tile",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 6,
+                "rows": 1
+              }
+            }
+          ]
+        },
+        {
+          "column": 1,
+          "cards": [
+            {
+              "for_each": "lights",
+              "type": "plugin:neon-dashboard/fan-ring",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 6,
+                "rows": 3
+              }
+            }
+          ]
+        },
+        {
+          "column": 0,
+          "cards": [
+            {
+              "for_each": "scenes",
+              "type": "button",
+              "entity": "@item",
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "docks": [
+    {
+      "id": "navigation",
+      "edge": "bottom",
+      "cards": [
+        {
+          "type": "navigation"
+        }
+      ]
+    }
+  ]
+}
