@@ -170,6 +170,11 @@
     "added": "2026-11-12"
   },
   {
+    "repository": "itsgreat2misha/ks-wired-adb-keepalive",
+    "id": "wired-adb-keepalive",
+    "added": "2026-12-06"
+  },
+  {
     "repository": "josephyancey/kiosk-satellite-intercom-bridge",
     "id": "intercom-bridge",
     "added": "2026-11-02"
