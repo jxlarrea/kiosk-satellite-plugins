@@ -5,6 +5,7 @@
   "name": "Wall Panels",
   "version": "1.0.0",
   "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.3",
   "description": "Two wall panel looks for native dashboards, Evening and Vivid, with the cards and dashboards to start from that go with them. No code.",
   "author": "Kiosk Satellite contributors",
   "license": "Apache-2.0",

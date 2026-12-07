@@ -5,6 +5,7 @@
   "name": "Neon Dashboard",
   "version": "1.0.0",
   "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.3",
   "description": "A native dashboard skin with glowing cards, a fan ring card, a light dial you can drag and a panel to start from. No code.",
   "author": "Kiosk Satellite contributors",
   "license": "Apache-2.0",

@@ -42,6 +42,8 @@
 
 ### Changed
 
+- The Wall Panels, Neon Dashboard and Live Cards examples name `minAppVersion` 2026.12.3 in their manifests, so a plugin started from one passes the Community Plugins check.
+- docs/dashboard-skins.md says that a blurred `textShadow` is drawn again for every line of text on every frame and suggests a 1 px offset with no blur instead.
 - Shizuku stays available while `stop()` runs, so a plugin can undo what it set up as root, such as iptables rules. During `stop()` the `executeShizuku` callback runs on KS's Shizuku thread, so `stop()` can wait for it within its three-second deadline. Once `stop()` returns, KS takes no new commands, lets a command already sent run to its timeout and discards its callback. Earlier Kiosk Satellite releases revoke Shizuku before `stop()`. Document it under Bounds and lifecycle in the Shizuku guide.
 
 - Hello World publishes a **Demo amplitude** number for its Amplitude setting. Home Assistant shows it as a 0 to 100% slider in steps of 5, and a change saves the setting and shows under Chart readings.

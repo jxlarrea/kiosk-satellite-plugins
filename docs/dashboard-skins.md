@@ -56,7 +56,7 @@ The file sets values for both modes, and an optional `light` or `dark` section o
 | `textOnDark` | `true` for light text, as on a dark page. Defaults to `true` in `dark` and `false` in `light` |
 | `stateColors` | `"home-assistant"` to color icons by state and domain as Home Assistant does, with solid controls |
 | `controls` | How buttons and sliders inside cards look: `roundness` (0 to 0.5 of their height), `maxRadius` (0 to 64), `rim` (a color) and `rimWidth` (0 to 4) |
-| `textShadow` | A shadow under all text, so it reads on a busy background: `color`, `blur`, `offset` |
+| `textShadow` | A shadow under all text, so it reads on a busy background: `color`, `blur`, `offset`. Leave `blur` at 0 where you can: a blurred shadow is drawn again for every line of text on every frame, which slows scrolling and view switches even on fast tablets. A 1 px `offset` with no blur keeps text readable at no cost |
 | `tapSound` | `"tock"` for the At a Glance sound on taps |
 | `material` | The card material. See [Materials](#materials) |
 | `background` | The page background. See [Backgrounds](#backgrounds) |

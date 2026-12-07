@@ -5,6 +5,7 @@
   "name": "KS Live Cards Example",
   "version": "1.0.0",
   "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.3",
   "entryClass": "example.livecards.LiveCards",
   "description": "Two native dashboard cards drawn with plugin code: a meter whose bars the plugin publishes as card data and particles the plugin draws into a texture.",
   "author": "Kiosk Satellite contributors",
