@@ -8,6 +8,8 @@
 
 ### Added
 
+- `getNavigationView` and `navigation.view` add `dialog`: `more_info` or `popup` while a native dashboard's more info dialog or popup is up over the dashboard, and null otherwise. `navigation.view` fires when one opens or closes, so a navigation bar in `LAYER_VIEWS` can hide while it is up. Needs Kiosk Satellite 2026.12.8 or later. docs/ks-api.md describes it.
+
 - Add native dashboard skins with the `dashboard.skin` capability. A skin file under `dashboard.skins` sets the colors for light and dark, a font the plugin brings, card corners, buttons and sliders, a card material of layers (fill, frosted blur, border, shadows, highlights and how they change while a card is on, pressed or unavailable) and the page background, and it can replace the look of built-in cards with card templates. Users pick it under **Skin** in Settings > Native Dashboards. Needs Kiosk Satellite 2026.12.3 or later. docs/dashboard-skins.md describes the format.
 
 - Add native dashboard cards with the `dashboard.card` capability. Cards listed under `dashboard.cards` join **Add card** with settings the card editors draw from the manifest, and each is drawn from a template of blocks whose values are `=` expressions over the card's entity, its settings, the skin, the time, the views and the forecast. A `vector` block draws shapes, paths and text with animation channels the app runs and places to tap and drag. A `texture` block shows a surface a `CardRenderer` draws into on a render thread of the plugin's own, on request and within a share of a CPU core, through the new `publishCardRenderer`. `publishCardData` publishes data templates read as `data`. Needs Kiosk Satellite 2026.12.3 or later. docs/dashboard-cards.md describes them.
