@@ -46,13 +46,15 @@ Native dashboard cards need Kiosk Satellite 2026.12.3 or later. Older releases r
 | Field | Meaning |
 | --- | --- |
 | `key` | Lowercase letters, digits and hyphens, starting with a letter. Unique in the plugin. A card's type on a dashboard is `plugin:PLUGIN_ID/KEY` |
-| `name` | What Add card shows, at most 40 characters |
+| `name` | The card's name in Add card and at the top of its settings, at most 40 characters |
 | `description` | Optional, under the name in Add card, at most 120 characters |
 | `icon` | Optional `mdi:` icon for Add card |
 | `group` | Optional. `controls`, `information` (the default) or `layout`: where Add card lists it |
 | `template` | The card's [template](#templates) under `assets/`, a JSON object of at most 64 KB |
 | `size` | Optional `columns` and `rows`, 1 to 12, on a section's 12 column grid when the card is added |
 | `settings` | Optional. Up to 24 [settings](#settings) |
+
+A card's `name` is separate from the plugin's own `name` at the top of the manifest, which the Plugin Manager and the plugins directory show. Name the card the way the built-in cards are named, after what it shows and without the word "card": `Leak` stands beside `Light` and `Thermostat`. The plugin's name can say more, such as `Leak Card`.
 
 A plugin brings up to 16 cards. A card whose plugin is off or removed shows its type name on the dashboard, as an unknown card does, and comes back when the plugin does.
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- docs/dashboard-cards.md explains that a card's `name` is separate from the plugin's `name`, and that a card is named like the built-in cards, after what it shows and without the word "card".
+
 ### Added
 
 - Add native dashboard skins with the `dashboard.skin` capability. A skin file under `dashboard.skins` sets the colors for light and dark, a font the plugin brings, card corners, buttons and sliders, a card material of layers (fill, frosted blur, border, shadows, highlights and how they change while a card is on, pressed or unavailable) and the page background, and it can replace the look of built-in cards with card templates. Users pick it under **Skin** in Settings > Native Dashboards. Needs Kiosk Satellite 2026.12.3 or later. docs/dashboard-skins.md describes the format.
