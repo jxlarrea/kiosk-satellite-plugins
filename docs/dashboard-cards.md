@@ -225,6 +225,10 @@ Times are ISO text, a `now` value or a number of seconds or milliseconds since 1
 | `name` | The speaker it plays on, such as `Living Room` |
 | `commands` | What the player takes, such as `play`, `pause`, `next`, `previous` and `volume`. Empty when it does not say |
 | `library` | True when the Music Library can open on this kiosk |
+| `queue` | The queue from the playing item on, as the Now Playing view lists it. Each item has `id`, `title`, `artist`, `artwork`, `duration` in seconds and `current`, true for the playing one. Empty for a player with no queue, such as a Home Assistant speaker |
+| `up_next` | How many items follow the playing one |
+
+A card that reads `queue` keeps it fetched while it shows, and draws again when the queue changes. A `repeat` block lists up to 50 items.
 
 The `player` action steers it. `command` is one of:
 
@@ -235,6 +239,7 @@ The `player` action steers it. `command` is one of:
 | `mute` | Mutes or unmutes |
 | `volume` | Sets the volume to `volume`, 0 to 1 |
 | `now_playing` | Opens the full screen Now Playing view |
+| `play_item` | Plays the queue's item `id` |
 
 ```json
 {
@@ -250,7 +255,14 @@ The `player` action steers it. `command` is one of:
       "on_change": {"action": "player", "command": "volume", "volume": "=value"}
     },
     {"type": "icon", "icon": "=player.playing ? 'mdi:pause' : 'mdi:play'",
-     "tap": {"action": "player", "command": "play_pause"}}
+     "tap": {"action": "player", "command": "play_pause"}},
+    {
+      "type": "repeat", "items": "=player.queue", "gap": 4,
+      "template": {
+        "type": "text", "text": "=item.title",
+        "tap": {"action": "player", "command": "play_item", "id": "=item.id"}
+      }
+    }
   ]
 }
 ```
