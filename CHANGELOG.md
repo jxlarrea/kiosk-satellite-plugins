@@ -8,6 +8,8 @@
 
 ### Added
 
+- Plugins read the player Now Playing shows, whichever it is, with `getNowPlaying`, `getPlayerQueue` and `getPlayerArtwork` and the `player.state` and `player.queue` events, and steer it with `playQueueItem`, `setPlayerVolume` and `setPlayerMuted`. Following `player.queue` keeps the queue fetched. Card templates take `slice(v, start, end)`. Needs Kiosk Satellite 2026.12.8 or later. docs/ks-api.md describes them under Now playing.
+
 - Card templates read `player`, what the kiosk's own player plays: title, artist, album, artwork, state, position, duration, progress, volume, mute and the speaker's name. An `image` block shows `player.artwork`, and `player.queue` lists the queue from the playing item on, and the `player` action plays, pauses, skips, mutes, sets the volume, plays an item of the queue and opens Now Playing. A card that reads it needs no entity, so one dashboard shows each kiosk's own speaker. Needs Kiosk Satellite 2026.12.8 or later. docs/dashboard-cards.md describes it.
 
 - `getNavigationView` and `navigation.view` add `dialog`: `more_info` or `popup` while a native dashboard's more info dialog or popup is up over the dashboard, and null otherwise. `navigation.view` fires when one opens or closes, so a navigation bar in `LAYER_VIEWS` can hide while it is up. Needs Kiosk Satellite 2026.12.8 or later. docs/ks-api.md describes it.

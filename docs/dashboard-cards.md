@@ -204,6 +204,7 @@ Reading another entity, such as `state("sensor.outside")`, subscribes to it whil
 | `sqrt`, `pow(x, y)` | Roots and powers |
 | `num`, `str`, `lower`, `upper`, `len` | Conversions and lengths |
 | `contains(v, x)`, `join(list, sep)`, `fixed(x, digits)`, `pad(x, width)` | Text and lists. `fixed(21.456, 1)` is `21.5` and `pad(7, 2)` is `07` |
+| `slice(v, start, end)` | Part of a list or text, from `start` up to `end`, which can be left out. A negative place counts from the end. `slice(player.queue, 1, 4)` is the next three tracks |
 
 Times are ISO text, a `now` value or a number of seconds or milliseconds since 1970.
 
@@ -266,6 +267,8 @@ The `player` action steers it. `command` is one of:
   ]
 }
 ```
+
+A plugin with code reads the same player with [`getNowPlaying` and `getPlayerQueue`](ks-api.md#now-playing) and can publish what it makes of it as `data`.
 
 `{"action": "navigate", "navigation_path": "ks://music-library"}` opens the Music Library. Kiosk Satellite releases before 2026.12.8 read `player` as null and ignore the `player` action.
 

@@ -74,6 +74,9 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getVoiceText` | `{command, answer, tools, streaming, announcement}`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `getIntercomState` | `{enabled, state, kiosk, dnd}`. `enabled` is true while the intercom is on. See [Intercom state](#intercom-state) |
 | `getAlarmState` | `{phase, label, at, snoozedUntil, next}`: what this kiosk's alarms are doing. See [Alarms](#alarms) |
+| `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
+| `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
+| `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
 | `getNoiseLevel` | `{available, dbfs, held, updated}`. Requires `noise`. See [Room noise level](#room-noise-level) |
 | `getFaceRecognition` | `{enabled, name, person, color, people, present, looking}`. Requires `face.recognition`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
 | `getHaEntityState` | `{entityId: string}` arguments. Returns `{entityId, status, state, attributes, lastChanged, lastUpdated}`. Read-only HA entity snapshot. See the [Home Assistant guide](home-assistant.md) |
@@ -145,6 +148,9 @@ host.executeCommand("showCameraView", Collections.singletonMap("viewId", "front-
 | `showNowPlaying` | `{}`. Show full-screen Now Playing when enabled and a track is loaded |
 | `hideNowPlaying` | `{}`. Dismiss full-screen Now Playing. Playback and saved preferences stay unchanged. Normal idle behavior can show it again later |
 | `sendspinControl` | `{command: "play" | "pause" | "next" | "previous"}`. Control the current Sendspin group or followed player. Does not edit queues or playlists |
+| `playQueueItem` | `{id: string}`. Play the item `id` of `getPlayerQueue`. See [Now playing](#now-playing) |
+| `setPlayerVolume` | `{percent: string}`. Set the volume of the player Now Playing shows, from `"0"` to `"100"`, as its volume slider does. Fails while nothing plays or when the player takes no volume |
+| `setPlayerMuted` | `{muted: boolean}`. Mute or unmute that player, as the speaker button beside its volume does. Fails while nothing plays |
 | `setVolume` | `{percent: string, channel?: string}`. Set a volume from `"0"` to `"100"`. Decimals are allowed. Without a channel, or with `"master"`, it sets the device's media volume. `"media"`, `"assistant"` and `"intercom"` set the matching KS Audio Volume slider, which is saved like a change made in Settings. The master volume has the device's own steps, often 15, so a small change can round to the current level |
 | `setWakeWordMuted` | `{muted: boolean}`. Mute or unmute wake word detection, the same mute as Voice Satellite's Mute switch in Home Assistant. Returns the muted state it set. With Voice Satellite running in the app, KS sets it without Home Assistant. With Voice Satellite running in the dashboard, KS turns the integration's Mute switch through Home Assistant, so `wakeword.state` follows once it applies. Fails while Voice Satellite is off |
 | `showAppLauncher` | `{}`. Open the configured launcher when enabled and apps exist |
@@ -249,6 +255,8 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `voice.text` | `command`, `answer`, `tools`, `streaming` and `announcement`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `intercom.state` | `state`, `kiosk` and `dnd`. See [Intercom state](#intercom-state) |
 | `alarm.state` | The `getAlarmState` fields. Fires when one of them changes. See [Alarms](#alarms) |
+| `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
+| `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
 | `wakeword.state` | `active`, `listening` and `muted`: booleans |
 | `wakeword.detected` | `model` and `phrase`: wake-word identifiers. No captured audio |
 | `stopword.detected` | No additional fields |
@@ -439,6 +447,53 @@ host.executeCommand("snoozeAlarm", Collections.emptyMap(), (ok, data, error) -> 
 The controls need `host.control` and the read and the event need `host.read`. Older KS versions reject the subscription with `IllegalArgumentException` and the controls with `ok=false`. See [AlarmDemo.java](../src/me/jxl/kiosk/plugins/hello/AlarmDemo.java).
 
 Entity-specific events use `ha.entity.<entity_id>` with `host.read` and arrive as `ks.ha.entity.<entity_id>`. They include an initial state, live updates and connection status. See the [Home Assistant guide](home-assistant.md) for payloads, limits and subscription cleanup.
+
+### Now playing
+
+`getNowPlaying`, `getPlayerQueue` and `getPlayerArtwork` read the player Now Playing shows: the one picked under **Settings > Media Player > Player**, whether it is this kiosk's own Sendspin player, a Music Assistant player it follows, a Sonos, a Home Assistant speaker, AirPlay or a plugin's player. They are what the Now Playing view and the Mini media player card show, so a plugin needs no `ma` capability and no player ID to follow them. Card templates read the same through [`player`](dashboard-cards.md#the-kiosks-player).
+
+| Field | Meaning |
+| --- | --- |
+| `active` | True while a track is loaded, playing or paused |
+| `playing` | True while it plays |
+| `title`, `artist`, `album` | The track, or null |
+| `artwork` | True when the track has artwork. Read it with `getPlayerArtwork` |
+| `positionMs`, `durationMs` | Where the track is and its length, or null. `positionMs` is where it was when the reply or event was made, the event's `time`. Move it on yourself while `playing` |
+| `volume` | 0 to 100, or null when the player takes no volume |
+| `muted` | True while it is muted |
+| `playerName` | The speaker it plays on, such as `Living Room`, or null while nothing plays |
+| `commands` | What the player takes, such as `play`, `pause`, `next`, `previous` and `volume`. Empty when it does not say |
+
+`player.state` carries the same fields. It fires when one of them changes, except for the position moving on with the time: a seek, a skip or a pause does fire it. Read `getNowPlaying` once after subscribing and let an event win over an older read, the same as [Voice Satellite state](#voice-satellite-state).
+
+`getPlayerQueue` lists the queue from the playing item on, the way Now Playing lists what is next, for players that have one: Music Assistant, Sonos, AirPlay and plugin players. `available` is false for a player without a queue, such as a Home Assistant speaker, and `items` is then empty. `upNext` counts the items after the playing one. Each item has:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The item for `playQueueItem` and `getPlayerArtwork` |
+| `title`, `artist` | The track. `artist` can be null |
+| `durationMs` | Its length, or null |
+| `current` | True for the playing item, the first one |
+| `artwork` | True when the item has artwork |
+
+KS fetches the queue only while something needs it. Subscribe to `player.queue` to keep it fetched: each event then means the queue changed, and `getPlayerQueue` answers at once with the new one. Without the subscription `getPlayerQueue` fetches it each time, which takes as long as the player takes to answer.
+
+`getPlayerArtwork` returns `data`, the image file's bytes in base64, as the player serves it. It fails when there is no artwork. Read it once per track or item: an image can be up to 2 MB. KS never hands out the artwork's address, which can carry a Home Assistant access token.
+
+```java
+host.subscribe("player.state");
+host.subscribe("player.queue");
+host.executeCommand("getPlayerQueue", Collections.emptyMap(), (ok, data, error) -> {
+    if (!ok) return;
+    List<?> items = (List<?>) ((Map<?, ?>) data).get("items");
+    // The next three, after the playing one.
+    List<Object> next = new ArrayList<>();
+    for (int i = 1; i < items.size() && i <= 3; i++) next.add(((Map<?, ?>) items.get(i)).get("title"));
+    host.publishCardData("next", Collections.singletonMap("titles", next));
+});
+```
+
+The reads and events need `host.read`, and `playQueueItem`, `setPlayerVolume` and `setPlayerMuted` need `host.control`. Kiosk Satellite releases before 2026.12.8 refuse them: the commands with `ok=false` and the subscriptions with `IllegalArgumentException`.
 
 ### Room noise level
 
