@@ -74,6 +74,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getVoiceText` | `{command, answer, tools, streaming, announcement}`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `getIntercomState` | `{enabled, state, kiosk, dnd}`. `enabled` is true while the intercom is on. See [Intercom state](#intercom-state) |
 | `getAlarmState` | `{phase, label, at, snoozedUntil, next}`: what this kiosk's alarms are doing. See [Alarms](#alarms) |
+| `getCardState` | `{placed, shown, cards}`: how many of the plugin's native dashboard cards are on this kiosk's dashboards and on screen. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
 | `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
 | `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
@@ -255,6 +256,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `voice.text` | `command`, `answer`, `tools`, `streaming` and `announcement`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `intercom.state` | `state`, `kiosk` and `dnd`. See [Intercom state](#intercom-state) |
 | `alarm.state` | The `getAlarmState` fields. Fires when one of them changes. See [Alarms](#alarms) |
+| `dashboard.cards` | The `getCardState` fields. Fires when one of the counts changes. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
 | `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
 | `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
 | `wakeword.state` | `active`, `listening` and `muted`: booleans |

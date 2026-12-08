@@ -363,6 +363,34 @@ Publish changes of state, not frames. A drawing animates with its own channels. 
 
 `publishCardData` needs `dashboard.card` or `dashboard.skin`. Older releases throw `UnsupportedOperationException`.
 
+### Know when the cards show
+
+Work that only feeds the cards, such as polling a service for their data, can wait while none of them is on screen. `getCardState` and the `dashboard.cards` event say where the plugin's cards are on this kiosk:
+
+| Field | Meaning |
+| --- | --- |
+| `placed` | How many of the plugin's cards its native dashboards hold, in views, docks and popups, whether they show or not |
+| `shown` | How many are on screen now. A card on a view out of sight, in a popup that is closed, under the screensaver or with the app in the background does not count |
+| `cards` | The same two counts for each card `key` of the plugin |
+
+```java
+host.subscribe("dashboard.cards");
+host.executeCommand("getCardState", Collections.emptyMap(), (ok, data, error) -> {
+    if (ok) follow(((Number) ((Map<?, ?>) data).get("shown")).intValue());
+});
+
+@Override public void onEvent(String event, Map<String, Object> payload) {
+    if (event.equals("ks.dashboard.cards")) follow(((Number) payload.get("shown")).intValue());
+}
+
+void follow(int shown) {
+    if (shown > 0) startPolling(); // and publish fresh data at once
+    else stopPolling();
+}
+```
+
+The event fires when one of the counts changes. Publish fresh data when `shown` rises from 0, since what the cards show may be old by then. Texture cards follow the same rule on their own: their frames stop while they do not show. Overlays, entities and the rest of the plugin are not affected. Both need `host.read`. Kiosk Satellite releases before 2026.12.8 refuse them.
+
 ## Texture cards
 
 A texture card is drawn by your code. A `texture` block in a card's template names a renderer, and the app shows a surface the renderer draws into:

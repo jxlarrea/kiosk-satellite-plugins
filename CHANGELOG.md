@@ -10,6 +10,8 @@
 
 ### Added
 
+- `getCardState` and the `dashboard.cards` event say how many of a plugin's native dashboard cards are on this kiosk's dashboards and how many are on screen, in all and for each card key, so a plugin can pause the work that feeds them while none shows. Needs Kiosk Satellite 2026.12.8 or later. docs/dashboard-cards.md describes them under Know when the cards show.
+
 - Plugins read the player Now Playing shows, whichever it is, with `getNowPlaying`, `getPlayerQueue` and `getPlayerArtwork` and the `player.state` and `player.queue` events, and steer it with `playQueueItem`, `setPlayerVolume` and `setPlayerMuted`. Following `player.queue` keeps the queue fetched. Card templates take `slice(v, start, end)`. Needs Kiosk Satellite 2026.12.8 or later. docs/ks-api.md describes them under Now playing.
 
 - Card templates read `player`, what the kiosk's own player plays: title, artist, album, artwork, state, position, duration, progress, volume, mute and the speaker's name. An `image` block shows `player.artwork`, and `player.queue` lists the queue from the playing item on, and the `player` action plays, pauses, skips, mutes, sets the volume, plays an item of the queue and opens Now Playing. A card that reads it needs no entity, so one dashboard shows each kiosk's own speaker. Needs Kiosk Satellite 2026.12.8 or later. docs/dashboard-cards.md describes it.
