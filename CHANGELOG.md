@@ -8,6 +8,8 @@
 
 ### Added
 
+- Card templates read `player`, what the kiosk's own player plays: title, artist, album, artwork, state, position, duration, progress, volume, mute and the speaker's name. An `image` block shows `player.artwork`, and the `player` action plays, pauses, skips, mutes, sets the volume and opens Now Playing. A card that reads it needs no entity, so one dashboard shows each kiosk's own speaker. Needs Kiosk Satellite 2026.12.8 or later. docs/dashboard-cards.md describes it.
+
 - `getNavigationView` and `navigation.view` add `dialog`: `more_info` or `popup` while a native dashboard's more info dialog or popup is up over the dashboard, and null otherwise. `navigation.view` fires when one opens or closes, so a navigation bar in `LAYER_VIEWS` can hide while it is up. Needs Kiosk Satellite 2026.12.8 or later. docs/ks-api.md describes it.
 
 - Add native dashboard skins with the `dashboard.skin` capability. A skin file under `dashboard.skins` sets the colors for light and dark, a font the plugin brings, card corners, buttons and sliders, a card material of layers (fill, frosted blur, border, shadows, highlights and how they change while a card is on, pressed or unavailable) and the page background, and it can replace the look of built-in cards with card templates. Users pick it under **Skin** in Settings > Native Dashboards. Needs Kiosk Satellite 2026.12.3 or later. docs/dashboard-skins.md describes the format.

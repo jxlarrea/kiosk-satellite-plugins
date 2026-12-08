@@ -113,7 +113,7 @@ Any value can be an [expression](#expressions): text that starts with `=`. Text 
 | `stack` | `children` drawn over each other. A child with `position` `{left, top, right, bottom}` sits there, else at its `align`. A stack fills its space. In a row or column it takes the size of its largest child, or its own `width` and `height` |
 | `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing` |
 | `icon` | `icon` (an `mdi:` name), `size`, `color` |
-| `image` | `src` (`asset:FILE` under `assets/`, or a Home Assistant image path or URL), `width`, `height`, `fit` (`cover`, `contain`, `fill`), `radius` |
+| `image` | `src` (`asset:FILE` under `assets/`, a Home Assistant image path or URL, or `player.artwork`), `width`, `height`, `fit` (`cover`, `contain`, `fill`), `radius` |
 | `path` | `d` (SVG path data), `view_box` `[width, height]` (24 by 24 by default), `fill`, `stroke`, `stroke_width`, `width`, `height` |
 | `arc` | A ring: `value` (0 to 1), `size`, `width`, `start` and `sweep` in degrees clockwise from 3 o'clock (135 and 270 by default), `color`, `track` |
 | `progress` | A bar: `value` (0 to 1), `direction` (`up` for a vertical bar), `width`, `height`, `radius`, `color`, `track` |
@@ -153,7 +153,7 @@ Actions are Home Assistant's dashboard actions, and their values can be expressi
 }
 ```
 
-`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards.
+`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player).
 
 ## Expressions
 
@@ -183,6 +183,7 @@ Strings take single or double quotes. Numbers, `true`, `false`, `null` and lists
 | `views`, `view` | The dashboard's views (`path`, `title`, `icon`, `current`) and the one on screen. `current` follows each switch, and marks the first view while none is picked |
 | `forecast` | The daily forecast of the card's weather entity, or of the `forecast_entity` setting |
 | `data` | What the plugin [publishes](#card-data) |
+| `player` | What the kiosk's own player plays. See [The kiosk's player](#the-kiosks-player) |
 | `item`, `index` | In a `repeat`, the item at hand and its place |
 | `value` | In a `slider`'s or `toggle`'s `on_change`, the new value |
 
@@ -205,6 +206,56 @@ Reading another entity, such as `state("sensor.outside")`, subscribes to it whil
 | `contains(v, x)`, `join(list, sep)`, `fixed(x, digits)`, `pad(x, width)` | Text and lists. `fixed(21.456, 1)` is `21.5` and `pad(7, 2)` is `07` |
 
 Times are ISO text, a `now` value or a number of seconds or milliseconds since 1970.
+
+### The kiosk's player
+
+`player` is what the kiosk's own player plays, the one picked under **Settings > Media Player > Player**, as the built-in Mini media player card shows it. A card that reads it needs no entity, so one dashboard shows each kiosk's own speaker. The card draws again each time the player reports a change.
+
+| Field | Meaning |
+| --- | --- |
+| `active` | True while a track is loaded, playing or paused |
+| `title`, `artist`, `album` | The track, or null |
+| `artwork` | The track's artwork for an `image` block's `src`, or null. It can come from Music Assistant or another player, not only Home Assistant |
+| `state` | `playing`, `paused` or `idle` |
+| `playing` | True while it plays |
+| `position`, `duration` | Seconds into the track and its length. Reading `position` while it plays draws the card again each second |
+| `progress` | 0 to 1, how far the track has played, or null when its length is unknown |
+| `volume` | 0 to 1, or null when the player takes no volume |
+| `muted` | True while it is muted |
+| `name` | The speaker it plays on, such as `Living Room` |
+| `commands` | What the player takes, such as `play`, `pause`, `next`, `previous` and `volume`. Empty when it does not say |
+| `library` | True when the Music Library can open on this kiosk |
+
+The `player` action steers it. `command` is one of:
+
+| `command` | What it does |
+| --- | --- |
+| `play`, `pause`, `play_pause` | Plays, pauses, or plays or pauses by the state |
+| `next`, `previous` | Skips to the next or previous track |
+| `mute` | Mutes or unmutes |
+| `volume` | Sets the volume to `volume`, 0 to 1 |
+| `now_playing` | Opens the full screen Now Playing view |
+
+```json
+{
+  "type": "column",
+  "tap": {"action": "player", "command": "now_playing"},
+  "children": [
+    {"type": "image", "src": "=player.artwork", "height": 160, "radius": 12, "visible": "=player.artwork != null"},
+    {"type": "text", "text": "=player.title ?? 'Nothing playing'"},
+    {"type": "progress", "value": "=player.progress ?? 0"},
+    {
+      "type": "slider", "min": 0, "max": 1, "value": "=player.volume ?? 0",
+      "visible": "=player.volume != null",
+      "on_change": {"action": "player", "command": "volume", "volume": "=value"}
+    },
+    {"type": "icon", "icon": "=player.playing ? 'mdi:pause' : 'mdi:play'",
+     "tap": {"action": "player", "command": "play_pause"}}
+  ]
+}
+```
+
+`{"action": "navigate", "navigation_path": "ks://music-library"}` opens the Music Library. Kiosk Satellite releases before 2026.12.8 read `player` as null and ignore the `player` action.
 
 ## Vector drawings
 
