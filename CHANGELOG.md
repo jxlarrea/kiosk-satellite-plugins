@@ -4,6 +4,8 @@
 
 ### Changed
 
+- docs/overlays.md says `LAYER_DASHBOARD` sits over a native dashboard opened over the kiosk too, as every native dashboard is with Compass navigation. Kiosk Satellite releases before 2026.12.8 draw such a dashboard over the layer.
+
 - docs/dashboard-cards.md explains that a card's `name` is separate from the plugin's `name`, and that a card is named like the built-in cards, after what it shows and without the word "card".
 
 ### Added

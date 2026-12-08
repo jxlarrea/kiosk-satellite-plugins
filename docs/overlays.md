@@ -166,7 +166,7 @@ While Lockdown Mode is on, back never closes an overlay.
 
 | Layer | Where it draws |
 | --- | --- |
-| `LAYER_DASHBOARD` | Above the dashboard and its overlay pages, and below the Sendspin player, the KS pages and views, the menu, the screensaver, notifications and Lockdown Mode. The menu slides it aside with the dashboard. Floating windows sit above it. The default |
+| `LAYER_DASHBOARD` | Above the dashboard and its overlay pages, and below the Sendspin player, the KS pages and views, the menu, the screensaver, notifications and Lockdown Mode. The dashboard can be a Home Assistant page or a native dashboard, the start one or one opened over the kiosk, as every native dashboard is with Compass navigation. A native dashboard's popups and more info dialogs come up over it. The menu slides it aside with the dashboard. Floating windows sit above it. The default |
 | `LAYER_VIEWS` | Above every KS page and view: the Calendar, the Music Library, alarms, the app launcher, Call a kiosk, camera views and other plugins' overlays in the dashboard layer. Hidden while the screensaver, the Classic menu or the Quick Controls view is up, and during a Compass swipe |
 | `LAYER_TOP` | The slot of the KS voice overlay, over the screensaver, the menu and camera views. The same as `onTop(true)` |
 
