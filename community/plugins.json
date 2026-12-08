@@ -75,6 +75,11 @@
     "added": "2026-10-20"
   },
   {
+    "repository": "datguytml/ks-clockdate-card",
+    "id": "ks-clockdate-card",
+    "added": "2026-12-08"
+  },
+  {
     "repository": "davidcoulson/kiosk-satellite-device-performance",
     "id": "device-performance",
     "added": "2026-10-19"
