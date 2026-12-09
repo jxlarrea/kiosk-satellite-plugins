@@ -120,6 +120,11 @@
     "added": "2026-10-19"
   },
   {
+    "repository": "dimatx/kiosk-satellite-door-card",
+    "id": "ks-door-card",
+    "added": "2026-12-09"
+  },
+  {
     "repository": "dimatx/kiosk-satellite-live-notifications",
     "id": "ks-live-notifications",
     "added": "2026-10-31"
