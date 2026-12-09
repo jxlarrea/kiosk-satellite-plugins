@@ -73,6 +73,8 @@ APP_VERSION_PATTERN = re.compile(r'[0-9]{4}\.(?:[1-9]|1[0-2])\.(?:0|[1-9][0-9]{0
 # The first Kiosk Satellite release that installs plugins without code and the dashboard capabilities.
 # Older releases refuse such a plugin, so the index never offers it to them.
 DASHBOARD_APP_VERSION = '2026.12.3'
+# The first release that takes a dashboard card sized to its content, `rows` of `auto`. Older ones refuse it.
+AUTO_ROWS_APP_VERSION = '2026.12.10'
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')
 REPOSITORY_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+')
@@ -247,6 +249,7 @@ def validate_manifest(manifest):
             raise ValueError('Secret settings must default to an empty string')
         if setting.get('type') == 'action' and setting.get('default') != {}:
             raise ValueError('Action settings must default to {}')
+        _check_domains(setting)
     for kind in ('commands', 'triggers', 'buttons'):
         ids = set()
         for item in manifest.get(kind, []):
@@ -352,6 +355,25 @@ def _check_keys(entries, what):
         raise ValueError(f'Invalid or duplicate {what} key')
 
 
+def _valid_domains(domains):
+    return (isinstance(domains, list) and 1 <= len(domains) <= 8
+            and all(isinstance(d, str) and re.fullmatch(r'[a-z_]{1,32}', d) for d in domains))
+
+
+def _check_domains(field):
+    """The entity domains an entity setting's picker offers, on a setting or a list row's field."""
+    if 'domains' in field:
+        if field.get('type') != 'entity':
+            raise ValueError('Only entity settings take domains')
+        if not _valid_domains(field['domains']):
+            raise ValueError('Invalid setting domains')
+    fields = field.get('fields')
+    if field.get('type') == 'list' and isinstance(fields, list):
+        for row_field in fields:
+            if isinstance(row_field, dict):
+                _check_domains(row_field)
+
+
 def _validate_dashboard_card(card):
     if not isinstance(card, dict) or not set(card) <= CARD_KEYS:
         raise ValueError('Unsupported dashboard card entry')
@@ -366,8 +388,9 @@ def _validate_dashboard_card(card):
     _json_asset(_text(card, 'template', 240, 'dashboard card'), 'dashboard card template')
     if 'size' in card:
         size = card['size']
+        # Rows may be 'auto': the card is as tall as what its template draws.
         if (not isinstance(size, dict) or not set(size) <= {'columns', 'rows'}
-                or not all(_integer(v) and 1 <= v <= 12 for v in size.values())):
+                or not all((_integer(v) and 1 <= v <= 12) or (k == 'rows' and v == 'auto') for k, v in size.items())):
             raise ValueError('Invalid dashboard card size')
     settings = card.get('settings')
     if settings is None:
@@ -392,8 +415,7 @@ def _validate_dashboard_card(card):
             domains = row['domains']
             if kind not in ('entity', 'entities'):
                 raise ValueError('Only entity settings take domains')
-            if (not isinstance(domains, list) or not 1 <= len(domains) <= 8
-                    or not all(isinstance(d, str) and re.fullmatch(r'[a-z_]{1,32}', d) for d in domains)):
+            if not _valid_domains(domains):
                 raise ValueError('Invalid dashboard card setting domains')
         for bound in ('min', 'max', 'step'):
             if bound not in row:
@@ -594,14 +616,30 @@ def needs_dashboard_release(manifest):
     return 'entryClass' not in manifest or bool(set(manifest.get('capabilities') or []) & DATA_CAPABILITIES)
 
 
+def has_auto_rows(manifest):
+    """Whether one of the plugin's dashboard cards is sized to its content, which older releases refuse."""
+    dashboard = manifest.get('dashboard')
+    cards = dashboard.get('cards') if isinstance(dashboard, dict) else None
+    return any(isinstance(card, dict) and isinstance(card.get('size'), dict) and card['size'].get('rows') == 'auto'
+               for card in cards or [])
+
+
+def oldest_app_version(manifest):
+    """The oldest Kiosk Satellite release that installs the plugin whatever its minAppVersion says, or None."""
+    if has_auto_rows(manifest):
+        return AUTO_ROWS_APP_VERSION
+    return DASHBOARD_APP_VERSION if needs_dashboard_release(manifest) else None
+
+
 def app_version_for_index(manifest):
-    """The minAppVersion the index names: the manifest's, raised to DASHBOARD_APP_VERSION for a plugin
-    that needs it, so an older app says which release it needs instead of offering a plugin it refuses."""
+    """The minAppVersion the index names: the manifest's, raised to the release a plugin needs, so an
+    older app says which release it needs instead of offering a plugin it refuses."""
     declared = manifest.get('minAppVersion')
-    if not needs_dashboard_release(manifest):
+    oldest = oldest_app_version(manifest)
+    if oldest is None:
         return declared
-    if declared is None or _version_key(declared) < _version_key(DASHBOARD_APP_VERSION):
-        return DASHBOARD_APP_VERSION
+    if declared is None or _version_key(declared) < _version_key(oldest):
+        return oldest
     return declared
 
 
@@ -800,10 +838,12 @@ def check_submission(github, repository, author, maintainer, entries):
         return results, None
     declared = facts['declaredMinAppVersion']
     results['appVersion'] = app_version_problem(github, declared)
-    if not results['appVersion'] and declared != facts['minAppVersion']:
-        results['appVersion'] = (f'Plugins without code and plugins with dashboard skins, cards or templates need '
-                                 f'Kiosk Satellite {DASHBOARD_APP_VERSION} or later. Set minAppVersion to '
-                                 f'{DASHBOARD_APP_VERSION} or a newer release')
+    needed = facts['minAppVersion']
+    if not results['appVersion'] and declared != needed:
+        what = ('A dashboard card with rows set to auto needs' if needed == AUTO_ROWS_APP_VERSION
+                else 'Plugins without code and plugins with dashboard skins, cards or templates need')
+        results['appVersion'] = (f'{what} Kiosk Satellite {needed} or later. Set minAppVersion to '
+                                 f'{needed} or a newer release')
     owner = facts['owner'] or ''
     if author.lower() not in (owner.lower(), maintainer.lower()) and not (
             facts['ownerType'] == 'Organization' and github.is_public_member(owner, author)):

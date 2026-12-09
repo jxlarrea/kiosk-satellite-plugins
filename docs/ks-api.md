@@ -330,11 +330,12 @@ if ("VOLUME_UP".equals(payload.get("key"))) {
 
 | `dialog` | What is on screen |
 | --- | --- |
+| `confirmation` | The question an action with [`confirmation`](dashboard-cards.md#actions) asks before it runs, over the view, a popup or a more info dialog |
 | `more_info` | An entity's more info dialog, opened from a card or from a popup |
 | `popup` | A Popup card's sheet |
 | null | Neither |
 
-Use it to hide a control while one is up, such as a navigation bar in `LAYER_VIEWS`, which draws over them. An overlay in `LAYER_DASHBOARD` sits under them and needs no change. A more info dialog or popup opened on the Native Dashboard screensaver is reported too, with the screensaver over the view as usual. Kiosk Satellite releases before 2026.12.8 leave `dialog` out.
+Use it to hide a control while one is up, such as a navigation bar in `LAYER_VIEWS`, which draws over them. An overlay in `LAYER_DASHBOARD` sits under them and needs no change. A more info dialog or popup opened on the Native Dashboard screensaver is reported too, with the screensaver over the view as usual. Kiosk Satellite releases before 2026.12.8 leave `dialog` out, and those before 2026.12.10 never report `confirmation`.
 
 ### Voice Satellite state
 

@@ -51,7 +51,7 @@ Native dashboard cards need Kiosk Satellite 2026.12.3 or later. Older releases r
 | `icon` | Optional `mdi:` icon for Add card |
 | `group` | Optional. `controls`, `information` (the default) or `layout`: where Add card lists it |
 | `template` | The card's [template](#templates) under `assets/`, a JSON object of at most 64 KB |
-| `size` | Optional `columns` and `rows`, 1 to 12, on a section's 12 column grid when the card is added |
+| `size` | Optional `columns` and `rows`, 1 to 12, on a section's 12 column grid when the card is added. `rows` can be `"auto"` for a card [as tall as what it draws](#size-to-content) |
 | `settings` | Optional. Up to 24 [settings](#settings) |
 
 A card's `name` is separate from the plugin's own `name` at the top of the manifest, which the Plugin Manager and the plugins directory show. Name the card the way the built-in cards are named, after what it shows and without the word "card": `Leak` stands beside `Light` and `Thermostat`. The plugin's name can say more, such as `Leak Card`.
@@ -77,6 +77,26 @@ Each setting is a row in the card's settings, on the kiosk and in Remote Admin, 
 Keys are lowercase letters, digits and underscores. `type`, `grid_options`, `visibility`, `tap_action`, `hold_action`, `double_tap_action`, `view_layout`, `layout_options` and `background_color` belong to the dashboard and cannot be setting keys. A setting named `entity` is the card's entity: Kiosk Satellite subscribes to it, the template reads it as `entity` and the card's own tap and hold act on it unless the template sets its own.
 
 Every plugin card also gets the Actions, Visibility and Size every card has.
+
+### Size to content
+
+A card whose content grows and shrinks, such as a list of the doors left open, can be as tall as what its template draws:
+
+```json
+"size": {"columns": 12, "rows": "auto"}
+```
+
+The card measures its template each time it draws. The view, a stack or a popup then lays out around that height, as around a Markdown card. A popup's sheet grows with the card and scrolls once it is taller than the screen, so a long list needs no paging. The card takes two rows until it has drawn once.
+
+The card's **Size** settings show **Fit to content**, on from the start. Someone who turns it off gives the card a fixed number of **Rows**, and what does not fit is cut off.
+
+The template gets no height to fill in such a card:
+
+- A column's `flex` children and spacers take the height of their own content.
+- A `texture` block needs a `height`. A `vector` block without one draws at its `view_box` size, and an `image` without one at its own size.
+- A `stack` is as tall as its largest child.
+
+Kiosk Satellite releases before 2026.12.10 refuse a manifest with `"rows": "auto"`, so set `minAppVersion` to `2026.12.10` or later.
 
 ## Templates
 
@@ -154,6 +174,21 @@ Actions are Home Assistant's dashboard actions, and their values can be expressi
 ```
 
 `toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player).
+
+Any action can ask before it runs, with Home Assistant's `confirmation`:
+
+```json
+"tap": {
+  "action": "perform-action",
+  "perform_action": "lock.lock",
+  "target": {"entity_id": "=data.doors.unlocked"},
+  "confirmation": {"text": "='Lock ' + len(data.doors.unlocked) + ' doors?'"}
+}
+```
+
+`"confirmation": true` asks **Are you sure?** in the app's language, and `{"text": "..."}` asks a question of the card's own. Kiosk Satellite shows it with **Cancel** and **Confirm**, over the view, a popup or a more info dialog, and runs the action only on **Confirm**. The question closes unanswered after a minute, when the view changes or when the popup it was asked over closes. A plugin needs no code and no command for it. The same works on a `ks://plugin/` link, so a command can run only once it is confirmed.
+
+Kiosk Satellite releases before 2026.12.10 ignore `confirmation` and run the action at once. Set `minAppVersion` to `2026.12.10` or later when the action must not run without it.
 
 ## Expressions
 

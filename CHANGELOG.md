@@ -10,6 +10,12 @@
 
 ### Added
 
+- Actions in card templates take Home Assistant's `confirmation`. `"confirmation": true` or `{"text": "Lock all doors?"}` on a `tap`, `hold`, `double_tap` or `on_change` action asks with Cancel and Confirm before it runs, over the view, a popup or a more info dialog. `getNavigationView` and `navigation.view` report it as the `confirmation` dialog. Needs Kiosk Satellite 2026.12.10 or later. Older releases run the action without asking. docs/dashboard-cards.md describes it under Actions.
+
+- A dashboard card can be as tall as what it draws: `"size": {"columns": 12, "rows": "auto"}`. The view, a stack or a popup lays out around the height its template measures, and its Size settings show Fit to content. Needs Kiosk Satellite 2026.12.10 or later, and the Community Plugins check asks for that `minAppVersion`. docs/dashboard-cards.md describes it under Size to content.
+
+- A plugin's `entity` setting and a list row's `entity` field take `domains`, 1 to 8 entity domains the picker lists, as a card's entity setting does. Kiosk Satellite releases before 2026.12.10 ignore it. docs/home-assistant.md describes it.
+
 - Add `host.publishScreensaverView(key, title, factory, touch, alarms)`. With `alarms` set, an alarm rings on the plugin's native screensaver instead of on its own view, as on Clock with **Let alarms take over**, and the view draws the alarm with its own Snooze and Stop from `alarm.state`, `snoozeAlarm` and `stopAlarm`. It needs `touch` and the `host.control` capability. A double tap closes the screensaver and the alarm rings on over its own view. Needs Kiosk Satellite 2026.12.10 or later. docs/screensavers.md describes it under Show alarms (kiosk-satellite#1794).
 
 - `getCardState` and the `dashboard.cards` event say how many of a plugin's native dashboard cards are on this kiosk's dashboards and how many are on screen, in all and for each card key, so a plugin can pause the work that feeds them while none shows. Needs Kiosk Satellite 2026.12.8 or later. docs/dashboard-cards.md describes them under Know when the cards show.

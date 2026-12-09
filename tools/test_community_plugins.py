@@ -220,6 +220,8 @@ class DashboardTest(unittest.TestCase):
             changed(lambda d: d['dashboard']['cards'][0].update(icon='fan')),
             changed(lambda d: d['dashboard']['cards'][0].update(group='plugins')),
             changed(lambda d: d['dashboard']['cards'][0].update(size={'columns': 13})),
+            changed(lambda d: d['dashboard']['cards'][0].update(size={'columns': 'auto'})),
+            changed(lambda d: d['dashboard']['cards'][0].update(size={'rows': 'fit'})),
             changed(lambda d: d['dashboard']['cards'][0]['settings'].append(
                 {'key': 'visibility', 'type': 'text', 'name': 'V'})),
             changed(lambda d: d['dashboard']['cards'][0]['settings'].append(
@@ -355,6 +357,37 @@ class SubmissionTest(unittest.TestCase):
         self.assertIn(cp.DASHBOARD_APP_VERSION, results['appVersion'])
         self.assertTrue(all(error is None for step, error in results.items() if step != 'appVersion'), results)
         self.assertTrue(facts['noCode'])
+
+    def test_a_card_sized_to_its_content_names_the_release_that_takes_it(self):
+        # The manifest names 2026.10.40, which refuses the card's size.
+        data = dashboard_manifest()
+        data['dashboard']['cards'][0]['size'] = {'columns': 12, 'rows': 'auto'}
+        cp.validate_manifest(data)
+        self.assertTrue(cp.has_auto_rows(data))
+        self.assertEqual(cp.app_version_for_index(data), cp.AUTO_ROWS_APP_VERSION)
+        github = FakeGitHub(data, package(data, dashboard_files(), code=False))
+        results, _ = cp.check_submission(github, REPO, 'alice', 'x', [])
+        self.assertIn('rows set to auto', results['appVersion'])
+        self.assertIn(cp.AUTO_ROWS_APP_VERSION, results['appVersion'])
+        # Fixed rows keep the release dashboard cards came with.
+        fixed = dashboard_manifest()
+        self.assertFalse(cp.has_auto_rows(fixed))
+        self.assertEqual(cp.app_version_for_index(fixed), cp.DASHBOARD_APP_VERSION)
+
+    def test_entity_settings_name_the_domains_their_picker_offers(self):
+        def with_setting(**more):
+            return manifest(settings=[{'key': 'door', 'title': 'Door', 'type': 'entity', 'default': '', **more}])
+        cp.validate_manifest(with_setting(domains=['binary_sensor', 'lock']))
+        cp.validate_manifest(manifest(settings=[{
+            'key': 'doors', 'title': 'Doors', 'type': 'list', 'default': [],
+            'fields': [{'key': 'lock', 'title': 'Lock', 'type': 'entity', 'domains': ['lock']}]}]))
+        for bad in (with_setting(domains='lock'), with_setting(domains=[]), with_setting(domains=['Lock']),
+                    with_setting(domains=['lock'] * 9), with_setting(type='string', domains=['lock']),
+                    manifest(settings=[{'key': 'doors', 'title': 'Doors', 'type': 'list', 'default': [],
+                                        'fields': [{'key': 'name', 'title': 'Name', 'type': 'string',
+                                                    'domains': ['lock']}]}])):
+            with self.assertRaises(ValueError):
+                cp.validate_manifest(bad)
 
     def test_a_submission_names_a_published_kiosk_satellite_release(self):
         results, _ = cp.check_submission(FakeGitHub(manifest(minAppVersion=None)), REPO, 'alice', 'x', [])
