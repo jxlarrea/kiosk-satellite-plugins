@@ -185,6 +185,11 @@
     "added": "2026-12-06"
   },
   {
+    "repository": "j2mc/Whereabouts-Clock",
+    "id": "whereabouts-clock",
+    "added": "2026-12-09"
+  },
+  {
     "repository": "josephyancey/kiosk-satellite-intercom-bridge",
     "id": "intercom-bridge",
     "added": "2026-11-02"
