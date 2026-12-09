@@ -54,9 +54,14 @@ CAPABILITIES = {
 DATA_CAPABILITIES = {'dashboard.skin', 'dashboard.card', 'dashboard.template'}
 DASHBOARD_KEY = re.compile(r'[a-z][a-z0-9-]*')
 CARD_SETTING_KEY = re.compile(r'[a-z][a-z0-9_]*')
-CARD_KEYS = {'key', 'name', 'description', 'icon', 'group', 'template', 'size', 'settings'}
-CARD_SETTING_KEYS = {'key', 'type', 'name', 'default', 'placeholder', 'options', 'domains', 'min', 'max', 'step'}
-CARD_SETTING_TYPES = {'text', 'number', 'switch', 'entity', 'entities', 'select', 'color', 'icon', 'template'}
+CARD_KEYS = {'key', 'name', 'description', 'icon', 'group', 'template', 'size', 'settings', 'popup'}
+# What only a card's list setting takes, as a plugin's own list setting does.
+CARD_LIST_KEYS = {'fields', 'row', 'addTitle', 'maxItems', 'minItems', 'duplicate'}
+CARD_SETTING_KEYS = {'key', 'type', 'name', 'default', 'placeholder', 'options', 'domains', 'min', 'max',
+                     'step'} | CARD_LIST_KEYS
+CARD_SETTING_TYPES = {'text', 'number', 'switch', 'entity', 'entities', 'select', 'color', 'icon', 'template', 'list'}
+# The field types of a card's list rows: a plugin's list fields without actions and lists inside.
+CARD_LIST_FIELD_TYPES = {'string', 'entity', 'icon', 'dashboard', 'cameraView', 'boolean', 'color', 'number', 'select'}
 # Card fields the dashboard stores itself, which a plugin card's settings cannot take over.
 CARD_RESERVED_KEYS = {
     'type', 'grid_options', 'visibility', 'tap_action', 'hold_action', 'double_tap_action',
@@ -73,8 +78,9 @@ APP_VERSION_PATTERN = re.compile(r'[0-9]{4}\.(?:[1-9]|1[0-2])\.(?:0|[1-9][0-9]{0
 # The first Kiosk Satellite release that installs plugins without code and the dashboard capabilities.
 # Older releases refuse such a plugin, so the index never offers it to them.
 DASHBOARD_APP_VERSION = '2026.12.3'
-# The first release that takes a dashboard card sized to its content, `rows` of `auto`. Older ones refuse it.
-AUTO_ROWS_APP_VERSION = '2026.12.10'
+# The first release that takes a dashboard card sized to its content (`rows` of `auto`), with a list setting or
+# with a popup of its own. Older ones refuse the manifest.
+CARD_EXTRAS_APP_VERSION = '2026.12.10'
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')
 REPOSITORY_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+')
@@ -374,6 +380,51 @@ def _check_domains(field):
                 _check_domains(row_field)
 
 
+def _validate_card_list(row):
+    """A card's list setting, by the rules PluginManifest.kt holds a plugin's list setting to."""
+    if any(key in row for key in ('default', 'domains', 'options')):
+        raise ValueError('Invalid dashboard card list setting')
+    fields = row.get('fields')
+    if not isinstance(fields, list) or not 1 <= len(fields) <= 16:
+        raise ValueError('Invalid list setting')
+    by_key = {}
+    for field in fields:
+        if not isinstance(field, dict):
+            raise ValueError('Invalid list setting')
+        key = _text(field, 'key', 64, 'list setting')
+        if not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_]*', key) or key in by_key:
+            raise ValueError('Invalid or duplicate setting key')
+        _text(field, 'title', 80, 'list setting')
+        if field.get('type') not in CARD_LIST_FIELD_TYPES or 'choices' in field or 'group' in field:
+            raise ValueError('Invalid dashboard card list setting')
+        if 'required' in field and not isinstance(field['required'], bool):
+            raise ValueError('Invalid list setting')
+        _check_domains(field)
+        by_key[key] = field
+    most = row.get('maxItems', 32)
+    if not _integer(most) or not 1 <= most <= 32:
+        raise ValueError('Invalid list setting')
+    if 'minItems' in row and (not _integer(row['minItems']) or not 0 <= row['minItems'] <= most):
+        raise ValueError('Invalid list setting')
+    if 'addTitle' in row:
+        _text(row, 'addTitle', 40, 'list setting')
+    if 'duplicate' in row and not isinstance(row['duplicate'], bool):
+        raise ValueError('Invalid list setting')
+    shown = row.get('row')
+    if shown is None:
+        return
+    if not isinstance(shown, dict) or not set(shown) <= {'title', 'subtitle', 'icon'}:
+        raise ValueError('Invalid list setting')
+    if 'title' in shown and shown['title'] not in by_key:
+        raise ValueError('Invalid list setting')
+    if 'icon' in shown and (shown['icon'] not in by_key or by_key[shown['icon']].get('type') != 'icon'):
+        raise ValueError('Invalid list setting')
+    if 'subtitle' in shown:
+        keys = shown['subtitle'] if isinstance(shown['subtitle'], list) else [shown['subtitle']]
+        if not 1 <= len(keys) <= 4 or not all(isinstance(key, str) and key in by_key for key in keys):
+            raise ValueError('Invalid list setting')
+
+
 def _validate_dashboard_card(card):
     if not isinstance(card, dict) or not set(card) <= CARD_KEYS:
         raise ValueError('Unsupported dashboard card entry')
@@ -386,6 +437,16 @@ def _validate_dashboard_card(card):
     if 'group' in card and card['group'] not in ('controls', 'information', 'layout'):
         raise ValueError('Invalid dashboard card group')
     _json_asset(_text(card, 'template', 240, 'dashboard card'), 'dashboard card template')
+    # The card's own popup: a second template, with a name and an icon for its header.
+    if 'popup' in card:
+        popup = card['popup']
+        if not isinstance(popup, dict) or not set(popup) <= {'template', 'name', 'icon'}:
+            raise ValueError('Invalid dashboard card popup')
+        _json_asset(_text(popup, 'template', 240, 'dashboard card popup'), 'dashboard card popup')
+        if 'name' in popup:
+            _text(popup, 'name', 40, 'dashboard card popup')
+        if 'icon' in popup and not re.fullmatch(r'mdi:[a-z0-9-]+', _text(popup, 'icon', 80, 'dashboard card popup')):
+            raise ValueError('Invalid dashboard card popup')
     if 'size' in card:
         size = card['size']
         # Rows may be 'auto': the card is as tall as what its template draws.
@@ -411,6 +472,10 @@ def _validate_dashboard_card(card):
         _text(row, 'name', 40, 'dashboard card setting')
         if 'placeholder' in row:
             _text(row, 'placeholder', 120, 'dashboard card setting')
+        if kind == 'list':
+            _validate_card_list(row)
+        elif CARD_LIST_KEYS & set(row):
+            raise ValueError('Only list settings take fields')
         if 'domains' in row:
             domains = row['domains']
             if kind not in ('entity', 'entities'):
@@ -566,6 +631,8 @@ def _validate_dashboard_files(archive, seen, manifest):
                 json_object(path, 65536, 'dashboard skin card template')
     for card in dashboard.get('cards') or []:
         json_object(card['template'], 65536, 'dashboard card template')
+        if 'popup' in card:
+            json_object(card['popup']['template'], 65536, 'dashboard card template')
     for template in dashboard.get('templates') or []:
         json_object(template['template'], 131072, 'dashboard template')
         if 'preview' in template:
@@ -616,18 +683,27 @@ def needs_dashboard_release(manifest):
     return 'entryClass' not in manifest or bool(set(manifest.get('capabilities') or []) & DATA_CAPABILITIES)
 
 
-def has_auto_rows(manifest):
-    """Whether one of the plugin's dashboard cards is sized to its content, which older releases refuse."""
+def card_extra(manifest):
+    """What one of the plugin's dashboard cards has that releases before CARD_EXTRAS_APP_VERSION refuse, in
+    words, or None: rows set to auto, a list setting or a popup."""
     dashboard = manifest.get('dashboard')
     cards = dashboard.get('cards') if isinstance(dashboard, dict) else None
-    return any(isinstance(card, dict) and isinstance(card.get('size'), dict) and card['size'].get('rows') == 'auto'
-               for card in cards or [])
+    for card in cards or []:
+        if not isinstance(card, dict):
+            continue
+        if isinstance(card.get('size'), dict) and card['size'].get('rows') == 'auto':
+            return 'rows set to auto'
+        if any(isinstance(row, dict) and row.get('type') == 'list' for row in card.get('settings') or []):
+            return 'a list setting'
+        if 'popup' in card:
+            return 'a popup'
+    return None
 
 
 def oldest_app_version(manifest):
     """The oldest Kiosk Satellite release that installs the plugin whatever its minAppVersion says, or None."""
-    if has_auto_rows(manifest):
-        return AUTO_ROWS_APP_VERSION
+    if card_extra(manifest):
+        return CARD_EXTRAS_APP_VERSION
     return DASHBOARD_APP_VERSION if needs_dashboard_release(manifest) else None
 
 
@@ -744,6 +820,7 @@ def check_plugin(github, repository, previous=None):
         'minAppVersion': app_version_for_index(manifest),
         # What the manifest itself says, for the submission check. Left out of the index.
         'declaredMinAppVersion': manifest.get('minAppVersion'),
+        'cardExtra': card_extra(manifest),
         # A plugin of files only, such as dashboard skins: it runs no code on the kiosk.
         'noCode': 'entryClass' not in manifest,
         'headless': manifest.get('headless') is True,
@@ -840,7 +917,7 @@ def check_submission(github, repository, author, maintainer, entries):
     results['appVersion'] = app_version_problem(github, declared)
     needed = facts['minAppVersion']
     if not results['appVersion'] and declared != needed:
-        what = ('A dashboard card with rows set to auto needs' if needed == AUTO_ROWS_APP_VERSION
+        what = (f'A dashboard card with {facts["cardExtra"]} needs' if facts.get('cardExtra')
                 else 'Plugins without code and plugins with dashboard skins, cards or templates need')
         results['appVersion'] = (f'{what} Kiosk Satellite {needed} or later. Set minAppVersion to '
                                  f'{needed} or a newer release')
@@ -930,6 +1007,7 @@ def build_index(github, entries, previous=None, installs=None, now=None, icons=N
                 raise CheckError('manifest', f'The plugin ID changed from {entry["id"]} to {facts["id"]}')
             icon = facts.pop('iconBytes')
             facts.pop('declaredMinAppVersion', None)
+            facts.pop('cardExtra', None)
             unchanged = facts.pop('unchanged')
             item.update(facts, added=entry.get('added'), status='ok', icon=None)
             if icon and icons:

@@ -363,16 +363,61 @@ class SubmissionTest(unittest.TestCase):
         data = dashboard_manifest()
         data['dashboard']['cards'][0]['size'] = {'columns': 12, 'rows': 'auto'}
         cp.validate_manifest(data)
-        self.assertTrue(cp.has_auto_rows(data))
-        self.assertEqual(cp.app_version_for_index(data), cp.AUTO_ROWS_APP_VERSION)
+        self.assertEqual(cp.card_extra(data), 'rows set to auto')
+        self.assertEqual(cp.app_version_for_index(data), cp.CARD_EXTRAS_APP_VERSION)
         github = FakeGitHub(data, package(data, dashboard_files(), code=False))
         results, _ = cp.check_submission(github, REPO, 'alice', 'x', [])
         self.assertIn('rows set to auto', results['appVersion'])
-        self.assertIn(cp.AUTO_ROWS_APP_VERSION, results['appVersion'])
+        self.assertIn(cp.CARD_EXTRAS_APP_VERSION, results['appVersion'])
         # Fixed rows keep the release dashboard cards came with.
         fixed = dashboard_manifest()
-        self.assertFalse(cp.has_auto_rows(fixed))
+        self.assertIsNone(cp.card_extra(fixed))
         self.assertEqual(cp.app_version_for_index(fixed), cp.DASHBOARD_APP_VERSION)
+        self.assertNotIn('cardExtra', cp.build_index(github, [{'repository': REPO, 'id': 'weather', 'added': '2026-10-01'}])['plugins'][0])
+
+    def test_a_card_keeps_rows_and_brings_a_popup(self):
+        def doors(**more):
+            return {'key': 'doors', 'type': 'list', 'name': 'Doors', 'addTitle': 'Add door', 'maxItems': 24,
+                    'row': {'title': 'label', 'subtitle': ['contact', 'lock']},
+                    'fields': [
+                        {'key': 'label', 'title': 'Name', 'type': 'string', 'required': True},
+                        {'key': 'contact', 'title': 'Sensor', 'type': 'entity', 'domains': ['binary_sensor']},
+                        {'key': 'lock', 'title': 'Lock', 'type': 'entity', 'domains': ['lock']},
+                    ], **more}
+        def with_list(setting):
+            data = dashboard_manifest()
+            data['dashboard']['cards'][0]['settings'] = [setting]
+            return data
+        good = with_list(doors())
+        cp.validate_manifest(good)
+        self.assertEqual(cp.card_extra(good), 'a list setting')
+        self.assertEqual(cp.app_version_for_index(good), cp.CARD_EXTRAS_APP_VERSION)
+        extra = {'key': 'x', 'title': 'X'}
+        for bad in (doors(fields=[]), doors(default=[]), doors(maxItems=33), doors(row={'title': 'missing'}),
+                    doors(fields=[{**extra, 'type': 'action'}]), doors(fields=[{**extra, 'type': 'list'}]),
+                    doors(fields=[{**extra, 'type': 'string', 'choices': 'plugin'}]),
+                    doors(fields=[{**extra, 'type': 'string', 'domains': ['lock']}]),
+                    {'key': 'a', 'type': 'text', 'name': 'A', 'fields': []}):
+            with self.assertRaises(ValueError, msg=bad):
+                cp.validate_manifest(with_list(bad))
+        # A popup of the card's own: a second template the package carries.
+        def with_popup(popup):
+            data = dashboard_manifest()
+            data['dashboard']['cards'][0]['popup'] = popup
+            return data
+        popped = with_popup({'template': 'cards/ring-details.json', 'name': 'Ring', 'icon': 'mdi:fan'})
+        cp.validate_manifest(popped)
+        self.assertEqual(cp.card_extra(popped), 'a popup')
+        files = dashboard_files()
+        with self.assertRaises(ValueError):
+            cp.validate_package(package(popped, files, code=False), popped)
+        cp.validate_package(package(popped, {**files, 'assets/cards/ring-details.json': '{"type": "text"}'}, code=False),
+                            popped)
+        for bad in ('cards/ring-details.json', {'name': 'Ring'}, {'template': 'cards/ring.js'},
+                    {'template': 'cards/ring-details.json', 'icon': 'fan'},
+                    {'template': 'cards/ring-details.json', 'rows': 3}):
+            with self.assertRaises(ValueError, msg=bad):
+                cp.validate_manifest(with_popup(bad))
 
     def test_entity_settings_name_the_domains_their_picker_offers(self):
         def with_setting(**more):

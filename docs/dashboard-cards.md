@@ -53,6 +53,7 @@ Native dashboard cards need Kiosk Satellite 2026.12.3 or later. Older releases r
 | `template` | The card's [template](#templates) under `assets/`, a JSON object of at most 64 KB |
 | `size` | Optional `columns` and `rows`, 1 to 12, on a section's 12 column grid when the card is added. `rows` can be `"auto"` for a card [as tall as what it draws](#size-to-content) |
 | `settings` | Optional. Up to 24 [settings](#settings) |
+| `popup` | Optional. The card's [own popup](#the-cards-own-popup): `template`, and a `name` and an `icon` for its header |
 
 A card's `name` is separate from the plugin's own `name` at the top of the manifest, which the Plugin Manager and the plugins directory show. Name the card the way the built-in cards are named, after what it shows and without the word "card": `Leak` stands beside `Light` and `Thermostat`. The plugin's name can say more, such as `Leak Card`.
 
@@ -73,10 +74,56 @@ Each setting is a row in the card's settings, on the kiosk and in Remote Admin, 
 | `select` | A dropdown of 1 to 24 `options`, each `{"value": "ring", "label": "Ring"}` | An option's value |
 | `color` | Default or a color | A color name or `#rrggbb` |
 | `icon` | An icon picker | An `mdi:` name |
+| `list` | Rows the user adds, orders and removes, each with [fields of its own](#list-settings) | None |
 
 Keys are lowercase letters, digits and underscores. `type`, `grid_options`, `visibility`, `tap_action`, `hold_action`, `double_tap_action`, `view_layout`, `layout_options` and `background_color` belong to the dashboard and cannot be setting keys. A setting named `entity` is the card's entity: Kiosk Satellite subscribes to it, the template reads it as `entity` and the card's own tap and hold act on it unless the template sets its own.
 
 Every plugin card also gets the Actions, Visibility and Size every card has.
+
+### List settings
+
+A `list` setting keeps rows on the card, each with the same fields, such as the doors a Door card watches:
+
+```json
+{
+  "key": "doors",
+  "type": "list",
+  "name": "Doors",
+  "addTitle": "Add door",
+  "maxItems": 24,
+  "row": {"title": "label", "subtitle": ["contact", "lock"]},
+  "fields": [
+    {"key": "label", "type": "string", "title": "Name", "required": true},
+    {"key": "contact", "type": "entity", "title": "Open/close sensor", "domains": ["binary_sensor"]},
+    {"key": "lock", "type": "entity", "title": "Lock", "domains": ["lock"]}
+  ]
+}
+```
+
+Its `fields`, `row`, `addTitle`, `maxItems`, `minItems` and `duplicate` are those of a plugin's own [list setting](creating-plugins.md#pickers-lists-and-conditions), and both card editors draw it with the same row editor. So the fields say `title` where a card setting says `name`, and their types are `string`, `boolean`, `number`, `select`, `color`, `entity`, `icon`, `dashboard` and `cameraView`. A row takes no `action`, no `choices` from code and no list inside it. A list holds up to 32 rows.
+
+The template reads the rows as a list of objects, `config.doors`, with each field under its key. A field the user left empty reads as empty text or is missing. Each card on a dashboard keeps its own rows, and they travel with the dashboard: to the fleet, into an exported file and back.
+
+Kiosk Satellite releases before 2026.12.10 refuse a manifest with a `list` card setting, so set `minAppVersion` to `2026.12.10` or later.
+
+### The card's own popup
+
+A card can bring a popup of its own: a second template that opens in the sheet a Popup card uses, drawn with the same card's settings as `config`.
+
+```json
+{
+  "key": "door",
+  "name": "Door",
+  "template": "cards/door.json",
+  "popup": {"template": "cards/door-details.json", "name": "Doors", "icon": "mdi:door"}
+}
+```
+
+A tap on the card opens it, unless the card's template or the user's **Tap** setting picks another action. The editors show it as **Default (Popup)**. A block opens it with `{"action": "popup"}`, which also takes a [`confirmation`](#actions). `name` and `icon` go in the sheet's header, the card's own when left out.
+
+The popup is as tall as what its template draws, as a card [sized to its content](#size-to-content) is, and the sheet scrolls once it is taller than the screen. So the rules for such a card hold: a `texture` block needs a `height` and a column's `flex` children take the height of their content. Nobody adds the popup to a dashboard or links it. It closes like any popup, and [`navigation.view`](ks-api.md#navigation-view) reports it as `popup`.
+
+Kiosk Satellite releases before 2026.12.10 refuse a manifest with `popup`, so set `minAppVersion` to `2026.12.10` or later.
 
 ### Size to content
 
@@ -153,6 +200,7 @@ Every block also takes:
 | `animate` | `true`, milliseconds or `{"duration": 300}`: changes of size, color, fill, opacity and an `arc`'s or `progress`'s value ease into place |
 | `spin` | `{"speed": 240, "while": "=card.active"}`: turns at that many degrees a second while `while` holds |
 | `tap`, `hold`, `double_tap` | An action for that block alone |
+| `let` | Names values for the block and everything in it: `{"open": "=filter(config.doors, d => state(d.contact) == 'on')"}`. Each is worked out once per draw and can read those before it. Read them by name, such as `=len(open)` |
 
 The root block can set `"shell": false` to draw without the card's material.
 
@@ -173,7 +221,7 @@ Actions are Home Assistant's dashboard actions, and their values can be expressi
 }
 ```
 
-`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player).
+`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player). `popup` opens [the card's own popup](#the-cards-own-popup).
 
 Any action can ask before it runs, with Home Assistant's `confirmation`:
 
@@ -240,6 +288,20 @@ Reading another entity, such as `state("sensor.outside")`, subscribes to it whil
 | `num`, `str`, `lower`, `upper`, `len` | Conversions and lengths |
 | `contains(v, x)`, `join(list, sep)`, `fixed(x, digits)`, `pad(x, width)` | Text and lists. `fixed(21.456, 1)` is `21.5` and `pad(7, 2)` is `07` |
 | `slice(v, start, end)` | Part of a list or text, from `start` up to `end`, which can be left out. A negative place counts from the end. `slice(player.queue, 1, 4)` is the next three tracks |
+| `filter(list, x => test)`, `find(list, x => test)` | The items the test holds for, and the first of them or null |
+| `map(list, x => value)` | A list of the value for each item |
+| `count(list, x => test)`, `any(list, x => test)`, `all(list, x => test)` | How many items the test holds for, whether it holds for one and whether it holds for all |
+| `sum(list, x => value)` | The values added up, with what is no number as 0 |
+
+The list functions take a small function of one item, written `name => expression`. It reads everything the template reads, so it can look up the state of an entity a row names:
+
+```text
+=count(config.doors, d => state(d.contact) == 'on')
+=join(map(filter(config.doors, d => state(d.lock) == 'unlocked'), d => d.label), ', ')
+=any(config.entities, e => state(e.entity) == 'on') ? 'red' : skin.muted
+```
+
+The card follows every entity such a function reads, as with any other read. Without the function they go by the items themselves: `count(list)` counts the ones that are not empty, false or 0. Such a function is only an argument of these functions. Kiosk Satellite releases before 2026.12.10 do not have them, read `=>` as an error and give null, so set `minAppVersion` to `2026.12.10` or later.
 
 Times are ISO text, a `now` value or a number of seconds or milliseconds since 1970.
 

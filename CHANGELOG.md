@@ -10,6 +10,12 @@
 
 ### Added
 
+- A dashboard card can keep rows of its own with a `list` setting, such as a door's name, sensor and lock. It takes the `fields`, `row`, `addTitle`, `maxItems`, `minItems` and `duplicate` of a plugin's own list setting, both card editors draw it with the same row editor and the template reads the rows as `config.KEY`. Needs Kiosk Satellite 2026.12.10 or later. docs/dashboard-cards.md describes it under List settings.
+
+- Card template expressions take list functions with a function of one item, `d => ...`: `filter`, `find`, `map`, `count`, `any`, `all` and `sum`, as in `count(config.doors, d => state(d.contact) == 'on')`. A block's `let` names values for itself and the blocks in it. Needs Kiosk Satellite 2026.12.10 or later. docs/dashboard-cards.md describes them under Functions and Blocks.
+
+- A dashboard card can bring a popup of its own: `"popup": {"template": "cards/details.json"}`. A tap on the card opens it in the sheet a Popup card uses, drawn with the card's settings and as tall as what it draws, and `{"action": "popup"}` opens it from a block. Needs Kiosk Satellite 2026.12.10 or later. docs/dashboard-cards.md describes it under The card's own popup. The Community Plugins check asks for `minAppVersion` 2026.12.10 for a card with a list setting or a popup.
+
 - Actions in card templates take Home Assistant's `confirmation`. `"confirmation": true` or `{"text": "Lock all doors?"}` on a `tap`, `hold`, `double_tap` or `on_change` action asks with Cancel and Confirm before it runs, over the view, a popup or a more info dialog. `getNavigationView` and `navigation.view` report it as the `confirmation` dialog. Needs Kiosk Satellite 2026.12.10 or later. Older releases run the action without asking. docs/dashboard-cards.md describes it under Actions.
 
 - A dashboard card can be as tall as what it draws: `"size": {"columns": 12, "rows": "auto"}`. The view, a stack or a popup lays out around the height its template measures, and its Size settings show Fit to content. Needs Kiosk Satellite 2026.12.10 or later, and the Community Plugins check asks for that `minAppVersion`. docs/dashboard-cards.md describes it under Size to content.
