@@ -205,6 +205,14 @@
       "description": "Say Snooze 1, Snooze 2 and so on in the alarms voice after each snooze."
     },
     {
+      "key": "showTimers",
+      "type": "boolean",
+      "title": "Show timers",
+      "default": false,
+      "group": "Timer demo",
+      "description": "Follow the timers this kiosk shows, its own and the ones other kiosks share. They appear in Readings."
+    },
+    {
       "key": "dvdLogoSize",
       "type": "number",
       "title": "Logo size",
@@ -558,6 +566,34 @@
       "description": "Button: skips the next ring with skipNextAlarm."
     },
     {
+      "id": "timerStart",
+      "title": "Start a one minute timer",
+      "label": "Start",
+      "group": "Timer demo",
+      "description": "Button: starts a timer named Hello World with startTimer."
+    },
+    {
+      "id": "timerToggle",
+      "title": "Pause or resume a timer",
+      "label": "Pause or resume",
+      "group": "Timer demo",
+      "description": "Button: pauses or resumes the first timer with controlTimer."
+    },
+    {
+      "id": "timerAddMinute",
+      "title": "Add a minute to a timer",
+      "label": "Add a minute",
+      "group": "Timer demo",
+      "description": "Button: gives the first timer that can be changed a minute more with setTimerRemaining."
+    },
+    {
+      "id": "timerStop",
+      "title": "Stop a timer",
+      "label": "Stop",
+      "group": "Timer demo",
+      "description": "Button: dismisses the ringing timer with controlTimer. Without one it cancels the first timer."
+    },
+    {
       "id": "setupTest",
       "title": "Test connection",
       "label": "Test",
@@ -743,6 +779,13 @@
       "readingsTitle": "Alarm readings",
       "readings": [
         "text_sensor.alarm_state"
+      ]
+    },
+    {
+      "title": "Timer demo",
+      "readingsTitle": "Timer readings",
+      "readings": [
+        "text_sensor.timers"
       ]
     },
     {

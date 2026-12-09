@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 import me.jxl.kiosk.plugins.KioskPlugin;
 import me.jxl.kiosk.plugins.PluginHost;
 
-/** Settings controls including lists, pickers, buttons, plugin choices and action settings, downloads into plugin storage, a floating window, kiosk links and the alarm list, native overlays, actions, live readings, a read-only chart, an Overview status tile, hardware keys, Voice Satellite state, a voice skin, intercom state, alarm state with Snooze and Stop, camera frames, barcode scans, a native screensaver of the kiosk's own stats and a music player with a library and a queue. */
+/** Settings controls including lists, pickers, buttons, plugin choices and action settings, downloads into plugin storage, a floating window, kiosk links and the alarm list, native overlays, actions, live readings, a read-only chart, an Overview status tile, hardware keys, Voice Satellite state, a voice skin, intercom state, alarm state with Snooze and Stop, timers with Start, Pause and Stop, camera frames, barcode scans, a native screensaver of the kiosk's own stats and a music player with a library and a queue. */
 public final class HelloWorldPlugin implements KioskPlugin {
     private final HomeAssistantDemo homeAssistant = new HomeAssistantDemo();
     private final StatusTileDemo statusTile = new StatusTileDemo();
@@ -21,6 +21,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
     private final VoiceSkinDemo voiceSkin = new VoiceSkinDemo();
     private final IntercomDemo intercom = new IntercomDemo();
     private final AlarmDemo alarms = new AlarmDemo();
+    private final TimerDemo timers = new TimerDemo();
     private final ListDemo lists = new ListDemo();
     private final ActionDemo actions = new ActionDemo();
     private final LinkDemo links = new LinkDemo();
@@ -57,6 +58,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         actions.start(host);
         links.start(host);
         alarms.start(host);
+        timers.start(host);
         overlays.start(host);
         voiceSkin.start(host);
         setup.start(host);
@@ -103,6 +105,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         voice.configure(host, settings);
         intercom.configure(host, settings);
         alarms.configure(settings);
+        timers.configure(settings);
         lists.configure(host, settings);
         actions.configure(settings);
         links.configure(settings);
@@ -218,6 +221,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         voiceSkin.onEvent(event, payload);
         intercom.onEvent(event, payload);
         alarms.onEvent(event, payload);
+        timers.onEvent(event, payload);
         setup.onEvent(event, payload);
         storage.onEvent(event, payload);
         actions.onEvent(event, payload);
@@ -273,6 +277,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         voiceSkin.stop();
         intercom.stop();
         alarms.stop();
+        timers.stop();
         overlays.stop();
         actions.stop();
         links.stop();

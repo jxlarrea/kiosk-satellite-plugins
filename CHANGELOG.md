@@ -10,6 +10,8 @@
 
 ### Added
 
+- Add the timers to `host.read` and `host.control`. `getTimers` and the `timers.state` event give every timer the kiosk shows, its own and the ones other kiosks share, with each timer's name, time left, length, end time, the kiosk that shares it and whether it runs, is paused or rings. `startTimer` starts a timer on the kiosk, `controlTimer` pauses, resumes, cancels or dismisses one and `setTimerRemaining` sets the time one has left. The controls fail with the reason, such as `no such timer`. Hello World's new **Timer demo** group lists the timers and has Start, Pause or resume, Add a minute and Stop buttons. Needs Kiosk Satellite 2026.12.11 or later. Document it under Timers in the KS API reference (kiosk-satellite#1814).
+
 - A dashboard card can keep rows of its own with a `list` setting, such as a door's name, sensor and lock. It takes the `fields`, `row`, `addTitle`, `maxItems`, `minItems` and `duplicate` of a plugin's own list setting, both card editors draw it with the same row editor and the template reads the rows as `config.KEY`. Needs Kiosk Satellite 2026.12.10 or later. docs/dashboard-cards.md describes it under List settings.
 
 - Card template expressions take list functions with a function of one item, `d => ...`: `filter`, `find`, `map`, `count`, `any`, `all` and `sum`, as in `count(config.doors, d => state(d.contact) == 'on')`. A block's `let` names values for itself and the blocks in it. Needs Kiosk Satellite 2026.12.10 or later. docs/dashboard-cards.md describes them under Functions and Blocks.

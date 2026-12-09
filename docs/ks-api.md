@@ -74,6 +74,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getVoiceText` | `{command, answer, tools, streaming, announcement}`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `getIntercomState` | `{enabled, state, kiosk, dnd}`. `enabled` is true while the intercom is on. See [Intercom state](#intercom-state) |
 | `getAlarmState` | `{phase, label, at, snoozedUntil, next}`: what this kiosk's alarms are doing. See [Alarms](#alarms) |
+| `getTimers` | `{canStart, now, timers}`: every timer this kiosk shows, its own and the ones other kiosks share. See [Timers](#timers) |
 | `getCardState` | `{placed, shown, cards}`: how many of the plugin's native dashboard cards are on this kiosk's dashboards and on screen. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
 | `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
@@ -169,6 +170,9 @@ host.executeCommand("showCameraView", Collections.singletonMap("viewId", "front-
 | `stopAlarm` | `{}`. Stop the ringing or snoozed alarm, or a sunrise. Stopping a sunrise skips its ring. Fails with `no alarm is going` when there is nothing to stop |
 | `skipNextAlarm` | `{}`. Skip the next ring and every alarm set to the same minute. A repeating alarm rings again on its next day and a one time alarm turns off. Ends a sunrise going for that ring. Fails with `no alarm to skip` while an alarm rings or is snoozed, or when no alarm is set |
 | `sayAlarm` | `{text: string, percent?: string}`. Say up to 250 characters once in the alarms voice, such as a snooze count. It plays at the alarm volume, or at `percent` (5 to 100) when that is quieter. See [Alarms](#alarms) |
+| `startTimer` | `{seconds: string, name?: string}`. Start a timer on this kiosk through Home Assistant. `seconds` is text from `1` to `86399` and `name` holds up to 40 characters. See [Timers](#timers) |
+| `controlTimer` | `{id: string, action: string}`. `action` is `pause`, `resume`, `cancel` or `dismiss` for the timer with that `id` from `getTimers`. `dismiss` stops a ringing timer. See [Timers](#timers) |
+| `setTimerRemaining` | `{id: string, seconds: string}`. Set the time a timer has left, as text from `1` to `86399`. See [Timers](#timers) |
 | `openKioskLink` | `{url: string}`, such as `ks://alarms`. Run a `ks://` link the way a dashboard button does, so a plugin reaches every screen that has a link, including ones added later. See [Open a kiosk link](#open-a-kiosk-link) |
 | `loadUrl` | `{url: string}`. Navigate the main WebView to HTTP or HTTPS. Does not change the saved Start URL |
 | `loadDashboard` | `{dashboard: string}`. Navigate to a dashboard path on the configured HA server |
@@ -256,6 +260,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `voice.text` | `command`, `answer`, `tools`, `streaming` and `announcement`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `intercom.state` | `state`, `kiosk` and `dnd`. See [Intercom state](#intercom-state) |
 | `alarm.state` | The `getAlarmState` fields. Fires when one of them changes. See [Alarms](#alarms) |
+| `timers.state` | The `getTimers` fields. Fires when a timer starts, changes, finishes or goes. See [Timers](#timers) |
 | `dashboard.cards` | The `getCardState` fields. Fires when one of the counts changes. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
 | `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
 | `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
@@ -448,6 +453,54 @@ host.executeCommand("snoozeAlarm", Collections.emptyMap(), (ok, data, error) -> 
 ```
 
 The controls need `host.control` and the read and the event need `host.read`. Older KS versions reject the subscription with `IllegalArgumentException` and the controls with `ok=false`. See [AlarmDemo.java](../src/me/jxl/kiosk/plugins/hello/AlarmDemo.java).
+
+### Timers
+
+`timers.state` follows every timer this kiosk shows: its own Voice Satellite timers and the ones other kiosks share with it under **Settings > Timers**. Shared timers are sent from kiosk to kiosk, so Home Assistant does not list them for this kiosk. Use the event with the timer controls to draw timers on an overlay or a screensaver and to pause, change or stop them from there.
+
+| Field | Meaning |
+| --- | --- |
+| `canStart` | True when `startTimer` can start a timer: timers are on and native Voice Satellite runs on this kiosk |
+| `now` | The kiosk's clock when the reply or event was made, in epoch milliseconds |
+| `timers` | The timers, the ringing ones first |
+
+Each timer has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The ID `controlTimer` and `setTimerRemaining` take. A shared timer has its own ID on each kiosk that shows it |
+| `name` | The timer's name. Empty when it has none |
+| `remaining` | Seconds left when the reply or event was made. 0 while it rings |
+| `duration` | The timer's full length in seconds, for a progress ring. A change of the time left starts it over at the new time. 0 while it rings |
+| `active` | True while it runs. False while it is paused or rings |
+| `finished` | True while it rings |
+| `origin` | The name of the kiosk that shares it. Empty for this kiosk's own |
+| `canEdit` | True when `setTimerRemaining` can change it |
+| `endsAt` | When it ends, in epoch milliseconds on this kiosk's clock. Null while it is paused or rings |
+
+`timers.state` carries the same fields. It fires when a timer starts, is paused, resumed, changed or cancelled, when it finishes, when its ring is dismissed and when another kiosk shares or removes one. It does not fire while a timer only runs down, so count down from `endsAt`. Numbers arrive as `Number`. Read `now` and `endsAt` with `longValue()`. Read `getTimers` once after subscribing and let an event win over an older read, the same as [Voice Satellite state](#voice-satellite-state).
+
+```java
+host.subscribe("timers.state");
+host.executeCommand("getTimers", Collections.emptyMap(), (ok, data, error) -> {
+    if (ok) draw((Map<?, ?>) data);
+});
+
+Map<String, Object> tea = new HashMap<>();
+tea.put("seconds", "240");
+tea.put("name", "Tea");
+host.executeCommand("startTimer", tea, (ok, data, error) -> {
+    if (!ok) host.log("Not started: " + error);
+});
+```
+
+Command arguments are booleans and strings, so `seconds` is text from `1` to `86399`, the same way `setVolume` takes its `percent`. Anything else fails with `Invalid host command arguments`.
+
+`startTimer` starts the timer through Home Assistant and succeeds once Home Assistant has started it. The timer then arrives with the next `timers.state`. It fails with `Voice Satellite is off` while `canStart` is false. A slow Home Assistant can take longer than the eight second command timeout. The timer then still starts. Home Assistant cannot rename a timer, so the name is set here or not at all. The new timer is shared with the kiosks under **Share with** like any other.
+
+`controlTimer` and `setTimerRemaining` succeed as soon as the change is sent. The new state comes with the next `timers.state`. A shared timer is changed on the kiosk that owns it. `controlTimer` fails with `no such timer` for an ID the kiosk does not show. Any action on a ringing timer stops its ring, and `dismiss` does nothing to a timer that is not ringing. `setTimerRemaining` fails with `this timer cannot be changed` for a timer without `canEdit`.
+
+The controls need `host.control` and the read and the event need `host.read`. Needs Kiosk Satellite 2026.12.11 or later. Older versions reject the subscription with `IllegalArgumentException` and the commands with `ok=false`. See [TimerDemo.java](../src/me/jxl/kiosk/plugins/hello/TimerDemo.java).
 
 Entity-specific events use `ha.entity.<entity_id>` with `host.read` and arrive as `ks.ha.entity.<entity_id>`. They include an initial state, live updates and connection status. See the [Home Assistant guide](home-assistant.md) for payloads, limits and subscription cleanup.
 

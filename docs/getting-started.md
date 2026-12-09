@@ -78,7 +78,7 @@ The plugin runs trusted code inside Kiosk Satellite. It can access app data and 
 
 Tap the Hello World entry to open its subpage. Every demo that does something on its own starts off, so Hello World does almost nothing until you turn a demo on in its group. Turn on the ones you want to try. **Greeting** changes the message, and **Show window when enabled** opens the window when the plugin starts. Settings save automatically. On the kiosk, tap **Greeting** to edit it in a dialog.
 
-The settings are grouped into **Greeting window**, **Chart demo**, **Home Assistant demo**, **Shizuku demo**, **Status tile demo**, **Hardware keys demo**, **Voice Satellite demo**, **Intercom demo**, **Alarm demo**, **Screensaver demo**, **Device stats demo**, **List demo**, **Action demo**, **Kiosk link demo**, **Setup demo**, **Music Assistant demo** and **Player demo**. The chart uses simulated values, not device measurements. Its 120-sample history covers about four minutes and updates every two seconds while **Show demo chart** is on.
+The settings are grouped into **Greeting window**, **Chart demo**, **Home Assistant demo**, **Shizuku demo**, **Status tile demo**, **Hardware keys demo**, **Voice Satellite demo**, **Intercom demo**, **Alarm demo**, **Timer demo**, **Screensaver demo**, **Device stats demo**, **List demo**, **Action demo**, **Kiosk link demo**, **Setup demo**, **Music Assistant demo** and **Player demo**. The chart uses simulated values, not device measurements. Its 120-sample history covers about four minutes and updates every two seconds while **Show demo chart** is on.
 
 | Control | Example |
 | --- | --- |
@@ -146,6 +146,10 @@ The **Intercom demo** group subscribes to `intercom.state` while **Show intercom
 ### Try alarm state
 
 The **Alarm demo** group subscribes to `alarm.state` while **Show alarm state** is on. Set an alarm a minute ahead in **Settings > Alarms**. **Alarm state** under Readings shows the ring, each snooze with the count for that ring, and the stop. Turn on **Say the snooze count** to hear Snooze 1, Snooze 2 and so on after each snooze with `sayAlarm`. The **Snooze**, **Stop** and **Skip** buttons call `snoozeAlarm`, `stopAlarm` and `skipNextAlarm`. See [Alarms](ks-api.md#alarms) and [AlarmDemo.java](../src/me/jxl/kiosk/plugins/hello/AlarmDemo.java).
+
+### Try timers
+
+The **Timer demo** group subscribes to `timers.state` while **Show timers** is on. **Timers** under Readings lists every timer the kiosk shows as running, paused or ringing, with the kiosk that shares it. **Start** starts a one minute timer named Hello World with `startTimer`, which needs native Voice Satellite on the kiosk. **Pause or resume** and **Stop** call `controlTimer`, and **Add a minute** calls `setTimerRemaining`. Each of the three reads the list with `getTimers` first and changes the first timer it applies to. See [Timers](ks-api.md#timers) and [TimerDemo.java](../src/me/jxl/kiosk/plugins/hello/TimerDemo.java).
 
 ### Try list settings
 
