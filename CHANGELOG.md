@@ -10,6 +10,8 @@
 
 ### Added
 
+- Add `host.publishScreensaverView(key, title, factory, touch, alarms)`. With `alarms` set, an alarm rings on the plugin's native screensaver instead of on its own view, as on Clock with **Let alarms take over**, and the view draws the alarm with its own Snooze and Stop from `alarm.state`, `snoozeAlarm` and `stopAlarm`. It needs `touch` and the `host.control` capability. A double tap closes the screensaver and the alarm rings on over its own view. Needs Kiosk Satellite 2026.12.10 or later. docs/screensavers.md describes it under Show alarms (kiosk-satellite#1794).
+
 - `getCardState` and the `dashboard.cards` event say how many of a plugin's native dashboard cards are on this kiosk's dashboards and how many are on screen, in all and for each card key, so a plugin can pause the work that feeds them while none shows. Needs Kiosk Satellite 2026.12.8 or later. docs/dashboard-cards.md describes them under Know when the cards show.
 
 - Plugins read the player Now Playing shows, whichever it is, with `getNowPlaying`, `getPlayerQueue` and `getPlayerArtwork` and the `player.state` and `player.queue` events, and steer it with `playQueueItem`, `setPlayerVolume` and `setPlayerMuted`. Following `player.queue` keeps the queue fetched. Card templates take `slice(v, start, end)`. Needs Kiosk Satellite 2026.12.8 or later. docs/ks-api.md describes them under Now playing.

@@ -425,7 +425,7 @@ The event fires only when one of the three values changes. While the intercom is
 
 ### Alarms
 
-`alarm.state` follows this kiosk's own alarms, the ones in **Settings > Alarms**. It works without Home Assistant. Use it with the alarm controls to turn the whole screen or a hardware key into Snooze and Stop.
+`alarm.state` follows this kiosk's own alarms, the ones in **Settings > Alarms**. It works without Home Assistant. Use it with the alarm controls to turn the whole screen or a hardware key into Snooze and Stop. A native screensaver can show the ringing alarm itself. See [Show alarms](screensavers.md#show-alarms).
 
 | Field | Meaning |
 | --- | --- |
@@ -560,6 +560,7 @@ These methods operate on resources owned by the plugin and are part of SDK 1.
 | `publishScreensaverAsset(key, title, entry, data)` | With `screensaver`, register an HTML asset and scalar rendering options. Bundled resources load on demand from the verified package. See [screensavers](screensavers.md). |
 | `publishScreensaverView(key, title, factory)` | With `screensaver`, register a screensaver drawn by a native Android view. See [Draw it natively](screensavers.md#draw-it-natively) |
 | `publishScreensaverView(key, title, factory, touch)` | With `touch` set, single taps reach the view and a double tap closes the screensaver. See [Take taps](screensavers.md#take-taps) |
+| `publishScreensaverView(key, title, factory, touch, alarms)` | With `alarms` set and `host.control` declared, an alarm rings on the screensaver instead of on its own view. Needs `touch`. See [Show alarms](screensavers.md#show-alarms) |
 | `publishScreensaver(key, title, html)` / `removeScreensaver(key)` | With `screensaver`, register or withdraw rendering content inside the stock screensaver system. See [screensavers](screensavers.md). |
 | `publishSeries(key, chart)` | Publish a read-only chart in the plugin subpage. Up to four charts per session with four series and 240 samples each. See the [chart API](charts.md) |
 | `removeSeries(key)` | Remove a chart from the active plugin session |

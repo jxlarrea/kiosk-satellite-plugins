@@ -106,6 +106,37 @@ Hello World's **Device stats (Hello World)** screensaver draws a card for each o
 
 Update a native view from any thread with `view.post`. Unlike an HTML renderer, the plugin changes what the view shows without publishing again, so live readings cost nothing beyond drawing them. Kiosk Satellite versions without native screensavers throw `UnsupportedOperationException`. Catch it, along with `LinkageError`, if the plugin should still install there.
 
+### Show alarms
+
+An alarm rings on its own full screen view, over any screensaver. Clock and Weather Mood can show the ringing alarm themselves with **Let alarms take over**. A native screensaver that takes taps can do the same. Declare `host.control` beside `screensaver` and pass `true` as a fifth argument:
+
+```java
+host.publishScreensaverView("bedside", "Bedside clock", factory, true, true);
+```
+
+While this screensaver is the mode in use, a sunrise or a ring shows on it and KS keeps its own alarm view away. If something else is on screen when the alarm starts, KS starts the screensaver first. Draw the alarm yourself: subscribe to `alarm.state`, which needs `host.read`, show the label and give the view Snooze and Stop buttons that call `snoozeAlarm` and `stopAlarm` while `phase` is `ringing`. See [Alarms](ks-api.md#alarms).
+
+While the alarm rings on the screensaver:
+
+- Motion, a face, a key press and a single tap do not close it. `snoozeAlarm`, `stopAlarm`, the stop word and **Silence after** end the ring.
+- KS keeps the screen on, brings a dimmed screensaver back to normal brightness and keeps Now Playing behind it.
+- A double tap still closes the screensaver. The alarm then rings on over its own view, so Snooze and Stop are always within reach.
+- The alarm also moves to its own view when the plugin stops, removes the renderer or publishes it again without the flag.
+
+During a sunrise the screensaver stays up and only the brightness climbs. A double tap there ends the sunrise and the alarm still rings at its time. KS draws nothing for a snoozed alarm, so show the snooze from `alarm.state` too.
+
+There is no setting in KS for this. To let people choose, add a switch to the plugin's settings and publish the view again with or without the flag.
+
+The call throws `IllegalArgumentException` without touch and `IllegalStateException` without `host.control`. Kiosk Satellite versions before 2026.12.10 throw `UnsupportedOperationException` or `LinkageError`. Catch both and publish with touch alone. The alarm rings on its own view there:
+
+```java
+try {
+    host.publishScreensaverView("bedside", "Bedside clock", factory, true, true);
+} catch (UnsupportedOperationException | LinkageError olderHost) {
+    host.publishScreensaverView("bedside", "Bedside clock", factory, true);
+}
+```
+
 ## Tint the widgets
 
 The Clock screensaver's Night mode draws the stock corner widgets and At a Glance row in its night color. A plugin screensaver can do the same over itself with `setScreensaverTint`, for example to dim them when the room goes dark. The `screensaver` capability is enough. It does not need `host.read` or `host.control`.
