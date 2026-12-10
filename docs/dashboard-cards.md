@@ -178,7 +178,7 @@ Any value can be an [expression](#expressions): text that starts with `=`. Text 
 | `box` | `child` or `children`, `width`, `height`, `padding`, `margin`, `align`, `fill` (a color or `{"gradient": {...}}`), `radius`, `border`, `border_width`, `clip` |
 | `row`, `column` | `children`, `gap`, `justify` (`start`, `center`, `end`, `between`, `around`), `align` (`start`, `center`, `end`, `stretch`), `fill` (take the whole width or height). A child with `flex` shares the room left |
 | `stack` | `children` drawn over each other. A child with `position` `{left, top, right, bottom}` sits there, else at its `align`. A stack fills its space. In a row or column it takes the size of its largest child, or its own `width` and `height` |
-| `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing` |
+| `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing`. `items`, `separator` and `more` draw [a list that fits](#a-list-that-fits) |
 | `icon` | `icon` (an `mdi:` name), `size`, `color` |
 | `image` | `src` (`asset:FILE` under `assets/`, a Home Assistant image path or URL, or `player.artwork`), `width`, `height`, `fit` (`cover`, `contain`, `fill`), `radius` |
 | `path` | `d` (SVG path data), `view_box` `[width, height]` (24 by 24 by default), `fill`, `stroke`, `stroke_width`, `width`, `height` |
@@ -203,6 +203,37 @@ Every block also takes:
 | `let` | Names values for the block and everything in it: `{"open": "=filter(config.doors, d => state(d.contact) == 'on')"}`. Each is worked out once per draw and can read those before it. Read them by name, such as `=len(open)` |
 
 The root block can set `"shell": false` to draw without the card's material.
+
+### A list that fits
+
+A `text` block with `items` draws as many names of a list as fit its width and its `max_lines`, then a count of the rest, such as **Garage, Patio +2**:
+
+```json
+{
+  "type": "text",
+  "flex": 1,
+  "items": "=map(open, d => d.label)",
+  "text": "=len(open) == 0 ? 'All closed' : join(map(open, d => d.label), ', ')",
+  "max_lines": 2
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `items` | The names, a list. Empty ones are left out |
+| `separator` | What goes between two names, a comma and a space by default |
+| `more` | The count, which reads `rest`: how many names are not shown. `"='+' + rest"` by default. `"='and ' + rest + ' more'"` writes it in words |
+
+The names are measured on the kiosk with the card's width, the font, the text size and the UI scale in use there, so one template fits an Echo Show 5, a phone and a tablet. The fit is worked out again whenever the card's size or the list changes.
+
+- When every name fits, no count is drawn.
+- When the first name does not fit beside the count, the name is cut with an ellipsis and the count stays whole: **Garage si… +2**. When no part of the name fits, the count stands alone and covers every name: **+3**.
+- A list of one name has nothing to count. The name is cut with an ellipsis like any text.
+- The block needs a width to fit into. In a row, give it `flex`. Without it the row sets no limit and every name is drawn.
+- At most 50 names are drawn. The count covers the names past them too.
+- With no names the block draws its `text`.
+
+Kiosk Satellite releases before 2026.12.11 do not read `items` and draw the block's `text`. Put the whole list in `text`, as above, and the card shows it there cut with an ellipsis.
 
 ### Colors
 
