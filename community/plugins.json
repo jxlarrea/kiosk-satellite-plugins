@@ -255,6 +255,11 @@
     "added": "2026-10-19"
   },
   {
+    "repository": "mikaelnelson/ks-aqara-doorbell-intercom",
+    "id": "aqara-doorbell",
+    "added": "2026-12-10"
+  },
+  {
     "repository": "missing-foss/alpine-clock",
     "id": "alpine-clock",
     "added": "2026-10-26"
