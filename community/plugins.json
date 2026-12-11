@@ -160,6 +160,11 @@
     "added": "2026-11-29"
   },
   {
+    "repository": "faduchesne/kiosk-satellite-voice-ring",
+    "id": "respeaker-xvf3800-led-state",
+    "added": "2026-12-11"
+  },
+  {
     "repository": "hmmbob/kiosk-satellite-bing-wallpapers",
     "id": "kiosk-satellite-bing-wallpapers",
     "added": "2026-10-21"
