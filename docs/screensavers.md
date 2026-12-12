@@ -114,7 +114,7 @@ An alarm rings on its own full screen view, over any screensaver. Clock and Weat
 host.publishScreensaverView("bedside", "Bedside clock", factory, true, true);
 ```
 
-While this screensaver is the mode in use, a sunrise or a ring shows on it and KS keeps its own alarm view away. If something else is on screen when the alarm starts, KS starts the screensaver first. Draw the alarm yourself: subscribe to `alarm.state`, which needs `host.read`, show the label and give the view Snooze and Stop buttons that call `snoozeAlarm` and `stopAlarm` while `phase` is `ringing`. See [Alarms](ks-api.md#alarms).
+While this screensaver is the mode in use, a sunrise or a ring shows on it and KS keeps its own alarm view away. If something else is on screen when the alarm starts, KS starts the screensaver first. Draw the alarm yourself: subscribe to `alarm.state`, which needs `host.read`, show the label and give the view Snooze and Stop buttons that call `snoozeAlarm` and `stopAlarm` while `phase` is `ringing`. During the sunrise, `endAlarmSunrise` ends it and keeps the ring. See [Alarms](ks-api.md#alarms).
 
 While the alarm rings on the screensaver:
 
