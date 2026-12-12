@@ -66,6 +66,7 @@ class FakeGitHub:
         self.manifest = data or manifest()
         self.zip = zip_bytes or package(self.manifest)
         self.members = set(members)
+        self.tag_revision = SHA
         self.downloaded = []
         # How many release list requests answer with an empty page first, as GitHub sometimes does.
         self.empty_release_lists = 0
@@ -103,7 +104,7 @@ class FakeGitHub:
             older = {'assets': [{'name': 'weather-1.1.0.zip', 'download_count': 12}, {'name': 'weather-1.1.0.zip.sha256', 'download_count': 99}]}
             return [self.release, older]
         if path == f'/repos/{REPO}/commits/refs/tags/{TAG}':
-            return SHA.encode()
+            return self.tag_revision.encode()
         if path == f'/repos/{cp.APP_REPOSITORY}/releases/tags/2026.10.40':
             return {'draft': False, 'prerelease': False, 'tag_name': '2026.10.40'}
         raise LookupError(path)
@@ -320,6 +321,17 @@ class SubmissionTest(unittest.TestCase):
         self.assertEqual(facts['repository'], 'https://github.com/Alice/kiosk-weather')
         self.assertEqual(facts['readmeBaseUrl'], f'https://raw.githubusercontent.com/Alice/kiosk-weather/{SHA}/')
         self.assertIn('passed every check', cp.submission_report(results, facts))
+
+    def test_a_sha256_repository_names_its_tag_by_64_characters(self):
+        github = FakeGitHub()
+        github.tag_revision = 'b' * 64
+        github.files[f'https://raw.githubusercontent.com/Alice/kiosk-weather/{"b" * 64}/README.md'] = b'# Weather'
+        results, facts = cp.check_submission(github, REPO, 'alice', 'x', [])
+        self.assertTrue(all(error is None for error in results.values()), results)
+        self.assertEqual(facts['readmeBaseUrl'], f'https://raw.githubusercontent.com/Alice/kiosk-weather/{"b" * 64}/')
+        for revision in ['b' * 63, 'b' * 41, 'B' * 64, 'v1.2.0']:
+            github.tag_revision = revision
+            self.assertIn('release tag revision', cp.check_submission(github, REPO, 'alice', 'x', [])[0]['readme'])
 
     def test_someone_else_cannot_submit_the_repository(self):
         results, _ = cp.check_submission(FakeGitHub(), REPO, 'mallory', 'jxlarrea', [])

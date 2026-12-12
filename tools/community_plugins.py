@@ -799,7 +799,8 @@ def check_plugin(github, repository, previous=None):
     def readme_facts():
         ref = github.api(f'/repos/{repository}/commits/refs/tags/{urllib.parse.quote(tag)}', 128,
                          accept='application/vnd.github.sha').decode().strip()
-        if not re.fullmatch(r'[a-f0-9]{40}', ref):
+        # 40 characters in a SHA-1 repository, 64 in a SHA-256 one.
+        if not re.fullmatch(r'[a-f0-9]{40}|[a-f0-9]{64}', ref):
             raise ValueError('GitHub did not return the release tag revision')
         base = f'https://raw.githubusercontent.com/{full_name}/{ref}/'
         github.get(base + 'README.md', 128 * 1024)

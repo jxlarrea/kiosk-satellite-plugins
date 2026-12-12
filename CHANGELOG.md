@@ -87,6 +87,8 @@
 
 ### Fixed
 
+- The Community Plugins check passes a repository that uses SHA-256 object names. GitHub names its release tag with 64 characters, and the README step accepted only the 40 of a SHA-1 repository (#92).
+
 - Document that `night` in `getScreensaverAppearance` stays true for a Clock screensaver in a shared layout. It is now false only under a Now Playing player that fills the screen.
 
 - Keep Community Plugins download counts steady. GitHub sometimes answers a release list with an empty page, which showed a plugin with 0 downloads. The refresh now asks again and never lowers a count from one refresh to the next.
