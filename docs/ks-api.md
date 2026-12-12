@@ -65,7 +65,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getFaceEnabled` | Boolean indicating whether camera face detection is enabled |
 | `getProximityEnabled` | Boolean indicating whether proximity detection is enabled |
 | `getCameraViewState` | `{active, viewId, viewName, focusedCameraId}` for the existing camera overlay. IDs and name can be null. No images or stream URLs |
-| `getNavigationView` | `{mode, view, id, dialog}`: the page or view on screen. See [Navigation view](#navigation-view) |
+| `getNavigationView` | `{mode, view, id, dialog, nowPlayingLayout, nowPlayingPanel, nowPlayingSide, nowPlayingControls}`: the page or view on screen. See [Navigation view](#navigation-view) |
 | `getCameraViews` | A list of `{id, name, cameraCount}`, one per camera view set up in KS, in their order. Pass `id` to `showCameraView`. No servers, stream URLs or credentials |
 | `getDashboards` | A list of `{urlPath, title, icon, custom, builtIn, views}`, one per Home Assistant dashboard, with `views` a list of `{path, title, icon, subview}`. Pass a view's `path` to `haNavigate`. Icons are MDI names or null. `custom` marks KS's Custom Pages entry. `builtIn` marks Home Assistant's own pages, such as Energy, History and Media, and the pages integrations add. They have no views, so pass `urlPath` to `haNavigate`. Older Kiosk Satellite releases leave them out. Fails while Home Assistant is not set up or cannot be reached |
 | `getWakeWordState` | `{available, stopWordAvailable, enabled, active, listening, engine, engineLabel, status, statusLabel, muted}`. Engine names can be null. No audio, model files or internal configuration |
@@ -270,7 +270,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `stopword.detected` | No additional fields |
 | `browser.state` | No additional fields. The main WebView URL or saved HA/Start URL changed. Read `getDashboardState` for the current snapshot |
 | `camera.view` | `active`, `viewId`, `viewName` and `focusedCameraId` |
-| `navigation.view` | `mode`, `view`, `id` and `dialog`, as `getNavigationView` reports them. Fires when another page or view comes up, or a native dashboard's more info dialog or popup opens or closes. See [Navigation view](#navigation-view) |
+| `navigation.view` | `mode`, `view`, `id`, `dialog` and the `nowPlaying` fields, as `getNavigationView` reports them. Fires when another page or view comes up, a native dashboard's more info dialog or popup opens or closes, or Now Playing changes how it is drawn. See [Navigation view](#navigation-view) |
 | `sendspin.player` | The `getSendspinPlayer` fields. Fires when the player turns on or off, connects or disconnects, starts or stops playing, or Music Assistant names its player |
 | `audio.noise` | `available`, `dbfs` and `held`. Requires `noise`. See [Room noise level](#room-noise-level) |
 | `face.recognition` | The `getFaceRecognition` fields. Fires when one of them changes. Requires `face.recognition`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
@@ -342,6 +342,17 @@ if ("VOLUME_UP".equals(payload.get("key"))) {
 | null | Neither |
 
 Use it to hide a control while one is up, such as a navigation bar in `LAYER_VIEWS`, which draws over them. An overlay in `LAYER_DASHBOARD` sits under them and needs no change. A more info dialog or popup opened on the Native Dashboard screensaver is reported too, with the screensaver over the view as usual. Kiosk Satellite releases before 2026.12.8 leave `dialog` out, and those before 2026.12.10 never report `confirmation`.
+
+The `nowPlaying` fields say how Now Playing is drawn while `view` is `now_playing`, and are null for every other view:
+
+| Field | What it says |
+| --- | --- |
+| `nowPlayingLayout` | The layout on screen: `vertical`, `horizontal` or `art_only`. Art only shows as `vertical` while lyrics or the queue show, and the player is always `vertical` beside the screensaver |
+| `nowPlayingPanel` | What fills the space beside or under the cover: `lyrics`, `queue` or null for neither |
+| `nowPlayingSide` | Where the player is when it shares the screen with the screensaver: `right` on a landscape screen, `bottom` on a portrait one, null when it fills the screen |
+| `nowPlayingControls` | Whether the player has its transport along the bottom. With `art_only` the transport shows only for a few seconds after a touch |
+
+`nowPlayingPanel` follows what is on screen, not the settings. It is `lyrics` only while the lyrics show. It is null when **Show lyrics** is on and the track has no lyrics, when **Enable lyrics** is off and when **Hide lyrics** takes them off the shared player. While the queue is open in their place it is `queue`. Use it to make room for the panel, for example to shrink a clock drawn over Now Playing while the lyrics show. All four fields are null for a moment when Now Playing comes up, until it is drawn, and `navigation.view` fires again with them. Kiosk Satellite releases up to 2026.12.15 leave them out.
 
 ### Voice Satellite state
 
