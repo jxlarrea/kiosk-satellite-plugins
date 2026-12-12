@@ -181,7 +181,7 @@ Hello World publishes six entities alongside its chart demo:
 | Demo pattern | Select | `Sine` or `Triangle`. Changing it updates the same Pattern setting used in the plugin subpage |
 | Demo amplitude | Number | A 0 to 100% slider in steps of 5. Changing it rounds the value to the step and saves the same Amplitude setting used in the plugin subpage |
 
-All values are simulated. See [HelloWorldPlugin.java](../src/me/jxl/kiosk/plugins/hello/HelloWorldPlugin.java) for initialization, state publication, select and number handling and shutdown.
+All values are simulated. See [HelloWorldPlugin.java](../src/example/hello/HelloWorldPlugin.java) for initialization, state publication, select and number handling and shutdown.
 
 ## Update an existing repository
 

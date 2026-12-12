@@ -81,7 +81,7 @@ Hello World's **Shizuku demo** group contains **Enable Shizuku demo** and a **Di
 
 **Shizuku demo status** and **Shizuku result** appear under Readings and as text sensors when exposed to Home Assistant. The chart's simulated values remain separate from these real device readings. The demo keeps working when the chart is hidden.
 
-[ShizukuDemo.java](../src/me/jxl/kiosk/plugins/hello/ShizukuDemo.java) handles unavailable access, timeouts, nonzero exits, truncated output and synchronous request failures. It allows one pending request, clears stale readings and discards callbacks after a selection change or stop. The existing sampler checks for work without blocking KS callbacks. Disable the demo to stop new commands or disable the plugin to stop its helper.
+[ShizukuDemo.java](../src/example/hello/ShizukuDemo.java) handles unavailable access, timeouts, nonzero exits, truncated output and synchronous request failures. It allows one pending request, clears stale readings and discards callbacks after a selection change or stop. The existing sampler checks for work without blocking KS callbacks. Disable the demo to stop new commands or disable the plugin to stop its helper.
 
 ## Try the separate example
 

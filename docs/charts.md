@@ -2,7 +2,7 @@
 
 SDK 1 plugins can publish read-only line and bar charts in their own subpage. Kiosk Satellite renders the same data on-device and in Remote Admin, with a title, legend, units, time labels and sample inspection. Charts are separate from saved settings and floating windows.
 
-Hello World is a complete [working example](../src/me/jxl/kiosk/plugins/hello/HelloWorldPlugin.java). Its text, toggle, number, selection and color settings demonstrate every supported settings control. The chart shows simulated data and requires no device probes or extra permissions.
+Hello World is a complete [working example](../src/example/hello/HelloWorldPlugin.java). Its text, toggle, number, selection and color settings demonstrate every supported settings control. The chart shows simulated data and requires no device probes or extra permissions.
 
 ## Publish a chart
 

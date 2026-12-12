@@ -7,7 +7,7 @@ import me.jxl.kiosk.plugins.PlayerLibrary;
 import me.jxl.kiosk.plugins.PlayerListener;
 import me.jxl.kiosk.plugins.PlayerQueue;
 import me.jxl.kiosk.plugins.PluginHost;
-import me.jxl.kiosk.plugins.hello.HelloWorldPlugin;
+import example.hello.HelloWorldPlugin;
 
 public final class HelloWorldTest {
     static final class Host implements PluginHost {

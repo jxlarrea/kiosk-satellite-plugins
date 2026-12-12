@@ -106,7 +106,7 @@ File sounds = new File(host.dataDirectory(), "sounds");
 - Run downloads on a thread of your own with timeouts. Check each file against a size and SHA-256 kept in your code and stop reading once it passes that size. Write to a temporary name and rename it once it checks out, so a cut download never looks complete. Stop writing when `stop()` runs.
 - Kiosk Satellite releases without plugin storage throw `UnsupportedOperationException`. Catch it or set `minAppVersion` to the first release with plugin storage.
 
-Hello World's **Storage demo** group downloads a sample pack of three files from this repository with progress, checks each one and shows the pack under Storage readings. See [StorageDemo.java](../src/me/jxl/kiosk/plugins/hello/StorageDemo.java).
+Hello World's **Storage demo** group downloads a sample pack of three files from this repository with progress, checks each one and shows the pack under Storage readings. See [StorageDemo.java](../src/example/hello/StorageDemo.java).
 
 ## Manifest
 
@@ -121,7 +121,7 @@ See [kiosk-satellite-plugin.json](../kiosk-satellite-plugin.json) for a complete
 | `version` | Default local build version, formatted as `major.minor.patch` with optional prerelease suffix. Release builds override it from the tag |
 | `minAndroidSdk` | Android API level, at least `24` |
 | `minAppVersion` | The oldest Kiosk Satellite release the plugin works on, such as `2026.10.40`. Required to submit to Community Plugins. See [Minimum Kiosk Satellite version](#minimum-kiosk-satellite-version) |
-| `entryClass` | Public class implementing `KioskPlugin` with a public no-argument constructor. Leave it out for a [plugin without code](#plugins-without-code) |
+| `entryClass` | Public class implementing `KioskPlugin` with a public no-argument constructor, in a package of your own such as `io.github.yourname.yourplugin`. Leave it out for a [plugin without code](#plugins-without-code) |
 | `description` | Plain text, at most 1000 characters |
 | `author` | Author name, at most 120 characters |
 | `license` | License identifier, at most 120 characters |
@@ -230,7 +230,7 @@ In a list, name the row field by the list key, the row index and the field key, 
 - An action setting cannot be the target of `visibleWhen`.
 - A path that names no action setting throws `IllegalArgumentException`. Kiosk Satellite versions without action settings throw `UnsupportedOperationException` and reject a manifest that uses the type, so set `minAppVersion` to 2026.10.42 or later.
 
-Hello World's **Action demo** group has a Run button for a single action and a list of quick actions that show in its top bar's More menu. See [ActionDemo.java](../src/me/jxl/kiosk/plugins/hello/ActionDemo.java).
+Hello World's **Action demo** group has a Run button for a single action and a list of quick actions that show in its top bar's More menu. See [ActionDemo.java](../src/example/hello/ActionDemo.java).
 
 ## Lifecycle
 
@@ -403,7 +403,7 @@ for (Map<String, Object> item : items) {
 
 Any setting or row field can declare `visibleWhen`, so it shows only while another field holds a value. The condition names a field declared earlier on the same level and has one test: `equals` or `notEquals` with a value or an array of values, or `"notEmpty": true`. A field that depends on a hidden field hides too. Hidden fields keep their saved values, so read only the fields that apply. `required` counts only while the field is shown.
 
-Older Kiosk Satellite versions reject a manifest that uses these types, `visibleWhen` or `required`. Hello World's **List demo** group uses each of them, and [ListDemo.java](../src/me/jxl/kiosk/plugins/hello/ListDemo.java) reads the list in `configure`.
+Older Kiosk Satellite versions reject a manifest that uses these types, `visibleWhen` or `required`. Hello World's **List demo** group uses each of them, and [ListDemo.java](../src/example/hello/ListDemo.java) reads the list in `configure`.
 
 ## Home Assistant
 

@@ -4,6 +4,8 @@
 
 ### Changed
 
+- Hello World's code moved from `me.jxl.kiosk.plugins.hello` to `example.hello`, so plugins started from the template no longer land in the SDK's own namespace. docs/getting-started.md and the `entryClass` row in docs/creating-plugins.md ask for a package of your own, such as `io.github.yourname.yourplugin`.
+
 - docs/overlays.md says `LAYER_DASHBOARD` sits over a native dashboard opened over the kiosk too, as every native dashboard is with Compass navigation. Kiosk Satellite releases before 2026.12.8 draw such a dashboard over the layer.
 
 - docs/dashboard-cards.md explains that a card's `name` is separate from the plugin's `name`, and that a card is named like the built-in cards, after what it shows and without the word "card".

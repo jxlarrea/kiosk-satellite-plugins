@@ -39,7 +39,7 @@ Every save calls `configure` with the complete settings object. Track what you l
 
 ## Hello World demo
 
-The **Status tile demo** group publishes one tile titled **Hello World demo**. **Show status tile** publishes or removes it, **Tile level** picks Healthy, Attention, Problem or Muted for the dot and **Tile text** sets the state line. Open the Remote Admin Overview to see the tile move as you change them. See [StatusTileDemo.java](../src/me/jxl/kiosk/plugins/hello/StatusTileDemo.java).
+The **Status tile demo** group publishes one tile titled **Hello World demo**. **Show status tile** publishes or removes it, **Tile level** picks Healthy, Attention, Problem or Muted for the dot and **Tile text** sets the state line. Open the Remote Admin Overview to see the tile move as you change them. See [StatusTileDemo.java](../src/example/hello/StatusTileDemo.java).
 
 ## Updating an existing plugin repository
 

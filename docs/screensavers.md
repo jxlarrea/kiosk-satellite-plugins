@@ -102,7 +102,7 @@ try {
 
 `onDestroy` means the screensaver is gone: dismissed, switched to another mode or covered by full-screen Now Playing. Stop updating the view then. KS calls `create` again the next time, and also after its Activity restarts or the UI scale changes, so keep the state outside the view. KS does not pause the view while the screen is off. A view that animates should stop when it is not shown, for example in `onWindowVisibilityChanged`. An exception from `create` or the view's code disables the plugin.
 
-Hello World's **Device stats (Hello World)** screensaver draws a card for each of the kiosk's readings that its **Tiles** setting picks, with KS icons and colors. See [StatsDemo.java](../src/me/jxl/kiosk/plugins/hello/StatsDemo.java).
+Hello World's **Device stats (Hello World)** screensaver draws a card for each of the kiosk's readings that its **Tiles** setting picks, with KS icons and colors. See [StatsDemo.java](../src/example/hello/StatsDemo.java).
 
 Update a native view from any thread with `view.post`. Unlike an HTML renderer, the plugin changes what the view shows without publishing again, so live readings cost nothing beyond drawing them. Kiosk Satellite versions without native screensavers throw `UnsupportedOperationException`. Catch it, along with `LinkageError`, if the plugin should still install there.
 

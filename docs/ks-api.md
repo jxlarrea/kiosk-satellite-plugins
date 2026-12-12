@@ -200,7 +200,7 @@ host.executeCommand("openKioskLink", Collections.singletonMap("url", "ks://alarm
     (ok, data, error) -> { if (!ok) host.status(error, true); });
 ```
 
-Hello World's **Kiosk link demo** group runs a link you type and has **Open the next alarm** and **Close the alarm list** actions. See [LinkDemo.java](../src/me/jxl/kiosk/plugins/hello/LinkDemo.java).
+Hello World's **Kiosk link demo** group runs a link you type and has **Open the next alarm** and **Close the alarm list** actions. See [LinkDemo.java](../src/example/hello/LinkDemo.java).
 
 ### Open an app
 
@@ -368,7 +368,7 @@ host.executeCommand("getVoiceState", Collections.emptyMap(), (ok, data, error) -
 if (event.equals("ks.voice.state")) showState((String) payload.get("state"));
 ```
 
-Older KS versions reject the `voice.state` subscription with `IllegalArgumentException`. See [VoiceDemo.java](../src/me/jxl/kiosk/plugins/hello/VoiceDemo.java) for a complete example that handles both.
+Older KS versions reject the `voice.state` subscription with `IllegalArgumentException`. See [VoiceDemo.java](../src/example/hello/VoiceDemo.java) for a complete example that handles both.
 
 ### Clock Night mode
 
@@ -428,7 +428,7 @@ Night mode belongs to the Clock screensaver. A plugin screensaver can give the w
 
 `kiosk` is the other kiosk's name during a call and the caller's through `missed`, else an empty string. `dnd` is true while Do not disturb holds, from the answer mode or Lockdown Mode.
 
-The event fires only when one of the three values changes. While the intercom is off, `getIntercomState` returns `enabled: false` and no events arrive. Read `getIntercomState` once after subscribing and let an event win over an older read, the same as [Voice Satellite state](#voice-satellite-state). No audio, call IDs or kiosk addresses are included. Older KS versions reject the subscription with `IllegalArgumentException`. See [IntercomDemo.java](../src/me/jxl/kiosk/plugins/hello/IntercomDemo.java).
+The event fires only when one of the three values changes. While the intercom is off, `getIntercomState` returns `enabled: false` and no events arrive. Read `getIntercomState` once after subscribing and let an event win over an older read, the same as [Voice Satellite state](#voice-satellite-state). No audio, call IDs or kiosk addresses are included. Older KS versions reject the subscription with `IllegalArgumentException`. See [IntercomDemo.java](../src/example/hello/IntercomDemo.java).
 
 ### Alarms
 
@@ -455,7 +455,7 @@ host.executeCommand("snoozeAlarm", Collections.emptyMap(), (ok, data, error) -> 
 });
 ```
 
-The controls need `host.control` and the read and the event need `host.read`. Older KS versions reject the subscription with `IllegalArgumentException` and the controls with `ok=false`. See [AlarmDemo.java](../src/me/jxl/kiosk/plugins/hello/AlarmDemo.java).
+The controls need `host.control` and the read and the event need `host.read`. Older KS versions reject the subscription with `IllegalArgumentException` and the controls with `ok=false`. See [AlarmDemo.java](../src/example/hello/AlarmDemo.java).
 
 ### Timers
 
@@ -503,7 +503,7 @@ Command arguments are booleans and strings, so `seconds` is text from `1` to `86
 
 `controlTimer` and `setTimerRemaining` succeed as soon as the change is sent. The new state comes with the next `timers.state`. A shared timer is changed on the kiosk that owns it. `controlTimer` fails with `no such timer` for an ID the kiosk does not show. Any action on a ringing timer stops its ring, and `dismiss` does nothing to a timer that is not ringing. `setTimerRemaining` fails with `this timer cannot be changed` for a timer without `canEdit`.
 
-The controls need `host.control` and the read and the event need `host.read`. Needs Kiosk Satellite 2026.12.11 or later. Older versions reject the subscription with `IllegalArgumentException` and the commands with `ok=false`. See [TimerDemo.java](../src/me/jxl/kiosk/plugins/hello/TimerDemo.java).
+The controls need `host.control` and the read and the event need `host.read`. Needs Kiosk Satellite 2026.12.11 or later. Older versions reject the subscription with `IllegalArgumentException` and the commands with `ok=false`. See [TimerDemo.java](../src/example/hello/TimerDemo.java).
 
 Entity-specific events use `ha.entity.<entity_id>` with `host.read` and arrive as `ks.ha.entity.<entity_id>`. They include an initial state, live updates and connection status. See the [Home Assistant guide](home-assistant.md) for payloads, limits and subscription cleanup.
 

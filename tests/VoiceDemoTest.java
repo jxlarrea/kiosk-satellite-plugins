@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package me.jxl.kiosk.plugins.hello;
+package example.hello;
 
 import java.util.*;
 import me.jxl.kiosk.plugins.PluginHost;

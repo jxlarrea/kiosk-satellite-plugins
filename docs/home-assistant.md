@@ -175,4 +175,4 @@ Open **Home Assistant demo > Home Assistant entity** in the Hello World plugin a
 
 The demo also subscribes to a state trigger on the entity, and **Home Assistant trigger** counts the changes it reports. The **Toggle Home Assistant entity** action calls `homeassistant.toggle` on it through `haCall`. Run it from the plugin's actions or map it to a gesture.
 
-See [HomeAssistantDemo.java](../src/me/jxl/kiosk/plugins/hello/HomeAssistantDemo.java) for the complete example.
+See [HomeAssistantDemo.java](../src/example/hello/HomeAssistantDemo.java) for the complete example.
