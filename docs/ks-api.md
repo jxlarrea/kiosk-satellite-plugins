@@ -76,6 +76,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getAlarmState` | `{phase, label, at, snoozedUntil, next}`: what this kiosk's alarms are doing. See [Alarms](#alarms) |
 | `getTimers` | `{canStart, now, timers}`: every timer this kiosk shows, its own and the ones other kiosks share. See [Timers](#timers) |
 | `getCardState` | `{placed, shown, cards}`: how many of the plugin's native dashboard cards are on this kiosk's dashboards and on screen. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
+| `getCalendars` | `{calendars}`: the calendars under **Settings > Calendar** with their names, colors and people. See [Calendars](#calendars) |
 | `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
 | `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
@@ -263,6 +264,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `alarm.state` | The `getAlarmState` fields. Fires when one of them changes. See [Alarms](#alarms) |
 | `timers.state` | The `getTimers` fields. Fires when a timer starts, changes, finishes or goes. See [Timers](#timers) |
 | `dashboard.cards` | The `getCardState` fields. Fires when one of the counts changes. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
+| `calendars.state` | The `getCalendars` fields. Fires when a calendar is added, removed or changed and when its chip hides or shows it on this kiosk. See [Calendars](#calendars) |
 | `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
 | `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
 | `wakeword.state` | `active`, `listening` and `muted`: booleans |
@@ -517,6 +519,35 @@ Command arguments are booleans and strings, so `seconds` is text from `1` to `86
 The controls need `host.control` and the read and the event need `host.read`. Needs Kiosk Satellite 2026.12.11 or later. Older versions reject the subscription with `IllegalArgumentException` and the commands with `ok=false`. See [TimerDemo.java](../src/example/hello/TimerDemo.java).
 
 Entity-specific events use `ha.entity.<entity_id>` with `host.read` and arrive as `ks.ha.entity.<entity_id>`. They include an initial state, live updates and connection status. See the [Home Assistant guide](home-assistant.md) for payloads, limits and subscription cleanup.
+
+### Calendars
+
+`getCalendars` reads the calendars under **Settings > Calendar**, so a plugin can draw an event in the color its calendar has on the kiosk. Calendars turned off there are left out. The events come from Home Assistant. Call `calendar.get_events` with `return_response` through [`host.haCall`](home-assistant.md#call-services-and-other-commands) for the calendars and days the plugin needs. Card templates read the same list as [`calendars`](dashboard-cards.md#the-kiosks-calendars).
+
+| Field | Meaning |
+| --- | --- |
+| `calendars` | The calendars in the order **Settings > Calendar** lists them |
+
+Each calendar has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `entity` | The calendar's entity ID, such as `calendar.sam` |
+| `name` | The name on its chip |
+| `color` | Its color as `#rrggbb` |
+| `person` | The person entity it belongs to, such as `person.sam`, or null |
+| `hidden` | True while its chip hides it on this kiosk. The Calendar view and the Up next widget leave it out until the chip is tapped again |
+
+`calendars.state` carries the same fields. It fires when a calendar is added, removed, turned off or changed and when a chip hides or shows one on this kiosk. It does not fire when the events change. Read `getCalendars` once after subscribing and let an event win over an older read, the same as [Voice Satellite state](#voice-satellite-state).
+
+```java
+host.subscribe("calendars.state");
+host.executeCommand("getCalendars", Collections.emptyMap(), (ok, data, error) -> {
+    if (ok) colors((Map<?, ?>) data);
+});
+```
+
+The read and the event need `host.read`. Needs a Kiosk Satellite release after 2026.12.16. Older versions reject the subscription with `IllegalArgumentException` and the read with `ok=false`.
 
 ### Now playing
 

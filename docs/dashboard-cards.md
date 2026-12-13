@@ -298,6 +298,7 @@ Strings take single or double quotes. Numbers, `true`, `false`, `null` and lists
 | `forecast` | The daily forecast of the card's weather entity, or of the `forecast_entity` setting |
 | `data` | What the plugin [publishes](#card-data) |
 | `player` | What the kiosk's own player plays. See [The kiosk's player](#the-kiosks-player) |
+| `calendars` | The calendars under **Settings > Calendar**. See [The kiosk's calendars](#the-kiosks-calendars) |
 | `item`, `index` | In a `repeat`, the item at hand and its place |
 | `value` | In a `slider`'s or `toggle`'s `on_change`, the new value |
 
@@ -399,6 +400,26 @@ The `player` action steers it. `command` is one of:
 A plugin with code reads the same player with [`getNowPlaying` and `getPlayerQueue`](ks-api.md#now-playing) and can publish what it makes of it as `data`.
 
 `{"action": "navigate", "navigation_path": "ks://music-library"}` opens the Music Library. Kiosk Satellite releases before 2026.12.8 read `player` as null and ignore the `player` action.
+
+### The kiosk's calendars
+
+`calendars` lists the calendars under **Settings > Calendar** that are on, in the order Settings lists them. Use it to draw a calendar or its events in the color the kiosk gives it. The card draws again when a calendar is added, removed or changed and when a chip hides or shows one on this kiosk.
+
+| Field | Meaning |
+| --- | --- |
+| `entity` | The calendar's entity ID, such as `calendar.sam` |
+| `name` | The name on its chip |
+| `color` | Its color as `#rrggbb` |
+| `person` | The person entity it belongs to, such as `person.sam`, or null |
+| `hidden` | True while its chip hides it on this kiosk |
+
+```text
+=find(calendars, c => c.entity == config.calendar).color ?? skin.primary
+```
+
+`calendars` holds no events. A calendar entity's own state has only its current or next event. A plugin with code reads more with `calendar.get_events` through [`host.haCall`](home-assistant.md#call-services-and-other-commands) and [publishes](#card-data) them as `data`. A plugin with code reads the calendars with [`getCalendars`](ks-api.md#calendars).
+
+Kiosk Satellite 2026.12.16 and earlier read `calendars` as null. Set `minAppVersion` to the release after it when the card needs it.
 
 ## Vector drawings
 
