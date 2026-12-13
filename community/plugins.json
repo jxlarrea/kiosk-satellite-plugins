@@ -140,6 +140,11 @@
     "added": "2026-10-19"
   },
   {
+    "repository": "dimatx/kiosk-satellite-uptime-card",
+    "id": "ks-uptime-card",
+    "added": "2026-12-13"
+  },
+  {
     "repository": "dimatx/ks-leak-card",
     "id": "ks-leak-card",
     "added": "2026-12-08"
