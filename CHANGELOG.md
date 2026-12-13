@@ -95,6 +95,8 @@
 
 ### Fixed
 
+- `tools/build.py` and `tools/test.py` pass `-encoding UTF-8` to `javac`. Where Java's default charset is not UTF-8, as on Windows with JDK 17 or older, a UTF-8 source with a character such as `·` in a string compiled into `Â·` with no warning.
+
 - The Community Plugins check passes a repository that uses SHA-256 object names. GitHub names its release tag with 64 characters, and the README step accepted only the 40 of a SHA-1 repository (#92).
 
 - Document that `night` in `getScreensaverAppearance` stays true for a Clock screensaver in a shared layout. It is now false only under a Now Playing player that fills the screen.
