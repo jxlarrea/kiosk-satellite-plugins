@@ -305,6 +305,11 @@
     "added": "2026-10-19"
   },
   {
+    "repository": "mrgrlscz/ks-now-playing-clock",
+    "id": "now-playing-clock",
+    "added": "2026-12-13"
+  },
+  {
     "repository": "ostat/kiosk-satellite-night-light-plugin",
     "id": "night-light",
     "added": "2026-11-04"
