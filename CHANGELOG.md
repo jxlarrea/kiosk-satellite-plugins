@@ -4,6 +4,14 @@
 
 ### Changed
 
+- docs/home-assistant.md has a `render_template` example under **Follow a template**, with the event a result arrives in, the event an error arrives in with `report_errors` and what `level` means in it. It says that Home Assistant turns a result into a number, list or map where it reads as one, that `listeners` counts toward the 30 KB an event can be and how to get a fresh result after `overflow`.
+
+- docs/dashboard-cards.md lists the card data limits in a table. The 16 keys are the keys a plugin publishes. A map holds up to 256 entries under keys of up to 64 characters, which the docs did not say. **Know when the cards show** now says to follow `shown` for polling and `placed` for a Home Assistant or Music Assistant subscription, since a subscription that ends under the screensaver leaves old data on the cards when the kiosk wakes. A new **Test a card** section names the remote commands that show a native dashboard on the kiosk.
+
+- docs/dashboard-cards.md says that expressions have no map literals and what to write instead. An expression that does not parse shows in red on the card while the dashboard is being edited and is in the app log once. Kiosk Satellite releases up to 2026.12.16 show and log nothing.
+
+- docs/creating-plugins.md says that a `select` option is both the text shown and the value stored. When an update no longer offers a saved choice, the setting goes back to its default. Kiosk Satellite releases up to 2026.12.16 refuse that update with `Unknown selection option`.
+
 - docs/ks-api.md says what `haNavigate` and `openKioskLink` do with Compass navigation (kiosk-satellite#1909). `haNavigate` moves the kiosk to the dashboard view that shows the path and closes the view on screen, such as Timers. A `ks://` link to a view of the layout or to a native dashboard moves the kiosk to it. Kiosk Satellite releases up to 2026.12.16 only move the page under the view on screen.
 
 - Hello World's code moved from `me.jxl.kiosk.plugins.hello` to `example.hello`, so plugins started from the template no longer land in the SDK's own namespace. docs/getting-started.md and the `entryClass` row in docs/creating-plugins.md ask for a package of your own, such as `io.github.yourname.yourplugin`.

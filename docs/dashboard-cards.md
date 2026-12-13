@@ -284,6 +284,10 @@ An expression is text that starts with `=`.
 
 Strings take single or double quotes. Numbers, `true`, `false`, `null` and lists `[1, 2]` are literals. Read keys with `a.b` or `a["b"]`, list items with `a[0]` and a list's or text's `length`. Operators are `!`, `-`, `* / %`, `+ -` (`+` joins text), `< <= > >=`, `== !=` (numbers compare as numbers, so `"5" == 5`), `&&`, `||`, `??` (the right side when the left is null) and `a ? b : c`. An expression that fails gives null instead of an error. Text `on` and `off` count as true and false.
 
+There are no map literals. A key read from null is null, so `=data.uptime.total ?? 0` works while `data.uptime` is missing. A list that may be missing can fall back on `[]`.
+
+An expression that does not parse, such as `=data.uptime ?? {}`, is null wherever the template uses it, so the card looks as it does with no data. While the dashboard is being edited, the card shows the first expression that failed in red with the reason, such as `Unexpected "{"`. The app log has each one once with the card's type. Kiosk Satellite releases up to 2026.12.16 show and log nothing.
+
 ### Names
 
 | Name | What it reads |
@@ -506,7 +510,19 @@ meter.put("count", 12);
 host.publishCardData("meter", meter);
 ```
 
-A template reads it as `data.meter.bars`. Data holds maps, lists, strings, numbers, booleans and null: at most 16 keys and 64 KB in all, nested at most 8 deep, with strings of up to 4096 characters and lists of up to 4096 items. Publish at most ten changes a second. Cards draw new data at once. `host.removeCardData(key)` takes a key away, and the data ends with the plugin's session.
+A template reads it as `data.meter.bars`. Data holds maps, lists, strings, numbers, booleans and null. Cards draw new data at once. `host.removeCardData(key)` takes a key away, and the data ends with the plugin's session.
+
+| Limit | Value |
+| --- | --- |
+| Keys | 16 for a plugin. A key is the first argument of `publishCardData`, `meter` above: a lowercase letter, then up to 39 lowercase letters, digits or underscores |
+| Size | 64 KB for all of a plugin's keys together |
+| Map | 256 entries, each under a key of up to 64 characters |
+| List | 4096 items |
+| String | 4096 characters |
+| Nesting | 8 deep |
+| Changes | 10 a second, `removeCardData` calls included |
+
+A call past a limit throws `IllegalArgumentException` and the data stays as it was. A change too many in a second throws `IllegalStateException`.
 
 Publish changes of state, not frames. A drawing animates with its own channels. Data that changes ten times a second redraws the card ten times a second and records its still parts again each time.
 
@@ -539,6 +555,8 @@ void follow(int shown) {
 ```
 
 The event fires when one of the counts changes. Publish fresh data when `shown` rises from 0, since what the cards show may be old by then. Texture cards follow the same rule on their own: their frames stop while they do not show. Overlays, entities and the rest of the plugin are not affected. Both need `host.read`. Kiosk Satellite releases before 2026.12.8 refuse them.
+
+Follow `shown` for work the plugin runs itself, such as polling or an animation. Follow `placed` for a [Home Assistant](home-assistant.md) or Music Assistant subscription that feeds the cards: keep it while `placed` is above 0 and end it at 0. A subscription that ends under the screensaver has to start again when the kiosk wakes. By then the shared Home Assistant connection has usually closed, which it does after a minute without requests or subscriptions, so the cards show old data for the seconds it takes to connect and get a first event. A subscription that waits costs little. Home Assistant sends a new `render_template` result only when something the template reads changes.
 
 ## Texture cards
 
@@ -599,6 +617,17 @@ Every callback runs on a render thread of the plugin's own, never the main threa
 **Failures.** A renderer that throws, or spends 3 seconds in one call, turns its plugin off, as overlays do.
 
 The Remote API command `dashboardTextureStats` lists each texture card with its size, frames in the last second, frame time and share. `publishCardRenderer` and `removeCardRenderer` need `dashboard.card`. A plugin publishes up to 8 renderers. Older releases throw `UnsupportedOperationException`.
+
+## Test a card
+
+The remote admin's command API shows a dashboard on the kiosk while you work on a card, with no touch on the kiosk. Send `POST /api/commands/<command>` with the remote admin's authentication:
+
+| Command | What it does |
+| --- | --- |
+| `openNativeDashboard` | Shows the native dashboard at `path`, on its `view` when the call names one. Fails with `kiosk_editing` while the dashboard editor is open on the kiosk |
+| `nativeDashboardShown` | Returns the `ks://dashboard/<path>/<view>` link of the native view on screen as `link`, which is null when none shows |
+| `closeNativeDashboard` | Closes the native dashboard on screen |
+| `screenshot` | Returns what the display shows as a base64 JPEG |
 
 ## Performance
 

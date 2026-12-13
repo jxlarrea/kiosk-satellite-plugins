@@ -165,6 +165,59 @@ Events arrive in order and none are merged, unlike `ha.entity.*` states. KS hold
 
 Use a subscription for anything Home Assistant streams: `subscribe_trigger`, `subscribe_events` with an `event_type`, `render_template`, `todo/item/subscribe` and the like. Prefer a narrow trigger or event type over all events. To follow entity states, `host.read` and `ha.entity.*` already do that with less traffic.
 
+### Follow a template
+
+`render_template` renders a template in Home Assistant and sends the result again each time something the template reads changes. The first result arrives right after Home Assistant accepts the subscription.
+
+```java
+Map<String, Object> message = new HashMap<>();
+message.put("type", "render_template");
+message.put("template", "{{ states('sensor.outside_temperature') }}");
+message.put("report_errors", true);
+
+host.haSubscribe("outside", message, (ok, data, error) -> {
+    if (!ok) host.status("Template failed: " + error, true);
+});
+
+// Inside onEvent:
+if (event.equals("ks.ha.subscription.outside") && "event".equals(payload.get("type"))) {
+    Map<?, ?> render = (Map<?, ?>) payload.get("event");
+    if (render.containsKey("error")) host.status("Template failed: " + render.get("error"), true);
+    else show(render.get("result"));
+}
+```
+
+A result arrives as `event.result`, with what the template read in `event.listeners`:
+
+```json
+{
+  "type": "event",
+  "time": "2026-12-13T17:14:37.168231Z",
+  "event": {
+    "result": 21.5,
+    "listeners": {"all": false, "entities": ["sensor.outside_temperature"], "domains": [], "time": false}
+  }
+}
+```
+
+With `report_errors`, what goes wrong in a render arrives as an event with `error` and `level` in place of `result`. Without it the plugin gets nothing and the failure is only in Home Assistant's log.
+
+```json
+{
+  "type": "event",
+  "time": "2026-12-13T17:14:37.166957Z",
+  "event": {"error": "TemplateSyntaxError: unexpected '}', expected ')'", "level": "ERROR"}
+}
+```
+
+`level` is `ERROR` for a template Home Assistant cannot render, such as one with a syntax error. No result follows it. The subscription still succeeds, so the callback's `ok` does not tell a good template from a bad one. `level` is `WARNING` for a render that still gives a result, such as `{{ states.sensor.missing.state }}` with the error `'None' has no attribute 'state'`. Its result comes in the next event, here as an empty string. Home Assistant can send the same error twice.
+
+Home Assistant turns a result that reads as a number, a list, a dictionary, `True`, `False` or `None` into that value, so `result` is a `Number`, `List`, `Map`, `Boolean`, null or a `String`. Check its type before you use it. JSON text from `to_json` is read the same way, and JSON that holds `null`, `true` or `false` stays a `String`, so one template can give a `Map` for one render and a `String` for the next.
+
+`listeners` lists every entity the template read and counts toward the 30 KB an event can be. A template that reads many hundreds of entities can pass that with a short result. KS then leaves the event out and reports `too_large`, so read only the entities the plugin needs or split the template over two subscriptions.
+
+Each result replaces the one before. After `overflow` the last result the plugin got may not be the latest, since KS drops the newest events. Unsubscribe and subscribe again for a fresh one.
+
 Each plugin holds at most 16 subscriptions. Subscribing with a key that is already active fails with `Subscription KEY is already active`, so unsubscribe first to change one. Unknown keys passed to `haUnsubscribe` are ignored. Disabling, uninstalling, updating or stopping a plugin ends all its subscriptions. Subscribe again in `start` or the initial `configure` call. Do not unsubscribe in `stop` because KS has already revoked the host.
 
 `haCall` and `haSubscribe` share the `executeCommand` limits of 8 pending requests and 20 per second. All plugins share one connection, which KS opens on the first request and closes after a minute without requests or subscriptions. With the `ha` capability, `getHostApi` lists `ha` in `capabilities` and describes the events in `haSubscriptions` as `{eventPrefix: "ha.subscription.", maxSubscriptions: 16}`.
