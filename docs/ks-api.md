@@ -179,7 +179,7 @@ host.executeCommand("showCameraView", Collections.singletonMap("viewId", "front-
 | `loadUrl` | `{url: string}`. Navigate the main WebView to HTTP or HTTPS. Does not change the saved Start URL |
 | `loadDashboard` | `{dashboard: string}`. Navigate to a dashboard path on the configured HA server |
 | `loadStartUrl` | `{}`. Navigate to the saved Start URL |
-| `haNavigate` | `{path: string}`, such as `lovelace/0` or `cameras/0?camera=garage`. Navigate to a dashboard view and dismiss obstructing overlays. Returns true once the page is on the view, including when it already was, and false when it could not move, for example while a page that is not Home Assistant is on screen. The result can take a few seconds while KS checks that the view rendered |
+| `haNavigate` | `{path: string}`, such as `lovelace/0` or `cameras/0?camera=garage`. Navigate to a dashboard view and dismiss obstructing overlays. With Compass navigation, the kiosk moves to the dashboard view that shows the path and closes the view on screen, such as Timers. Kiosk Satellite releases up to 2026.12.16 only move the page under that view. Returns true once the page is on the view, including when it already was, and false when it could not move, for example while a page that is not Home Assistant is on screen. The result can take a few seconds while KS checks that the view rendered |
 | `reload` | `{}`. Reload the current dashboard page without clearing browser data |
 
 Controls return null on success unless the table documents a boolean result. Missing configuration, unsupported media commands and normal KS feature gates can cause failure. URLs must not contain credentials or use executable schemes such as `javascript:`. Dashboard paths accept slash-separated letters, digits, underscores and hyphens. `haNavigate` paths also accept dots, a query string and a fragment, but no `.` or `..` segments. Unknown arguments are rejected.
@@ -195,6 +195,8 @@ These commands change live presentation or playback without editing saved config
 - For `ks://intercom/<kiosk id>`, since a kiosk can answer a call on its own. `ks://intercom`, which opens the **Call a kiosk** sheet, works.
 - For `ks://plugin/<plugin id>/<command id>`, so a plugin cannot run another plugin's commands. Call your own code directly instead.
 - For a link Kiosk Satellite does not know, or one with a query or fragment. Older releases fail every `openKioskLink` call, so check `getHostApi` or `minAppVersion` first.
+
+With Compass navigation, a link to a view of the layout moves the kiosk to that view, so `ks://timers` or `ks://calendar` is how a plugin goes from one view to another. A link to a native dashboard, such as `ks://dashboard/office`, does the same. A native dashboard the layout does not hold closes the view on screen and shows over the center view. Kiosk Satellite releases up to 2026.12.16 open such a dashboard under the Timers, Calendar and other views. Use `haNavigate` for a Home Assistant dashboard view.
 
 ```java
 host.executeCommand("openKioskLink", Collections.singletonMap("url", "ks://alarms"),

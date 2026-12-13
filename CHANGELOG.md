@@ -4,6 +4,8 @@
 
 ### Changed
 
+- docs/ks-api.md says what `haNavigate` and `openKioskLink` do with Compass navigation (kiosk-satellite#1909). `haNavigate` moves the kiosk to the dashboard view that shows the path and closes the view on screen, such as Timers. A `ks://` link to a view of the layout or to a native dashboard moves the kiosk to it. Kiosk Satellite releases up to 2026.12.16 only move the page under the view on screen.
+
 - Hello World's code moved from `me.jxl.kiosk.plugins.hello` to `example.hello`, so plugins started from the template no longer land in the SDK's own namespace. docs/getting-started.md and the `entryClass` row in docs/creating-plugins.md ask for a package of your own, such as `io.github.yourname.yourplugin`.
 
 - docs/overlays.md says `LAYER_DASHBOARD` sits over a native dashboard opened over the kiosk too, as every native dashboard is with Compass navigation. Kiosk Satellite releases before 2026.12.8 draw such a dashboard over the layer.
