@@ -125,6 +125,11 @@
     "added": "2026-10-19"
   },
   {
+    "repository": "dimatx/kiosk-satellite-battery-card",
+    "id": "ks-battery-card",
+    "added": "2026-12-14"
+  },
+  {
     "repository": "dimatx/kiosk-satellite-door-card",
     "id": "ks-door-card",
     "added": "2026-12-09"
