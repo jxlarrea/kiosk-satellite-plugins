@@ -382,7 +382,7 @@ A `list` setting holds rows that users add, edit, reorder and delete. Each row i
 
 | List field | Meaning |
 | --- | --- |
-| `fields` | 1 to 16 row fields. A row field may leave out `default`. Its type then supplies one: an empty string, `false`, a number's `min`, a select's first option, `#FFFFFF` or an empty list |
+| `fields` | 1 to 32 row fields. Kiosk Satellite releases up to 2026.12.17 reject a row with more than 16. A row field may leave out `default`. Its type then supplies one: an empty string, `false`, a number's `min`, a select's first option, `#FFFFFF` or an empty list |
 | `maxItems` | Up to 32 rows, which is also the default |
 | `minItems` | Rows the list needs while it is shown. 0 unless set |
 | `addTitle` | The add row's label and the new row editor's title, such as `Add item`. Defaults to Add |

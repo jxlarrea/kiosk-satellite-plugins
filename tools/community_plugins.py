@@ -385,7 +385,7 @@ def _validate_card_list(row):
     if any(key in row for key in ('default', 'domains', 'options')):
         raise ValueError('Invalid dashboard card list setting')
     fields = row.get('fields')
-    if not isinstance(fields, list) or not 1 <= len(fields) <= 16:
+    if not isinstance(fields, list) or not 1 <= len(fields) <= 32:
         raise ValueError('Invalid list setting')
     by_key = {}
     for field in fields:

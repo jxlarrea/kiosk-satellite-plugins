@@ -4,6 +4,8 @@
 
 ### Changed
 
+- A list row takes up to 32 fields, up from 16 (kiosk-satellite#1925). docs/creating-plugins.md says so and that Kiosk Satellite releases up to 2026.12.17 reject a row with more than 16. The Community Plugins check in tools/community_plugins.py accepts a card list row with up to 32 fields.
+
 - docs/home-assistant.md has a `render_template` example under **Follow a template**, with the event a result arrives in, the event an error arrives in with `report_errors` and what `level` means in it. It says that Home Assistant turns a result into a number, list or map where it reads as one, that `listeners` counts toward the 30 KB an event can be and how to get a fresh result after `overflow`.
 
 - docs/dashboard-cards.md lists the card data limits in a table. The 16 keys are the keys a plugin publishes. A map holds up to 256 entries under keys of up to 64 characters, which the docs did not say. **Know when the cards show** now says to follow `shown` for polling and `placed` for a Home Assistant or Music Assistant subscription, since a subscription that ends under the screensaver leaves old data on the cards when the kiosk wakes. A new **Test a card** section names the remote commands that show a native dashboard on the kiosk.
