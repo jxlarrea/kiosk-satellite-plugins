@@ -76,6 +76,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getAlarmState` | `{phase, label, at, snoozedUntil, next}`: what this kiosk's alarms are doing. See [Alarms](#alarms) |
 | `getTimers` | `{canStart, now, timers}`: every timer this kiosk shows, its own and the ones other kiosks share. See [Timers](#timers) |
 | `getCardState` | `{placed, shown, cards}`: how many of the plugin's native dashboard cards are on this kiosk's dashboards and on screen. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
+| `getCardSettings` | `{cards}`: what each of the plugin's native dashboard cards on this kiosk's dashboards is set to. See [Read what the cards are set to](dashboard-cards.md#read-what-the-cards-are-set-to) |
 | `getCalendars` | `{calendars}`: the calendars under **Settings > Calendar** with their names, colors and people. See [Calendars](#calendars) |
 | `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
@@ -266,6 +267,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `alarm.state` | The `getAlarmState` fields. Fires when one of them changes. See [Alarms](#alarms) |
 | `timers.state` | The `getTimers` fields. Fires when a timer starts, changes, finishes or goes. See [Timers](#timers) |
 | `dashboard.cards` | The `getCardState` fields. Fires when one of the counts changes. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
+| `cards.settings` | No additional fields. One of the plugin's native dashboard cards was added, removed or set to something else. Read `getCardSettings` for the current settings. See [Read what the cards are set to](dashboard-cards.md#read-what-the-cards-are-set-to) |
 | `calendars.state` | The `getCalendars` fields. Fires when a calendar is added, removed or changed and when its chip hides or shows it on this kiosk. See [Calendars](#calendars) |
 | `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
 | `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
@@ -340,7 +342,7 @@ if ("VOLUME_UP".equals(payload.get("key"))) {
 
 | `dialog` | What is on screen |
 | --- | --- |
-| `confirmation` | The question an action with [`confirmation`](dashboard-cards.md#actions) asks before it runs, over the view, a popup or a more info dialog |
+| `confirmation` | The question an action with [`confirmation`](dashboard-cards.md#actions) asks before it runs, over the view, a popup or a more info dialog. The dialog of an action with [`input`](dashboard-cards.md#ask-for-a-text-a-date-or-a-time) is reported the same way |
 | `more_info` | An entity's more info dialog, opened from a card or from a popup |
 | `popup` | A Popup card's sheet |
 | null | Neither |

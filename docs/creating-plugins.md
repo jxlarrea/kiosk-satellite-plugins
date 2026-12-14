@@ -146,7 +146,7 @@ Keep command IDs stable across releases. The host retains shortcut choices for c
 
 A dashboard button runs a command with `ks://plugin/PLUGIN_ID/COMMAND_ID`, such as `ks://plugin/hello-world/show`. The command's dialog on the plugin subpage shows the link with a copy button. Anything after the command ID reaches `execute` as `arguments.get("args")`, a `List<String>` of the decoded parts. `ks://plugin/doorbell/showCamera/front-door` passes `["front-door"]`. A link carries at most 8 arguments of up to 256 characters each. A link with more is refused before it reaches the plugin.
 
-Only dashboard links pass arguments. A gesture, a drawer shortcut or an ESPHome button calls `execute` with an empty map, so a command that takes arguments needs a sensible default without them. The arguments are whatever the dashboard's author typed, so check each one before using it. Plugins cannot open `ks://plugin` links with `openKioskLink`. Kiosk Satellite releases before 2026.11.16 refuse links with arguments, so set `minAppVersion` when a command needs them.
+Only dashboard links pass arguments. A gesture, a drawer shortcut or an ESPHome button calls `execute` with an empty map, so a command that takes arguments needs a sensible default without them. The arguments are whatever the dashboard's author typed, so check each one before using it. Plugins cannot open `ks://plugin` links with `openKioskLink`. Kiosk Satellite releases before 2026.11.16 refuse links with arguments, so set `minAppVersion` when a command needs them. On a native dashboard card, releases up to 2026.12.17 run the command without the link's arguments and show a toast for every run, so a card that passes arguments needs the release after it.
 
 ```java
 @Override

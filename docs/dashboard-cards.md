@@ -186,6 +186,7 @@ Any value can be an [expression](#expressions): text that starts with `=`. Text 
 | `progress` | A bar: `value` (0 to 1), `direction` (`up` for a vertical bar), `width`, `height`, `radius`, `color`, `track` |
 | `slider` | `value`, `min`, `max`, `step`, `direction`, `height`, `radius`, `color`, `track` and `on_change`, an action run with `value` when the finger lifts |
 | `toggle` | A switch: `value`, `color` and `on_change`, an action run with the new `value`. Without `on_change` it toggles the card's entity |
+| `checkbox` | A checkbox the skin draws: `value`, `size` (its width and height, an icon's by default), `color` and `on_change`, an action run with the new `value`. Without `on_change` it only shows its value, and a touch goes to the block's own `tap` or to the card |
 | `spacer` | Room: `size`, or the room left in a row or column |
 | `repeat` | `items` (a list), `as` (the name each item reads as, `item` by default), `template` (a block drawn for each item, with `index`), `direction` (`column`, `row` or `wrap`), `gap`. At most 50 items |
 | `vector` | A [vector drawing](#vector-drawings) |
@@ -203,6 +204,23 @@ Every block also takes:
 | `let` | Names values for the block and everything in it: `{"open": "=filter(config.doors, d => state(d.contact) == 'on')"}`. Each is worked out once per draw and can read those before it. Read them by name, such as `=len(open)` |
 
 The root block can set `"shell": false` to draw without the card's material.
+
+A `toggle` and a `checkbox` are drawn by the skin, so they match the dashboard the card is on: a box that fills with a tick on Default, a frosted box on Glass, an ink box ticked by hand on Notebook and a square cut into the panel on Wood. A plugin's skin gives the checkbox the corners, the rim and the colors of its [controls](dashboard-skins.md). Use them in place of an `icon` with a checkbox glyph, which looks the same on every skin:
+
+```json
+{
+  "type": "checkbox",
+  "value": "=item.status == 'completed'",
+  "on_change": {
+    "action": "perform-action",
+    "perform_action": "todo.update_item",
+    "target": {"entity_id": "=config.entity"},
+    "data": {"item": "=item.uid", "status": "=value ? 'completed' : 'needs_action'"}
+  }
+}
+```
+
+Kiosk Satellite releases up to 2026.12.17 draw nothing for a `checkbox`, so set `minAppVersion` to the release after it.
 
 ### A list that fits
 
@@ -252,7 +270,7 @@ Actions are Home Assistant's dashboard actions, and their values can be expressi
 }
 ```
 
-`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player). `popup` opens [the card's own popup](#the-cards-own-popup).
+`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player). `popup` opens [the card's own popup](#the-cards-own-popup). Any of them can [ask for a text, a date or a time](#ask-for-a-text-a-date-or-a-time) first.
 
 Any action can ask before it runs, with Home Assistant's `confirmation`:
 
@@ -268,6 +286,60 @@ Any action can ask before it runs, with Home Assistant's `confirmation`:
 `"confirmation": true` asks **Are you sure?** in the app's language, and `{"text": "..."}` asks a question of the card's own. Kiosk Satellite shows it with **Cancel** and **Confirm**, over the view, a popup or a more info dialog, and runs the action only on **Confirm**. The question closes unanswered after a minute, when the view changes or when the popup it was asked over closes. A plugin needs no code and no command for it. The same works on a `ks://plugin/` link, so a command can run only once it is confirmed.
 
 Kiosk Satellite releases before 2026.12.10 ignore `confirmation` and run the action at once. Set `minAppVersion` to `2026.12.10` or later when the action must not run without it.
+
+### Ask for a text, a date or a time
+
+An action can ask for a text, a date or a time before it runs, with `input`. The action reads the answer as `value`:
+
+```json
+"tap": {
+  "action": "perform-action",
+  "perform_action": "todo.update_item",
+  "target": {"entity_id": "=config.entity"},
+  "data": {"item": "=item.uid", "due_date": "=value"},
+  "input": {"type": "date", "title": "='Due date of ' + item.summary", "value": "=item.due", "clear": true}
+}
+```
+
+Kiosk Satellite shows a dialog in the skin's look with **Cancel** and **Confirm**, over the view, a popup or a more info dialog. The action runs only on **Confirm**, and its expressions are worked out then. A plugin needs no code for it.
+
+| `type` | The dialog shows | `value` |
+| --- | --- | --- |
+| `text` | A text field. This is the type when `type` is left out | The text typed, without the spaces around it |
+| `date` | A month calendar | The day as `2026-12-14` |
+| `time` | An hour and a minute on a 24 hour clock, typed or stepped with arrows | The time as `14:30` |
+| `datetime` | The calendar and the time | Both as `2026-12-14T14:30:00`, in the kiosk's own time |
+
+| Key | Meaning |
+| --- | --- |
+| `title` | The dialog's heading. The dialog has none without it |
+| `value` | What the dialog starts on. For a text it is the text in the field. For a date or a time it is ISO text such as `2026-12-14` or `2026-12-14T14:30:00+01:00`, a time of day such as `14:30` or a number of seconds or milliseconds since 1970. Without it the field is empty and a date or a time starts at now |
+| `placeholder` | What an empty text field says |
+| `max_length` | The longest text the field takes, 255 by default and at most 4096 |
+| `required` | `false` lets **Confirm** send an empty text. Without it **Confirm** waits for some text |
+| `clear` | `true` adds **Clear** to a `date` or a `datetime`. It runs the action with a `value` of null, such as to remove a due date |
+| `min`, `max` | The first and the last day the calendar offers |
+
+Every key can be an expression. They are worked out when the dialog opens, so a row of a `repeat` asks about its own `item`.
+
+- `input` works on a block's `tap`, `hold` and `double_tap` and on the `tap` and `hold` of a `hit` in a [vector drawing](#touch). A `slider`'s, a `toggle`'s, a `checkbox`'s and a drag's `on_change` have a `value` of their own and ignore it.
+- An action with `input` and `confirmation` asks for the input first. The question can then read `value`, as in `{"text": "='Rename it to ' + value + '?'}`.
+- The dialog closes unanswered a minute after the last key or touch, when the view changes or when the popup it was asked over closes. An `input` with another `type` runs nothing. No dialog shows while the dashboard is being edited.
+- [`navigation.view`](ks-api.md#navigation-view) reports the dialog as `confirmation`.
+
+To hand the answer to the plugin's code, run a command of the plugin with a [`ks://plugin/` link](creating-plugins.md#dashboard-links) and put the answer in it with `encode`:
+
+```json
+"tap": {
+  "action": "navigate",
+  "navigation_path": "='ks://plugin/chores/rename/' + encode(item.uid) + '/' + encode(value)",
+  "input": {"type": "text", "title": "Rename", "value": "=item.summary", "max_length": 200}
+}
+```
+
+The command gets `["a1", "Hooks for the dustpan"]` as `args`. A link takes at most 8 arguments of up to 256 characters each and none of them empty, so keep `max_length` at 256 or under and leave `required` as it is.
+
+Kiosk Satellite releases up to 2026.12.17 ignore `input` and run the action at once with a `value` of null. Set `minAppVersion` to the release after it, since an action meant to set a date would clear it there.
 
 ## Expressions
 
@@ -304,7 +376,7 @@ An expression that does not parse, such as `=data.uptime ?? {}`, is null whereve
 | `player` | What the kiosk's own player plays. See [The kiosk's player](#the-kiosks-player) |
 | `calendars` | The calendars under **Settings > Calendar**. See [The kiosk's calendars](#the-kiosks-calendars) |
 | `item`, `index` | In a `repeat`, the item at hand and its place |
-| `value` | In a `slider`'s or `toggle`'s `on_change`, the new value |
+| `value` | In a `slider`'s, `toggle`'s or `checkbox`'s `on_change`, the new value. In an action with [`input`](#ask-for-a-text-a-date-or-a-time), what was typed or picked |
 
 Reading another entity, such as `state("sensor.outside")`, subscribes to it while the card shows.
 
@@ -328,6 +400,7 @@ Reading another entity, such as `state("sensor.outside")`, subscribes to it whil
 | `map(list, x => value)` | A list of the value for each item |
 | `count(list, x => test)`, `any(list, x => test)`, `all(list, x => test)` | How many items the test holds for, whether it holds for one and whether it holds for all |
 | `sum(list, x => value)` | The values added up, with what is no number as 0 |
+| `encode(x)` | Text as one part of a link: `encode('a/b c')` is `a%2Fb%20c`. See [Ask for a text, a date or a time](#ask-for-a-text-a-date-or-a-time). Kiosk Satellite releases up to 2026.12.17 do not have it and give null |
 
 The list functions take a small function of one item, written `name => expression`. It reads everything the template reads, so it can look up the state of an entity a row names:
 
@@ -557,6 +630,54 @@ void follow(int shown) {
 The event fires when one of the counts changes. Publish fresh data when `shown` rises from 0, since what the cards show may be old by then. Texture cards follow the same rule on their own: their frames stop while they do not show. Overlays, entities and the rest of the plugin are not affected. Both need `host.read`. Kiosk Satellite releases before 2026.12.8 refuse them.
 
 Follow `shown` for work the plugin runs itself, such as polling or an animation. Follow `placed` for a [Home Assistant](home-assistant.md) or Music Assistant subscription that feeds the cards: keep it while `placed` is above 0 and end it at 0. A subscription that ends under the screensaver has to start again when the kiosk wakes. By then the shared Home Assistant connection has usually closed, which it does after a minute without requests or subscriptions, so the cards show old data for the seconds it takes to connect and get a first event. A subscription that waits costs little. Home Assistant sends a new `render_template` result only when something the template reads changes.
+
+### Read what the cards are set to
+
+A template reads its card's settings as `config`. The plugin's code draws no card, so it reads them with `getCardSettings`: the settings of every card of the plugin on this kiosk's native dashboards. Use it to fetch what the cards ask for, such as the items of the to-do list each card picked.
+
+```json
+{
+  "cards": {
+    "todo": [
+      {"entity": "todo.chores", "show_done": false},
+      {"entity": "todo.shopping", "show_done": true, "title": "Shopping"}
+    ],
+    "summary": []
+  }
+}
+```
+
+- `cards` has every card `key` of the manifest. Each lists one map for each such card the dashboards hold, in views, docks and popups, as many as `placed` counts in [`getCardState`](#know-when-the-cards-show).
+- A map holds the settings the manifest names for the card, as its template reads them: one the card has not stored reads as its `default`, and one with no value and no `default` is left out. A `list` setting is a list of its rows and an `entities` setting a list of `{"entity": "light.desk"}`.
+- What belongs to the dashboard is left out, such as the card's size, actions and visibility. The maps do not say which dashboard or view a card is on.
+
+The `cards.settings` event fires when one of the plugin's cards is added to a dashboard, removed from one or set to something else. It carries only `time`, so read `getCardSettings` again:
+
+```java
+host.subscribe("cards.settings");
+readCards();
+
+@Override public void onEvent(String event, Map<String, Object> payload) {
+    if (event.equals("ks.cards.settings")) readCards();
+}
+
+void readCards() {
+    host.executeCommand("getCardSettings", Collections.emptyMap(), (ok, data, error) -> {
+        if (!ok) return;
+        Map<?, ?> cards = (Map<?, ?>) ((Map<?, ?>) data).get("cards");
+        Set<String> lists = new HashSet<>();
+        for (Object card : (List<?>) cards.get("todo")) {
+            Object entity = ((Map<?, ?>) card).get("entity");
+            if (entity instanceof String) lists.add((String) entity);
+        }
+        follow(lists); // Subscribe to the new lists and drop the ones no card shows.
+    });
+}
+```
+
+Publish what the code fetched under a key each card can find, such as a map by entity ID that the template reads as `data.lists[config.entity]`.
+
+Both need `host.read`. `getCardSettings` fails with `Read response is too large` when the settings of all the plugin's cards pass 32 KB. Kiosk Satellite releases up to 2026.12.17 refuse both.
 
 ## Texture cards
 
