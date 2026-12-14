@@ -380,6 +380,11 @@
     "added": "2026-10-23"
   },
   {
+    "repository": "svdhoff/kiosk-satellite-lights-out",
+    "id": "lights-out",
+    "added": "2026-12-14"
+  },
+  {
     "repository": "syphernl/ks-barcode-scanner",
     "id": "barcode-scanner",
     "added": "2026-10-19"
