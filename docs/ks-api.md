@@ -20,7 +20,8 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | `ha` | Call Home Assistant services, run other commands and subscribe to triggers, events and templates. See the [Home Assistant guide](home-assistant.md#call-services-and-other-commands) |
 | `voice.skin` | Appear in Voice Satellite's skin lists and draw the turn in place of the KS overlay. Requires `overlay` and `host.read`. See [Voice skins](voice-skins.md) |
 | `voice.text` | Read what the user said and the assistant answered. Requires `host.read`. See [Conversation text](voice-skins.md#conversation-text) |
-| `face.recognition` | Read who Face Recognition sees at the kiosk. Requires `host.read`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
+| `vision.match` | Read who Vision Match sees at the kiosk. Requires `host.read`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
+| `voice.match` | Read who Voice Match recognized in a voice command. Requires `host.read`. See [Who is talking](#who-is-talking) |
 | `camera` | Receive frames from the device camera. See [Camera frames](camera.md#camera-frames) |
 | `barcode` | Open the KS scanner and read a barcode or a QR code. See [Scan a code](camera.md#scan-a-code) |
 | `ma` | Run Music Assistant commands for players, queues and the library and follow its events. See the [Music Assistant guide](music-assistant.md#run-commands) |
@@ -82,7 +83,8 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
 | `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
 | `getNoiseLevel` | `{available, dbfs, held, updated}`. Requires `noise`. See [Room noise level](#room-noise-level) |
-| `getFaceRecognition` | `{enabled, name, person, color, people, present, looking}`. Requires `face.recognition`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
+| `getVisionMatch` | `{enabled, atKiosk, people, present, looking}`. Requires `vision.match`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
+| `getVoiceMatch` | `{enabled, show, state, speaker}`. Requires `voice.match`. See [Who is talking](#who-is-talking) |
 | `getHaEntityState` | `{entityId: string}` arguments. Returns `{entityId, status, state, attributes, lastChanged, lastUpdated}`. Read-only HA entity snapshot. See the [Home Assistant guide](home-assistant.md) |
 | `haStatus` | `{configured, connected}` booleans reflecting KS's existing Home Assistant connection check. This does not initiate a new connection check |
 | `getSendspinPlayer` | `{enabled, running, connected, playing, clientId, playerName, serverName, maConfigured, maPlayerId, maServerId, maServerName, maServerVersion}`: the kiosk's own Sendspin player and the Music Assistant player that stands for it. See [The kiosk's player](music-assistant.md#the-kiosks-player) |
@@ -279,8 +281,9 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `navigation.view` | `mode`, `view`, `id`, `dialog` and the `nowPlaying` fields, as `getNavigationView` reports them. Fires when another page or view comes up, a native dashboard's more info dialog or popup opens or closes, or Now Playing changes how it is drawn. See [Navigation view](#navigation-view) |
 | `sendspin.player` | The `getSendspinPlayer` fields. Fires when the player turns on or off, connects or disconnects, starts or stops playing, or Music Assistant names its player |
 | `audio.noise` | `available`, `dbfs` and `held`. Requires `noise`. See [Room noise level](#room-noise-level) |
-| `face.recognition` | The `getFaceRecognition` fields. Fires when one of them changes. Requires `face.recognition`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
-| `face.arrival` | `event` (`arrived` or `left`), `name` and `person`. Requires `face.recognition`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
+| `vision.match` | The `getVisionMatch` fields. Fires when one of them changes. Requires `vision.match`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
+| `vision.arrival` | `event` (`arrived` or `left`) and `who`, the person as described under [People](#people). Requires `vision.match`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
+| `voice.match` | The `getVoiceMatch` fields. Fires when one of them changes. Requires `voice.match`. See [Who is talking](#who-is-talking) |
 
 Events are passive observations. Motion, face, person, proximity and wake-word events only exist when the corresponding KS feature is already producing them. A subscription never starts a camera, opens a microphone or changes the screensaver policy. No general event-bus subscription is provided.
 
@@ -613,27 +616,59 @@ The reads and events need `host.read`, and `playQueueItem`, `setPlayerVolume` an
 
 `getNoiseLevel` returns the latest 5 second reading. `audio.noise` fires when the level moves by 2 dB or more and when `held` or `available` changes. The level comes from the capture the wake word engine already has open, so subscribing never opens the microphone. No audio, spectrum or speech detection is exposed. The reading is relative to the microphone and its gain, not a calibrated sound level, so let users set thresholds for their room.
 
+### People
+
+`vision.match` and `voice.match` describe a person the same way:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Their id in Ground Control. It stays the same when the person is renamed, so use it to tell people apart. Null for a voice nobody enrolled |
+| `name` | Their name in Ground Control. Empty for a voice nobody enrolled |
+| `color` | Their color in Ground Control as `#RRGGBB` or null |
+| `person` | Their Home Assistant person, such as `person.ana`, set on Ground Control's People page. Empty when none is set |
+| `personName` | That person's name in Home Assistant. Empty when none is set or Home Assistant can't be reached |
+| `user` | The id of the Home Assistant user that person belongs to. Null when the person has no user |
+| `score` | How close the face or voice was to theirs when it was recognized, from 0 to 1 or null |
+
+Use `person` or `user` to act on someone in Home Assistant. A photo or a recording of an enrolled person can be recognized as them, so never use these fields to unlock doors or disarm an alarm. See [Face Recognition Is Not Security](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/vision-match.md#face-recognition-is-not-security).
+
 ### Who is at the kiosk
 
-`getFaceRecognition`, `face.recognition` and `face.arrival` report who Kiosk Satellite's [Face Recognition](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/vision-match.md#face-recognition) sees at the kiosk. They need the `face.recognition` capability on top of `host.read`, which tells users the plugin learns who is in front of the kiosk. Face Recognition runs on Ground Control, so the kiosk needs Ground Control with Vision Match and Face Recognition on.
+`getVisionMatch`, `vision.match` and `vision.arrival` report who Kiosk Satellite's [Face Recognition](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/vision-match.md#face-recognition) sees at the kiosk. They need the `vision.match` capability on top of `host.read`, which tells users the plugin learns who is in front of the kiosk. Face Recognition runs on Ground Control, so the kiosk needs Ground Control with Vision Match and Face Recognition on.
 
 | Field | Meaning |
 | --- | --- |
 | `enabled` | True while Face Recognition is on. Everything else is empty or null while it is off |
-| `name` | The person at the kiosk, as named in Ground Control. Empty when nobody known is in view. The same name the kiosk's **Face** sensor shows |
-| `person` | Their Home Assistant person, such as `person.ana`, set on Ground Control's People page. Empty when none is set |
-| `color` | Their color in Ground Control as `#RRGGBB`, or null |
-| `people` | Everyone recognized in view as `{name, person, color}`, the person at the kiosk first. The same people the **People in view** sensor lists |
+| `atKiosk` | The person at the kiosk, as described under [People](#people). Null when nobody known is in view. The same person the kiosk's **Face** sensor shows |
+| `people` | Everyone recognized in view, the person at the kiosk first, at most 8. The same people the **People in view** sensor lists |
 | `present` | True while someone is in front of the kiosk, looking at it or not. Null while **Presence sensors** is off |
 | `looking` | True while a face looks at the screen. Null while **Presence sensors** is off |
 
-Only faces looking at the kiosk are recognized, so a `name` also means that person is looking at the screen. The name clears 3 seconds after their face leaves. When two people stand at the kiosk, the person at the kiosk changes only after the other one scores higher two checks in a row or the first one leaves. Use `person` to act on someone, because names can change in Ground Control.
+Only faces looking at the kiosk are recognized, so `atKiosk` also means that person is looking at the screen. It clears 3 seconds after their face leaves. When two people stand at the kiosk, the person at the kiosk changes only after the other one scores higher two checks in a row or the first one leaves. A `score` is the one Ground Control gave when it recognized the face and doesn't change while the person stays in view.
 
-`face.recognition` fires when any field changes. `face.arrival` fires once when someone recognized arrives at the kiosk and once when they leave, on the same rule as the kiosk's `esphome.kiosk_satellite_face` event in Home Assistant. An arrival fires again for the same person only after they have been out of view for a minute, which is also when `left` fires. Arrivals are never merged. Each one reaches the plugin.
+`vision.match` fires when any field changes, including when Home Assistant's answer for a person arrives after the face was recognized. `vision.arrival` fires as `{event, who, time}` once when someone recognized arrives at the kiosk (`event` is `arrived`) and once when they leave (`left`), on the same rule as the kiosk's `esphome.kiosk_satellite_face` event in Home Assistant. An arrival fires again for the same person only after they have been out of view for a minute, which is also when `left` fires. Arrivals are never merged. Each one reaches the plugin.
 
-Subscribing never turns on the camera or sends more frames to Ground Control. No frames, face pictures, scores or Ground Control ids are exposed. A photo of an enrolled person can be recognized as them, so never use these fields to unlock doors or disarm an alarm. See [Face Recognition Is Not Security](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/vision-match.md#face-recognition-is-not-security).
+Subscribing never turns on the camera or sends more frames to Ground Control. No frames or face pictures are exposed.
 
-To start a voice turn when someone is looking at the kiosk, call `openKioskLink` with `ks://voice` from a plugin that also declares `host.control`. Older Kiosk Satellite releases refuse a manifest that declares `face.recognition`, so set `minAppVersion` to the first release that has it.
+To start a voice turn when someone is looking at the kiosk, call `openKioskLink` with `ks://voice` from a plugin that also declares `host.control`.
+
+### Who is talking
+
+`getVoiceMatch` and `voice.match` report who Kiosk Satellite's [Voice Match](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/voice-match.md) recognized in the kiosk's voice commands. They need the `voice.match` capability on top of `host.read`, which tells users the plugin learns who is talking. Voice Match runs on Ground Control, so the kiosk needs Ground Control with Voice Match on.
+
+| Field | Meaning |
+| --- | --- |
+| `enabled` | True while Voice Match is on and Ground Control is connected. `state` is `none` and `speaker` null while it is false |
+| `show` | True while **Show who is talking** is on. The built-in skins show the speaker's name only then. See [Who is talking](voice-skins.md#who-is-talking) |
+| `state` | `none` before the first voice command and after one where nobody was recognized, `matching` while a command waits for its voice to be recognized, `recognized` for an enrolled voice and `unknown` for a voice nobody enrolled |
+| `speaker` | Who is talking, as described under [People](#people), with `by` added. Null while `state` is `none` or `matching` |
+| `speaker.by` | How the voice was recognized: `voice` by the voice alone, `wake_word` by the wake word, `only_person` because only one person is enrolled or `face` because Face Recognition saw them at the kiosk. Null for a voice nobody enrolled |
+
+A voice command starts as `matching`. The voice is usually recognized while the user is still talking, so the speaker often arrives before the command is done and sometimes after it. A voice nobody enrolled comes as `unknown` with only a `score`. The speaker stays after the command ends until the next one starts, like the kiosk's **Speaker** sensor. A command that ends with nobody recognized goes back to `none`.
+
+`voice.match` fires when any field changes, including when the user changes **Show who is talking**.
+
+Older Kiosk Satellite releases refuse a manifest that declares `vision.match` or `voice.match`, so set `minAppVersion` to the first release that has them. Releases up to 2026.12.19 had `face.recognition` with `getFaceRecognition`, `face.recognition` and `face.arrival` in their place. Later releases refuse a manifest that declares it.
 
 ## Lifetime, errors and limits
 

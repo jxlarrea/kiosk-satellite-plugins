@@ -122,6 +122,24 @@ if (event.equals("ks.voice.text")) {
 }
 ```
 
+## Who is talking
+
+With `voice.match`, `getVoiceMatch` and the `voice.match` event return who Voice Match recognized, with their name and color in Ground Control, their Home Assistant person and user and how close the voice was. Draw the name only while `show` is true, as the built-in skins do with **Show who is talking**. They show it before the command, in the person's color, once `state` is `recognized`. The fields are under [Who is talking](ks-api.md#who-is-talking).
+
+```java
+host.subscribe("voice.match");
+
+// In KioskPlugin.onEvent:
+if (event.equals("ks.voice.match")) {
+    Map<?, ?> speaker = (Map<?, ?>) payload.get("speaker");
+    boolean show = Boolean.TRUE.equals(payload.get("show"))
+            && "recognized".equals(payload.get("state"));
+    String name = show ? (String) speaker.get("name") : null;
+    String color = show ? (String) speaker.get("color") : null;
+    // Hand the name and color to the overlay view on its own thread.
+}
+```
+
 ## Example
 
 Hello World declares `voice.skin` and `voice.text` and ships a thumbnail. Pick **Hello World** in **Voice Satellite > Appearance > Assistant 1 skin** and press **Preview**, or say the wake word. A ring swells with the voice, an arc turns while the assistant thinks and the conversation shows under it. With **Overlay mode** set to Docked, the same ring and conversation sit in a card at the bottom of the screen. Change Theme, Background, Text size or Reactive activity bar to see both looks follow them. Until its skin is picked, the demo follows only `voice.skin`, and it subscribes to the turn's events once the skin is picked, so a skin costs nothing while another one draws the turn. See [VoiceSkinDemo.java](../src/example/hello/VoiceSkinDemo.java).
