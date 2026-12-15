@@ -196,7 +196,7 @@ Every block also takes:
 
 | Key | Meaning |
 | --- | --- |
-| `visible` | Drawn only while true |
+| `visible` | Drawn only while true. A hidden block takes no room: a `row`, a `column` and a `repeat` leave out the `gap` before it and its `flex` share. Kiosk Satellite releases up to 2026.12.21 keep both, so optional blocks leave empty bands there |
 | `opacity` | 0 to 1 |
 | `animate` | `true`, milliseconds or `{"duration": 300}`: changes of size, color, fill, opacity and an `arc`'s or `progress`'s value ease into place |
 | `spin` | `{"speed": 240, "while": "=card.active"}`: turns at that many degrees a second while `while` holds |

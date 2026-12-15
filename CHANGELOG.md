@@ -4,6 +4,8 @@
 
 ### Changed
 
+- docs/dashboard-cards.md says that a block with `visible` false takes no room: a `row`, a `column` and a `repeat` leave out the `gap` before it and its `flex` share. Kiosk Satellite releases up to 2026.12.21 keep both.
+
 - The `face.recognition` capability is replaced by `vision.match` and the new `voice.match` capability reports who Voice Match recognized in a voice command (kiosk-satellite#1945). docs/ks-api.md has a new **People** section for the person both describe: their Ground Control id, name and color, their Home Assistant person with its name and user and the match score. **Who is at the kiosk** documents `getVisionMatch`, `vision.match` and `vision.arrival`, and a new **Who is talking** section documents `getVoiceMatch` and `voice.match`, with the `matching`, `recognized` and `unknown` states of a voice command and how the voice was recognized. docs/voice-skins.md has a **Who is talking** section that shows a skin drawing the speaker's name while **Show who is talking** is on. The Community Plugins check in tools/community_plugins.py accepts `vision.match` and `voice.match` with `host.read` and rejects `face.recognition`. Kiosk Satellite releases up to 2026.12.19 refuse a manifest that declares the new capabilities, and later releases refuse one that declares `face.recognition`.
 
 - A list row takes up to 32 fields, up from 16 (kiosk-satellite#1925). docs/creating-plugins.md says so and that Kiosk Satellite releases up to 2026.12.17 reject a row with more than 16. The Community Plugins check in tools/community_plugins.py accepts a card list row with up to 32 fields.
