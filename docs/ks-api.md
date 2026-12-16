@@ -79,6 +79,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getCardState` | `{placed, shown, cards}`: how many of the plugin's native dashboard cards are on this kiosk's dashboards and on screen. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
 | `getCardSettings` | `{cards}`: what each of the plugin's native dashboard cards on this kiosk's dashboards is set to. See [Read what the cards are set to](dashboard-cards.md#read-what-the-cards-are-set-to) |
 | `getCalendars` | `{calendars}`: the calendars under **Settings > Calendar** with their names, colors and people. See [Calendars](#calendars) |
+| `getTodoLists` | `{lists}`: Home Assistant's to-do lists with the names, colors, icons and people **Settings > To-do** gives them and their counts of open items. See [To-do lists](#to-do-lists) |
 | `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
 | `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
@@ -271,6 +272,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `dashboard.cards` | The `getCardState` fields. Fires when one of the counts changes. See [Know when the cards show](dashboard-cards.md#know-when-the-cards-show) |
 | `cards.settings` | No additional fields. One of the plugin's native dashboard cards was added, removed or set to something else. Read `getCardSettings` for the current settings. See [Read what the cards are set to](dashboard-cards.md#read-what-the-cards-are-set-to) |
 | `calendars.state` | The `getCalendars` fields. Fires when a calendar is added, removed or changed and when its chip hides or shows it on this kiosk. See [Calendars](#calendars) |
+| `todo.state` | The `getTodoLists` fields. Fires when a to-do list is added, removed or changed, when it is hidden or shown on this kiosk and when its count of open items changes. See [To-do lists](#to-do-lists) |
 | `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
 | `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
 | `wakeword.state` | `active`, `listening` and `muted`: booleans |
@@ -335,6 +337,7 @@ if ("VOLUME_UP".equals(payload.get("key"))) {
 | `intercom` | Call a kiosk |
 | `alarms` | The alarm list |
 | `calendar` | The Calendar |
+| `todo` | The To-do view |
 | `music_library` | The Music Library |
 | `now_playing` | Now Playing, as a view or in place of the screensaver |
 | `camera` | A camera view. `id` is its ID, as `getCameraViews` lists it |
@@ -555,6 +558,39 @@ host.executeCommand("getCalendars", Collections.emptyMap(), (ok, data, error) ->
 ```
 
 The read and the event need `host.read`. Needs a Kiosk Satellite release after 2026.12.16. Older versions reject the subscription with `IllegalArgumentException` and the read with `ok=false`.
+
+### To-do lists
+
+`getTodoLists` reads Home Assistant's to-do lists as **Settings > To-do** names, colors and orders them, so a plugin can draw a list the way the To-do view does. Lists turned off there are left out. The items come from Home Assistant. Call `todo.get_items` with `return_response` through [`host.haCall`](home-assistant.md#call-services-and-other-commands), or follow a list's items with `todo/item/subscribe` through a [subscription](home-assistant.md#subscribe-to-triggers-events-and-templates). Card templates read the same lists as [`todo_lists`](dashboard-cards.md#the-kiosks-to-do-lists).
+
+| Field | Meaning |
+| --- | --- |
+| `lists` | The lists in the order **Settings > To-do** lists them |
+
+Each list has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `entity` | The list's entity ID, such as `todo.groceries` |
+| `name` | The name the To-do view shows: the one set in Settings, or Home Assistant's |
+| `color` | Its color as `#rrggbb` |
+| `icon` | Its icon, such as `mdi:cart-outline`. A list with no icon of its own has `mdi:format-list-checks` |
+| `person` | The person entity it belongs to, such as `person.sam`, or null |
+| `hidden` | True while **Hide on this kiosk** is on for it. The To-do view and the To-do card leave it out |
+| `open` | How many of its items are not completed, or null when Home Assistant gives no count |
+
+`todo.state` carries the same fields. It fires when a list is added, removed, turned off or changed, when it is hidden or shown on this kiosk and when its count of open items changes. It does not fire for a change to an item that leaves the count as it was, such as a new name or due date. The lists follow Home Assistant while the plugin is subscribed. Read `getTodoLists` once after subscribing and let an event win over an older read, the same as [Voice Satellite state](#voice-satellite-state).
+
+```java
+host.subscribe("todo.state");
+host.executeCommand("getTodoLists", Collections.emptyMap(), (ok, data, error) -> {
+    if (ok) lists((Map<?, ?>) data);
+});
+```
+
+`getTodoLists` asks Home Assistant on each call, so the answer can take a few seconds while Home Assistant is slow or unreachable. It then has the lists the kiosk read last, which is none on a kiosk that has not reached Home Assistant yet.
+
+The read and the event need `host.read`. Needs a Kiosk Satellite release after 2026.12.21. Older versions reject the subscription with `IllegalArgumentException` and the read with `ok=false`.
 
 ### Now playing
 

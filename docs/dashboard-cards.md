@@ -375,6 +375,7 @@ An expression that does not parse, such as `=data.uptime ?? {}`, is null whereve
 | `data` | What the plugin [publishes](#card-data) |
 | `player` | What the kiosk's own player plays. See [The kiosk's player](#the-kiosks-player) |
 | `calendars` | The calendars under **Settings > Calendar**. See [The kiosk's calendars](#the-kiosks-calendars) |
+| `todo_lists` | Home Assistant's to-do lists as **Settings > To-do** lists them. See [The kiosk's to-do lists](#the-kiosks-to-do-lists) |
 | `item`, `index` | In a `repeat`, the item at hand and its place |
 | `value` | In a `slider`'s, `toggle`'s or `checkbox`'s `on_change`, the new value. In an action with [`input`](#ask-for-a-text-a-date-or-a-time), what was typed or picked |
 
@@ -497,6 +498,41 @@ A plugin with code reads the same player with [`getNowPlaying` and `getPlayerQue
 `calendars` holds no events. A calendar entity's own state has only its current or next event. A plugin with code reads more with `calendar.get_events` through [`host.haCall`](home-assistant.md#call-services-and-other-commands) and [publishes](#card-data) them as `data`. A plugin with code reads the calendars with [`getCalendars`](ks-api.md#calendars).
 
 Kiosk Satellite 2026.12.16 and earlier read `calendars` as null. Set `minAppVersion` to the release after it when the card needs it.
+
+### The kiosk's to-do lists
+
+`todo_lists` lists Home Assistant's to-do lists that are on under **Settings > To-do**, in the order Settings lists them. Use it to draw a list with the name, color and icon the kiosk gives it, or to offer the kiosk's lists in a card. The card draws again when a list is added, removed or changed, when it is hidden or shown on this kiosk and when its count of open items changes.
+
+| Field | Meaning |
+| --- | --- |
+| `entity` | The list's entity ID, such as `todo.groceries` |
+| `name` | The name the To-do view shows: the one set in Settings, or Home Assistant's |
+| `color` | Its color as `#rrggbb` |
+| `icon` | Its icon, such as `mdi:cart-outline`. A list with no icon of its own has `mdi:format-list-checks` |
+| `person` | The person entity it belongs to, such as `person.sam`, or null |
+| `hidden` | True while **Hide on this kiosk** is on for it |
+| `open` | How many of its items are not completed, or null when Home Assistant gives no count |
+
+```json
+{
+  "type": "repeat",
+  "items": "=filter(todo_lists, l => !l.hidden)",
+  "template": {
+    "type": "row",
+    "gap": 8,
+    "tap": {"action": "navigate", "navigation_path": "='ks://todo/' + item.entity"},
+    "children": [
+      {"type": "icon", "icon": "=item.icon", "color": "=item.color"},
+      {"type": "text", "text": "=item.name", "flex": 1},
+      {"type": "text", "text": "=item.open ?? ''"}
+    ]
+  }
+}
+```
+
+`todo_lists` holds no items. A plugin with code reads them with `todo.get_items` through [`host.haCall`](home-assistant.md#call-services-and-other-commands), or follows them with `todo/item/subscribe`, and [publishes](#card-data) them as `data`. A plugin with code reads the lists with [`getTodoLists`](ks-api.md#to-do-lists).
+
+Kiosk Satellite 2026.12.21 and earlier read `todo_lists` as null. Set `minAppVersion` to the release after it when the card needs it.
 
 ## Vector drawings
 
