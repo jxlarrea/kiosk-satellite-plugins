@@ -4,6 +4,8 @@
 
 ### Changed
 
+- docs/dashboard-cards.md lists `size.pad`, the room a built-in card keeps around text (kiosk-satellite#1972). `size.inset` is the room around a disc, a control or a picture, 10 on a tablet where it was 14. Kiosk Satellite releases up to 2026.12.23 have no `size.pad`.
+
 - The Community Plugins check refuses a submission that declares `vision.match` or `voice.match` with a `minAppVersion` older than 2026.12.20, the first Kiosk Satellite release that takes them. It passed before, so kiosks on an older release were offered a plugin they refuse to install. The check names the capability and the release to set. For a listed plugin the index names 2026.12.20 even when the manifest names less. `CAPABILITY_APP_VERSIONS` in tools/community_plugins.py holds the release of each capability and docs/ks-api.md says what the check expects.
 
 - docs/dashboard-cards.md says that a block with `visible` false takes no room: a `row`, a `column` and a `repeat` leave out the `gap` before it and its `flex` share. Kiosk Satellite releases up to 2026.12.21 keep both.

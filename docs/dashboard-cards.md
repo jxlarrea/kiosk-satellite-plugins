@@ -368,7 +368,7 @@ An expression that does not parse, such as `=data.uptime ?? {}`, is null whereve
 | `entity` | The card's entity: `id`, `state`, `attributes`, `domain`, `name`, `icon`, `active`, `unavailable`, `text` (the state in words) and `last_changed` |
 | `config` | The card's settings |
 | `skin` | The skin's colors, and `dark` |
-| `size` | The dashboard's sizes on this screen: `title`, `name`, `state`, `disc`, `inset`, `gap`, `radius`, `row`, `feature` |
+| `size` | The dashboard's sizes on this screen: `title`, `name`, `state`, `disc`, `inset`, `pad`, `gap`, `radius`, `row`, `feature`. `inset` is the room a built-in card keeps around a disc, a control or a picture and `pad` the room it keeps around text |
 | `now` | `second`, `minute`, `hour`, `day`, `month`, `year`, `weekday`, `iso`, `ms`. Reading `now` draws the card again each minute, and reading `now.second` each second |
 | `views`, `view` | The dashboard's views (`path`, `title`, `icon`, `current`) and the one on screen. `current` follows each switch, and marks the first view while none is picked |
 | `forecast` | The daily forecast of the card's weather entity, or of the `forecast_entity` setting |
