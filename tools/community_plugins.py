@@ -81,6 +81,8 @@ DASHBOARD_APP_VERSION = '2026.12.3'
 # The first release that takes a dashboard card sized to its content (`rows` of `auto`), with a list setting or
 # with a popup of its own. Older ones refuse the manifest.
 CARD_EXTRAS_APP_VERSION = '2026.12.10'
+# The first release that takes each of these capabilities. Older ones refuse a manifest that declares it.
+CAPABILITY_APP_VERSIONS = {'vision.match': '2026.12.20', 'voice.match': '2026.12.20'}
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')
 REPOSITORY_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+')
@@ -700,11 +702,30 @@ def card_extra(manifest):
     return None
 
 
+def app_version_need(manifest):
+    """(release, why) for the oldest Kiosk Satellite release that installs the plugin whatever its minAppVersion
+    says, or None. `why` starts the sentence that tells a submitter what needs that release."""
+    needs = []
+    if needs_dashboard_release(manifest):
+        needs.append((DASHBOARD_APP_VERSION,
+                      'Plugins without code and plugins with dashboard skins, cards or templates need'))
+    extra = card_extra(manifest)
+    if extra:
+        needs.append((CARD_EXTRAS_APP_VERSION, f'A dashboard card with {extra} needs'))
+    declared = manifest.get('capabilities')
+    declared = set(declared) if isinstance(declared, list) else set()
+    for version in set(CAPABILITY_APP_VERSIONS.values()):
+        names = sorted(name for name in declared if CAPABILITY_APP_VERSIONS.get(name) == version)
+        if names:
+            needs.append((version, f'The {" and ".join(names)} '
+                                   f'{"capability needs" if len(names) == 1 else "capabilities need"}'))
+    return max(needs, key=lambda need: _version_key(need[0]), default=None)
+
+
 def oldest_app_version(manifest):
     """The oldest Kiosk Satellite release that installs the plugin whatever its minAppVersion says, or None."""
-    if card_extra(manifest):
-        return CARD_EXTRAS_APP_VERSION
-    return DASHBOARD_APP_VERSION if needs_dashboard_release(manifest) else None
+    need = app_version_need(manifest)
+    return need[0] if need else None
 
 
 def app_version_for_index(manifest):
@@ -821,7 +842,8 @@ def check_plugin(github, repository, previous=None):
         'minAppVersion': app_version_for_index(manifest),
         # What the manifest itself says, for the submission check. Left out of the index.
         'declaredMinAppVersion': manifest.get('minAppVersion'),
-        'cardExtra': card_extra(manifest),
+        # Why the index names a newer release than the manifest, for the submission check. Left out of the index.
+        'appVersionNeed': (app_version_need(manifest) or (None, None))[1],
         # A plugin of files only, such as dashboard skins: it runs no code on the kiosk.
         'noCode': 'entryClass' not in manifest,
         'headless': manifest.get('headless') is True,
@@ -918,9 +940,7 @@ def check_submission(github, repository, author, maintainer, entries):
     results['appVersion'] = app_version_problem(github, declared)
     needed = facts['minAppVersion']
     if not results['appVersion'] and declared != needed:
-        what = (f'A dashboard card with {facts["cardExtra"]} needs' if facts.get('cardExtra')
-                else 'Plugins without code and plugins with dashboard skins, cards or templates need')
-        results['appVersion'] = (f'{what} Kiosk Satellite {needed} or later. Set minAppVersion to '
+        results['appVersion'] = (f'{facts["appVersionNeed"]} Kiosk Satellite {needed} or later. Set minAppVersion to '
                                  f'{needed} or a newer release')
     owner = facts['owner'] or ''
     if author.lower() not in (owner.lower(), maintainer.lower()) and not (
@@ -1008,7 +1028,7 @@ def build_index(github, entries, previous=None, installs=None, now=None, icons=N
                 raise CheckError('manifest', f'The plugin ID changed from {entry["id"]} to {facts["id"]}')
             icon = facts.pop('iconBytes')
             facts.pop('declaredMinAppVersion', None)
-            facts.pop('cardExtra', None)
+            facts.pop('appVersionNeed', None)
             unchanged = facts.pop('unchanged')
             item.update(facts, added=entry.get('added'), status='ok', icon=None)
             if icon and icons:

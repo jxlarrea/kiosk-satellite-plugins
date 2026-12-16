@@ -105,8 +105,9 @@ class FakeGitHub:
             return [self.release, older]
         if path == f'/repos/{REPO}/commits/refs/tags/{TAG}':
             return self.tag_revision.encode()
-        if path == f'/repos/{cp.APP_REPOSITORY}/releases/tags/2026.10.40':
-            return {'draft': False, 'prerelease': False, 'tag_name': '2026.10.40'}
+        for version in ('2026.10.40', '2026.12.20'):
+            if path == f'/repos/{cp.APP_REPOSITORY}/releases/tags/{version}':
+                return {'draft': False, 'prerelease': False, 'tag_name': version}
         raise LookupError(path)
 
     def get(self, url, limit, accept=None):
@@ -371,6 +372,31 @@ class SubmissionTest(unittest.TestCase):
         self.assertTrue(all(error is None for step, error in results.items() if step != 'appVersion'), results)
         self.assertTrue(facts['noCode'])
 
+    def test_a_match_capability_names_the_release_that_takes_it(self):
+        # The manifest names 2026.10.40, which refuses both capabilities.
+        release = cp.CAPABILITY_APP_VERSIONS['vision.match']
+        for capabilities, why in ((['host.read', 'vision.match'], 'The vision.match capability needs'),
+                                  (['host.read', 'voice.match'], 'The voice.match capability needs'),
+                                  (['host.read', 'voice.match', 'vision.match'],
+                                   'The vision.match and voice.match capabilities need')):
+            data = manifest(capabilities=capabilities)
+            results, facts = cp.check_submission(FakeGitHub(data, package(data)), REPO, 'alice', 'x', [])
+            self.assertEqual(results['appVersion'], f'{why} Kiosk Satellite {release} or later. '
+                                                    f'Set minAppVersion to {release} or a newer release')
+            self.assertTrue(all(error is None for step, error in results.items() if step != 'appVersion'), results)
+            self.assertEqual((facts['minAppVersion'], facts['declaredMinAppVersion']), (release, '2026.10.40'))
+        # A manifest that names the release passes, and so does a plugin with neither capability.
+        data = manifest(capabilities=['host.read', 'vision.match', 'voice.match'], minAppVersion=release)
+        results, facts = cp.check_submission(FakeGitHub(data, package(data)), REPO, 'alice', 'x', [])
+        self.assertTrue(all(error is None for error in results.values()), results)
+        self.assertEqual(facts['minAppVersion'], release)
+        self.assertIsNone(cp.oldest_app_version(manifest(capabilities=['overlay', 'host.read'])))
+        # A card extra with a match capability names the newer of the two releases.
+        both = dashboard_manifest()
+        both['dashboard']['cards'][0]['size'] = {'columns': 12, 'rows': 'auto'}
+        both['capabilities'] = both['capabilities'] + ['host.read', 'vision.match']
+        self.assertEqual(cp.app_version_need(both), (release, 'The vision.match capability needs'))
+
     def test_a_card_sized_to_its_content_names_the_release_that_takes_it(self):
         # The manifest names 2026.10.40, which refuses the card's size.
         data = dashboard_manifest()
@@ -386,7 +412,7 @@ class SubmissionTest(unittest.TestCase):
         fixed = dashboard_manifest()
         self.assertIsNone(cp.card_extra(fixed))
         self.assertEqual(cp.app_version_for_index(fixed), cp.DASHBOARD_APP_VERSION)
-        self.assertNotIn('cardExtra', cp.build_index(github, [{'repository': REPO, 'id': 'weather', 'added': '2026-10-01'}])['plugins'][0])
+        self.assertNotIn('appVersionNeed', cp.build_index(github, [{'repository': REPO, 'id': 'weather', 'added': '2026-10-01'}])['plugins'][0])
 
     def test_a_card_keeps_rows_and_brings_a_popup(self):
         def doors(**more):
@@ -499,6 +525,11 @@ class IndexTest(unittest.TestCase):
         self.assertNotIn('declaredMinAppVersion', plugin)
         coded = cp.build_index(FakeGitHub(), self.entries)['plugins'][0]
         self.assertEqual((coded['minAppVersion'], coded['noCode']), ('2026.10.40', False))
+        # A listed plugin that declares a match capability is raised the same way.
+        data = manifest(capabilities=['host.read', 'voice.match'])
+        matched = cp.build_index(FakeGitHub(data, package(data)), self.entries)['plugins'][0]
+        self.assertEqual((matched['status'], matched['minAppVersion']), ('ok', cp.CAPABILITY_APP_VERSIONS['voice.match']))
+        self.assertNotIn('appVersionNeed', matched)
 
     def test_small_install_counts_stay_hidden(self):
         self.assertIsNone(cp.build_index(FakeGitHub(), self.entries, installs={'weather': 4})['plugins'][0]['installs'])

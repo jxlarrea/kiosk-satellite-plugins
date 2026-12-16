@@ -704,7 +704,7 @@ A voice command starts as `matching`. The voice is usually recognized while the 
 
 `voice.match` fires when any field changes, including when the user changes **Show who is talking**.
 
-Older Kiosk Satellite releases refuse a manifest that declares `vision.match` or `voice.match`, so set `minAppVersion` to the first release that has them. Releases up to 2026.12.19 had `face.recognition` with `getFaceRecognition`, `face.recognition` and `face.arrival` in their place. Later releases refuse a manifest that declares it.
+Kiosk Satellite releases up to 2026.12.19 refuse a manifest that declares `vision.match` or `voice.match`, so set `minAppVersion` to 2026.12.20 or later. Community Plugins refuses a submission that declares either one with an older `minAppVersion`. For a plugin already listed, the index names 2026.12.20 even when the manifest names less, so **Browse plugins** on an older kiosk says which release it needs. Releases up to 2026.12.19 had `face.recognition` with `getFaceRecognition`, `face.recognition` and `face.arrival` in their place. Later releases refuse a manifest that declares it.
 
 ## Lifetime, errors and limits
 
