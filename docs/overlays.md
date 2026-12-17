@@ -63,6 +63,7 @@ Each overlay is its own Android view hosted inside KS's Flutter screen, and crea
 | `layer(layer)` | Where the overlay draws: `LAYER_DASHBOARD`, `LAYER_VIEWS` or `LAYER_TOP`. Defaults to `LAYER_DASHBOARD`. See [Layering](#layering) |
 | `onTop(boolean)` | The same as `layer(LAYER_TOP)`: draw where the KS voice overlay does, over the screensaver, the menu and camera views. Defaults to off |
 | `touchable(boolean)` | Off makes the overlay visual only, and every touch passes through to whatever is under it. Defaults to on |
+| `opaque(boolean)` | The view fills a full screen overlay with fully opaque pixels from its first frame. Needs `FILL` on both sides and no insets. Defaults to off. A voice skin sets it so KS stops drawing the dashboard under its full screen look. See [An opaque full screen look](voice-skins.md#an-opaque-full-screen-look) |
 
 A `WRAP` side follows the view's measured size and updates when the view asks for a new layout. KS measures it against the kiosk area less the insets on that axis. A `FILL` side takes the whole area less the insets. A fixed size is capped at the available area.
 
@@ -181,7 +182,7 @@ An overlay in `LAYER_TOP` draws over the screensaver, the menu and camera views.
 - Disabling, uninstalling, updating or stopping the plugin, stopping the app or turning off **Enable Plugins** removes the session's overlays. Overlays are never persisted or included in fleet sync.
 - KS revokes the host before calling `stop`. A `hideOverlay` call there is ignored.
 - Kiosk Satellite versions without native overlays throw `UnsupportedOperationException`. Catch it if the plugin should keep working there.
-- `OverlaySpec` and `KsTheme` come from Kiosk Satellite at runtime, so a version without per-edge insets, offsets, outside touches, transitions or icons throws `NoSuchMethodError` when you call one. Catch `LinkageError` around those calls to fall back, as Hello World's `animated` and `icon` helpers do.
+- `OverlaySpec` and `KsTheme` come from Kiosk Satellite at runtime, so a version without per-edge insets, offsets, outside touches, transitions, icons or `opaque` throws `NoSuchMethodError` when you call one. Catch `LinkageError` around those calls to fall back, as Hello World's `animated` and `icon` helpers do.
 - Remote Admin screenshots and the `screenshot` command copy the kiosk's window, and an overlay can be missing from them or show an earlier state. To check what an overlay looks like on the panel, use `adb exec-out screencap -p > screen.png`.
 
 ## Errors in view code

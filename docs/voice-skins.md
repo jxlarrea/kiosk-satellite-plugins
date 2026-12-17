@@ -81,6 +81,31 @@ host.executeCommand("getVoiceAppearance", Collections.emptyMap(), (ok, data, err
 if (event.equals("ks.voice.appearance")) apply(payload);
 ```
 
+## An opaque full screen look
+
+While the Home Assistant dashboard is in the frame, KS draws its whole screen through a slower Android path, and a skin's animation over it can drop frames on a slow tablet. Under a built-in skin with an opaque backdrop, KS takes the dashboard out of the frame for the length of the turn. A plugin skin gets the same when its full screen overlay is marked with `opaque(true)`:
+
+```java
+OverlaySpec spec = OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false)
+    .enter(OverlaySpec.FADE).exit(OverlaySpec.FADE).transitionDuration(300);
+try {
+    // background is the Background setting from getVoiceAppearance.
+    spec.opaque(background != null && background >= 1);
+} catch (LinkageError olderHost) {
+    // Kiosk Satellite 2026.12.26 and earlier draw the dashboard under the skin.
+}
+host.showOverlay("skin", spec, new SkinFactory());
+```
+
+- Set it only while the view fills the overlay with fully opaque pixels from its first frame. Set the backdrop color on the root view in `create`, before anything that arrives later, such as a picture or a web page. KS draws nothing under an opaque overlay, so a see-through pixel shows black instead of the dashboard.
+- The dashboard leaves the frame once the view has drawn its first frame and the `enter` transition has ended, so the skin still fades in over it. It is back as soon as the overlay is hidden or replaced, the turn ends or the plugin stops. With an `exit` transition, the skin fades out over it.
+- The dashboard stays loaded and connected the whole time. Nothing reloads.
+- Follow **Background**. The look is opaque while `background` is 1, or while it is `null` and the skin's own backdrop is opaque. `opaque` is part of the overlay, so when `voice.appearance` changes the answer, show the overlay again with the new value and `enter(OverlaySpec.NONE)`. The new view swaps in with no fade.
+- It needs a `fullScreen()` overlay with no insets. Any other size throws `IllegalArgumentException`, so leave it out of the docked look.
+- It only takes effect on a `LAYER_TOP` overlay of the skin that draws the turn, while `overlay` is `full`.
+
+Requires a Kiosk Satellite release after 2026.12.26.
+
 ## Thumbnail
 
 Name a picture of the skin with `voiceSkinThumbnail` in the manifest. KS shows it in the skin picker on the kiosk and in the remote admin, where the built-in skins show theirs. Without one, the plugin shows a generic plugin icon.
@@ -142,6 +167,6 @@ if (event.equals("ks.voice.match")) {
 
 ## Example
 
-Hello World declares `voice.skin` and `voice.text` and ships a thumbnail. Pick **Hello World** in **Voice Satellite > Appearance > Assistant 1 skin** and press **Preview**, or say the wake word. A ring swells with the voice, an arc turns while the assistant thinks and the conversation shows under it. With **Overlay mode** set to Docked, the same ring and conversation sit in a card at the bottom of the screen. Change Theme, Background, Text size or Reactive activity bar to see both looks follow them. Until its skin is picked, the demo follows only `voice.skin`, and it subscribes to the turn's events once the skin is picked, so a skin costs nothing while another one draws the turn. See [VoiceSkinDemo.java](../src/example/hello/VoiceSkinDemo.java).
+Hello World declares `voice.skin` and `voice.text` and ships a thumbnail. Pick **Hello World** in **Voice Satellite > Appearance > Assistant 1 skin** and press **Preview**, or say the wake word. A ring swells with the voice, an arc turns while the assistant thinks and the conversation shows under it. With **Overlay mode** set to Docked, the same ring and conversation sit in a card at the bottom of the screen. Change Theme, Background, Text size or Reactive activity bar to see both looks follow them. With **Background** at 100%, the full screen look is shown with `opaque(true)`. Until its skin is picked, the demo follows only `voice.skin`, and it subscribes to the turn's events once the skin is picked, so a skin costs nothing while another one draws the turn. See [VoiceSkinDemo.java](../src/example/hello/VoiceSkinDemo.java).
 
 KS versions without voice skins refuse to install a plugin that declares `voice.skin` or `voice.text`.

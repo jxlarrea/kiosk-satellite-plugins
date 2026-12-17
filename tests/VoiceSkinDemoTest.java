@@ -72,6 +72,21 @@ public final class VoiceSkinDemoTest {
         demo.onEvent("ks.voice.appearance", map("theme", "auto", "background", null, "textScale", 1.0, "reactive", true));
         assert demo.appearance()[1] == null && Boolean.TRUE.equals(demo.appearance()[3]);
 
+        // The full screen look says it is opaque only while Background is at 100%, and shows again when that changes.
+        demo.onEvent("ks.voice.overlay", map("overlay", "full"));
+        OverlaySpec dimmed = host.overlays.get(VoiceSkinDemo.KEY);
+        assert !dimmed.opaque() && !demo.drawnOpaque() && OverlaySpec.FADE.equals(dimmed.enter());
+        demo.onEvent("ks.voice.appearance", map("theme", "auto", "background", 1.0, "textScale", 1.0, "reactive", true));
+        OverlaySpec solid = host.overlays.get(VoiceSkinDemo.KEY);
+        assert solid != dimmed && solid.opaque() && demo.drawnOpaque() && OverlaySpec.NONE.equals(solid.enter());
+        demo.onEvent("ks.voice.appearance", map("theme", "dark", "background", 1.0, "textScale", 1.0, "reactive", true));
+        assert host.overlays.get(VoiceSkinDemo.KEY) == solid;
+        demo.onEvent("ks.voice.overlay", map("overlay", "docked"));
+        assert !host.overlays.get(VoiceSkinDemo.KEY).opaque() && !demo.drawnOpaque();
+        demo.onEvent("ks.voice.overlay", map("overlay", "hidden"));
+        demo.onEvent("ks.voice.appearance", map("theme", "auto", "background", null, "textScale", 1.0, "reactive", true));
+        assert host.overlays.isEmpty();
+
         // Another skin picked mid turn: it steps aside.
         demo.onEvent("ks.voice.overlay", map("overlay", "full"));
         demo.onEvent("ks.voice.skin", map("selected", false));

@@ -29,7 +29,9 @@ import me.jxl.kiosk.plugins.PluginHost;
  * is a small bubble at the bottom that leaves the dashboard in view. It
  * draws only while its skin is picked, and every touch goes through. It
  * follows Voice Satellite's Appearance settings: Theme, Background, Text
- * size and Reactive activity bar.
+ * size and Reactive activity bar. With Background at 100% the full screen
+ * look hides the kiosk, and it says so with OverlaySpec.opaque so KS stops
+ * drawing the dashboard under it.
  */
 final class VoiceSkinDemo {
     static final String KEY = "voice_skin";
@@ -47,6 +49,8 @@ final class VoiceSkinDemo {
     private String overlay = "hidden";
     /** What it draws: null, "full" or "docked". */
     private String drawn;
+    /** Whether the full screen look it draws was shown as opaque. */
+    private boolean drawnOpaque;
     /** Read by the view on the main thread. */
     private volatile float level;
     private volatile String command = "";
@@ -162,6 +166,26 @@ final class VoiceSkinDemo {
         reactive = !Boolean.FALSE.equals(settings.get("reactive"));
         SkinView current = view;
         if (current != null) current.post(current::restyle);
+        // Background decides whether the full screen look is opaque.
+        update();
+    }
+
+    /** Whether the full screen backdrop hides everything under it. */
+    private boolean opaque() {
+        Float chosen = background;
+        return (chosen != null ? chosen : DEFAULT_BACKGROUND) >= 1;
+    }
+
+    /** Whether the full screen look it draws was shown as opaque. */
+    synchronized boolean drawnOpaque() { return drawnOpaque; }
+
+    /** Says whether the overlay hides the kiosk, where KS takes it. Older versions keep drawing the dashboard under it. */
+    static OverlaySpec opaque(OverlaySpec spec, boolean opaque) {
+        try {
+            return spec.opaque(opaque);
+        } catch (LinkageError olderHost) {
+            return spec;
+        }
     }
 
     private void words(Map<?, ?> text) {
@@ -179,14 +203,20 @@ final class VoiceSkinDemo {
      * docked included, so both looks are the plugin's to draw.
      */
     private void update() {
+        if (host == null) return;
         String want = selected && ("full".equals(overlay) || "docked".equals(overlay)) ? overlay : null;
-        if (want == null ? drawn == null : want.equals(drawn)) return;
+        boolean opaque = "full".equals(want) && opaque();
+        boolean same = want == null ? drawn == null : want.equals(drawn);
+        if (same && opaque == drawnOpaque) return;
         drawn = want;
+        drawnOpaque = opaque;
         if (want == null) {
             host.hideOverlay(KEY);
             level = 0;
         } else if ("full".equals(want)) {
-            host.showOverlay(KEY, OverlayDemo.animated(OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false), OverlaySpec.FADE, OverlaySpec.FADE, 300), new Skin(false));
+            // opaque is part of the overlay, so a new Background shows the look again. It swaps in place, with no fade in.
+            OverlaySpec spec = opaque(OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false), opaque);
+            host.showOverlay(KEY, OverlayDemo.animated(spec, same ? OverlaySpec.NONE : OverlaySpec.FADE, OverlaySpec.FADE, 300), new Skin(false));
         } else {
             // A bubble at the bottom. Touches reach the dashboard around and under it.
             host.showOverlay(KEY, OverlayDemo.animated(OverlaySpec.at(OverlaySpec.BOTTOM).inset(DOCK_INSET).onTop(true).touchable(false).closeOnBack(false), OverlaySpec.SLIDE, OverlaySpec.SLIDE, 250), new Skin(true));
@@ -200,6 +230,7 @@ final class VoiceSkinDemo {
         skinHeard = false;
         overlay = "hidden";
         drawn = null;
+        drawnOpaque = false;
         level = 0;
         command = answer = tool = "";
         theme = "auto";
