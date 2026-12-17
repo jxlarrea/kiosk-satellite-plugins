@@ -155,6 +155,11 @@
     "added": "2026-12-13"
   },
   {
+    "repository": "dimatx/kiosk-satellite-vehicle-card",
+    "id": "ks-vehicle-card",
+    "added": "2026-12-17"
+  },
+  {
     "repository": "dimatx/ks-leak-card",
     "id": "ks-leak-card",
     "added": "2026-12-08"
