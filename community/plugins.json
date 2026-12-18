@@ -180,6 +180,11 @@
     "added": "2026-10-20"
   },
   {
+    "repository": "donetick/kiosk-satellite-plugin",
+    "id": "donetick",
+    "added": "2026-12-18"
+  },
+  {
     "repository": "druby-luke/kiosk-satellite-warm-and-dim",
     "id": "warm-and-dim",
     "added": "2026-11-29"
