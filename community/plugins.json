@@ -220,6 +220,11 @@
     "added": "2026-12-18"
   },
   {
+    "repository": "it00x32/kiosk-satellite-h13-neon",
+    "id": "h13-neon",
+    "added": "2026-12-19"
+  },
+  {
     "repository": "itsgreat2misha/ks-task-scheduler",
     "id": "ks-task-scheduler",
     "added": "2026-11-12"
