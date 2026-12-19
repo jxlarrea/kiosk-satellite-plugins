@@ -258,7 +258,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `detection.face` | No additional fields |
 | `detection.proximity` | `held`: false on approach, true while still near |
 | `detection.person` | `held`: false on arrival, true while presence continues |
-| `detection.presence` | `present`: boolean from the device person sensor |
+| `detection.presence` | `present`: boolean from the device person sensor. `people`: how many people are in view, or `null` when the sensor has no count (a Meta Portal with **Enable AI logging** off) |
 | `voice.interaction` | `active`: boolean, `source`: `page`, `sendspin` or `command`. No speech or conversation content |
 | `voice.state` | `state`: `idle`, `listening`, `processing` or `responding`. See [Voice Satellite state](#voice-satellite-state) |
 | `voice.overlay` | `overlay`: `hidden`, `full` or `docked`, as the voice overlay shows. See [Voice skins](voice-skins.md#when-to-draw) |
