@@ -80,6 +80,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getCardSettings` | `{cards}`: what each of the plugin's native dashboard cards on this kiosk's dashboards is set to. See [Read what the cards are set to](dashboard-cards.md#read-what-the-cards-are-set-to) |
 | `getCalendars` | `{calendars}`: the calendars under **Settings > Calendar** with their names, colors and people. See [Calendars](#calendars) |
 | `getTodoLists` | `{lists}`: Home Assistant's to-do lists with the names, colors, icons and people **Settings > To-do** gives them and their counts of open items. See [To-do lists](#to-do-lists) |
+| `getActiveUser` | `{id, name, isGuest, color, personEntity, role}`: the user profile and role currently active on the kiosk. See [Active user](#active-user) |
 | `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
 | `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
@@ -273,6 +274,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `cards.settings` | No additional fields. One of the plugin's native dashboard cards was added, removed or set to something else. Read `getCardSettings` for the current settings. See [Read what the cards are set to](dashboard-cards.md#read-what-the-cards-are-set-to) |
 | `calendars.state` | The `getCalendars` fields. Fires when a calendar is added, removed or changed and when its chip hides or shows it on this kiosk. See [Calendars](#calendars) |
 | `todo.state` | The `getTodoLists` fields. Fires when a to-do list is added, removed or changed, when it is hidden or shown on this kiosk and when its count of open items changes. See [To-do lists](#to-do-lists) |
+| `user.state` | The `getActiveUser` fields. Fires when the active user profile on the kiosk changes. See [Active user](#active-user) |
 | `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
 | `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
 | `wakeword.state` | `active`, `listening` and `muted`: booleans |
@@ -591,6 +593,32 @@ host.executeCommand("getTodoLists", Collections.emptyMap(), (ok, data, error) ->
 `getTodoLists` asks Home Assistant on each call, so the answer can take a few seconds while Home Assistant is slow or unreachable. It then has the lists the kiosk read last, which is none on a kiosk that has not reached Home Assistant yet.
 
 The read and the event need `host.read`. Needs a Kiosk Satellite release after 2026.12.21. Older versions reject the subscription with `IllegalArgumentException` and the read with `ok=false`.
+
+### Active user
+
+`getActiveUser` reads the user profile and role currently active on the kiosk under **Settings > Users & Roles**. On a kiosk with no local users set up, **Guest** is active. PINs and personal tokens are never included.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | The user's ID on the kiosk, or `guest` while **Guest** is active |
+| `name` | The user's display name |
+| `isGuest` | True while **Guest** is active |
+| `color` | The user's accent color as `R,G,B`, such as `107,114,128` |
+| `personEntity` | Their Home Assistant person entity, such as `person.sam`, or empty |
+| `role` | `{id, name, permissions}`: the active user's role and its boolean permission flags (`admin`, `switchProfiles`, `unlockLockdown`, `dashboards`, `media`, `alarmsTimers`, `calendarTodo`, `cameras`, `intercom`, `apps`, `controls` and `gesturesGlance`) |
+
+`user.state` carries the same fields whenever the active profile changes, whether switched on screen, by Vision Match or Voice Match, from Home Assistant or on the idle timeout. Read `getActiveUser` once after subscribing and let an event win over an older read.
+
+```java
+host.subscribe("user.state");
+host.executeCommand("getActiveUser", Collections.emptyMap(), (ok, data, error) -> {
+    if (ok) activeUser((Map<?, ?>) data);
+});
+```
+
+When a user has **Keep personal calendar and to-do list private** turned on under **Settings > Users & Roles**, `getCalendars`, `calendars.state`, `getTodoLists` and `todo.state` leave their personal calendar and to-do list out while another profile or **Guest** is active.
+
+The read and the event need `host.read`. Needs a Kiosk Satellite release after 2026.12.27. Older versions reject the subscription with `IllegalArgumentException` and the read with `ok=false`.
 
 ### Now playing
 
