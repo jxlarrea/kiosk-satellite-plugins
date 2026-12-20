@@ -24,6 +24,7 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | `voice.match` | Read who Voice Match recognized in a voice command. Requires `host.read`. See [Who is talking](#who-is-talking) |
 | `camera` | Receive frames from the device camera. See [Camera frames](camera.md#camera-frames) |
 | `barcode` | Open the KS scanner and read a barcode or a QR code. See [Scan a code](camera.md#scan-a-code) |
+| `microphone` | Receive 16 kHz mono PCM frames from the shared microphone capture. See [Microphone](microphone.md) |
 | `ma` | Run Music Assistant commands for players, queues and the library and follow its events. See the [Music Assistant guide](music-assistant.md#run-commands) |
 | `player` | Offer a player under Media Player > Player that plays through the kiosk's own audio output, with an optional queue and Music Library source. See [Players](players.md) |
 
@@ -775,6 +776,9 @@ These methods operate on resources owned by the plugin and are part of SDK 1.
 | `packagePath()` | Verified plugin DEX JAR path, for a plugin-owned helper |
 | `assetPath(name)` | Absolute path to a verified, read-only file under the package's `assets/` folder, such as `fonts/icons.ttf` for `Typeface.createFromFile`. Throws `IllegalArgumentException` for a missing file or a path that leaves `assets/`. No capability is required |
 | `openAsset(name)` | Opens the same file as an `InputStream`. Close it when done |
+| `openCamera(options, listener)` / `closeCamera()` | With `camera`, receive frames from the device camera on a camera thread of the plugin's own. See [Camera frames](camera.md#camera-frames) |
+| `scanBarcode(options, callback)` / `cancelBarcodeScan()` | With `barcode`, open the Kiosk Satellite scanner for a barcode or QR code. See [Scan a code](camera.md#scan-a-code) |
+| `openMicrophone(options, listener)` / `closeMicrophone()` | With `microphone`, receive 16 kHz mono PCM16 frames from the shared microphone capture on a microphone thread of the plugin's own. See [Microphone](microphone.md) |
 | `publishLight(key, name, effects, state)` | Registers or updates a plugin-owned RGB light. At most four lights, 24 effects per light and bounded names. See [RGB states](creating-plugins.md#rich-settings-and-hardware) |
 | `publishSensor`, `publishTextSensor`, `publishBinarySensor` | Publish numeric, text or boolean readings shown on the plugin subpage and exposed through ESPHome. See the [entity API](entities.md) for signatures, metadata and limits |
 | `publishSwitch(key, name, state)` | Publish a writable switch with a confirmed boolean state. Commands arrive as `onEvent("switch.KEY", {"on": boolean})`. See the [entity API](entities.md#writable-switches) |
@@ -803,7 +807,7 @@ Settings controls support strings, booleans, numbers, colors, selections, groups
 
 ## Not exposed
 
-The host bridge does not expose edits to saved KS settings, file creation or deletion, kiosk unlock, app launching outside the configured launcher, restarts, installs, permission changes or commands targeting another plugin. It also excludes raw settings, credentials, browser storage, arbitrary JavaScript, camera images, microphone audio, screenshots, notification management, logs and arbitrary Home Assistant calls. A command name beginning with `get` does not grant access. Brightness and volume setters are excluded because the existing handlers persist settings. Internal voice suppression and wake-lock controls are excluded because they modify shared ownership state.
+The `executeCommand` host bridge does not expose edits to saved KS settings, file creation or deletion, kiosk unlock, app launching outside the configured launcher, restarts, installs, permission changes or commands targeting another plugin. It also excludes raw settings, credentials, browser storage, arbitrary JavaScript, camera images (use the `camera` capability), microphone audio (use the `microphone` capability), screenshots, notification management, logs and arbitrary Home Assistant calls. A command name beginning with `get` does not grant access. Brightness and volume setters are excluded from `executeCommand`, except the volume levels `setVolume` changes. Internal voice suppression and wake-lock controls are excluded because they modify shared ownership state.
 
 ## Buildable example
 

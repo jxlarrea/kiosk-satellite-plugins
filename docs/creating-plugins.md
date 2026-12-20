@@ -125,7 +125,7 @@ See [kiosk-satellite-plugin.json](../kiosk-satellite-plugin.json) for a complete
 | `description` | Plain text, at most 1000 characters |
 | `author` | Author name, at most 120 characters |
 | `license` | License identifier, at most 120 characters |
-| `capabilities` | Any required entries from `overlay`, `native`, `entities`, `host.read`, `host.control`, `ha`, `shizuku`, `screensaver`, `screensaver.mode`, `noise`, `voice.skin`, `voice.text`, `camera`, `barcode`, `ma`, `player`, `device.owner`, `dashboard.skin`, `dashboard.card` and `dashboard.template`. `noise` and `voice.text` require `host.read`. `voice.skin` requires `overlay` and `host.read` |
+| `capabilities` | Any required entries from `overlay`, `native`, `entities`, `host.read`, `host.control`, `ha`, `shizuku`, `screensaver`, `screensaver.mode`, `noise`, `voice.skin`, `voice.text`, `vision.match`, `voice.match`, `camera`, `barcode`, `microphone`, `ma`, `player`, `device.owner`, `dashboard.skin`, `dashboard.card` and `dashboard.template`. `noise`, `voice.text`, `vision.match` and `voice.match` require `host.read`. `voice.skin` requires `overlay` and `host.read` |
 | `settings` | Up to 50 settings. Kiosk Satellite versions without native overlays accept up to 20 |
 | `commands` | Up to 20 named commands |
 | `triggers` | Up to 20 named [gesture triggers](#gesture-triggers) |

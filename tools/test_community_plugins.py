@@ -105,7 +105,7 @@ class FakeGitHub:
             return [self.release, older]
         if path == f'/repos/{REPO}/commits/refs/tags/{TAG}':
             return self.tag_revision.encode()
-        for version in ('2026.10.40', '2026.12.20'):
+        for version in ('2026.10.40', '2026.12.20', '2026.12.28'):
             if path == f'/repos/{cp.APP_REPOSITORY}/releases/tags/{version}':
                 return {'draft': False, 'prerelease': False, 'tag_name': version}
         raise LookupError(path)
@@ -136,7 +136,7 @@ class RepositoryTest(unittest.TestCase):
 class ManifestTest(unittest.TestCase):
     def test_valid_manifest(self):
         cp.validate_manifest(manifest())
-        cp.validate_manifest(manifest(capabilities=['camera', 'barcode', 'ma', 'player']))
+        cp.validate_manifest(manifest(capabilities=['camera', 'barcode', 'microphone', 'ma', 'player']))
         cp.validate_manifest(manifest(capabilities=['screensaver', 'screensaver.mode']))
         cp.validate_manifest(manifest(capabilities=['host.read', 'vision.match', 'voice.match']))
         cp.validate_manifest(manifest(capabilities=['entities', 'device.owner']))
@@ -145,7 +145,7 @@ class ManifestTest(unittest.TestCase):
     def test_rules_from_the_app(self):
         for change in [
             {'schemaVersion': True}, {'apiVersion': 2}, {'id': 'Weather'}, {'version': '1.2'}, {'entryClass': 'Plugin'},
-            {'minAndroidSdk': 23}, {'capabilities': ['microphone']}, {'capabilities': ['noise']}, {'capabilities': ['vision.match']},
+            {'minAndroidSdk': 23}, {'capabilities': ['bluetooth']}, {'capabilities': ['noise']}, {'capabilities': ['vision.match']},
             {'capabilities': ['voice.match']}, {'capabilities': ['host.read', 'face.recognition']},
             {'capabilities': ['voice.skin', 'overlay']}, {'author': ' '}, {'headless': 'yes'},
             {'voiceSkinThumbnail': 'thumb.png'}, {'settings': [{'key': 'a', 'title': 'A', 'type': 'secret', 'default': 'x'}]},
@@ -396,6 +396,12 @@ class SubmissionTest(unittest.TestCase):
         both['dashboard']['cards'][0]['size'] = {'columns': 12, 'rows': 'auto'}
         both['capabilities'] = both['capabilities'] + ['host.read', 'vision.match']
         self.assertEqual(cp.app_version_need(both), (release, 'The vision.match capability needs'))
+        mic_release = cp.CAPABILITY_APP_VERSIONS['microphone']
+        mic = manifest(capabilities=['microphone'])
+        results, facts = cp.check_submission(FakeGitHub(mic, package(mic)), REPO, 'alice', 'x', [])
+        self.assertEqual(results['appVersion'], f'The microphone capability needs Kiosk Satellite {mic_release} or later. '
+                                                f'Set minAppVersion to {mic_release} or a newer release')
+        self.assertEqual(facts['minAppVersion'], mic_release)
 
     def test_a_card_sized_to_its_content_names_the_release_that_takes_it(self):
         # The manifest names 2026.10.40, which refuses the card's size.

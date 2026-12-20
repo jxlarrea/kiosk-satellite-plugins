@@ -47,7 +47,7 @@ ALLOWED_HOSTS = {
 CAPABILITIES = {
     'overlay', 'native', 'entities', 'host.read', 'host.control', 'shizuku',
     'screensaver', 'screensaver.mode', 'noise', 'ha', 'voice.skin', 'voice.text', 'camera',
-    'barcode', 'ma', 'player', 'vision.match', 'voice.match', 'device.owner',
+    'barcode', 'microphone', 'ma', 'player', 'vision.match', 'voice.match', 'device.owner',
     'dashboard.skin', 'dashboard.card', 'dashboard.template',
 }
 # What a plugin without code may declare: Kiosk Satellite reads these from its files and runs nothing.
@@ -82,7 +82,7 @@ DASHBOARD_APP_VERSION = '2026.12.3'
 # with a popup of its own. Older ones refuse the manifest.
 CARD_EXTRAS_APP_VERSION = '2026.12.10'
 # The first release that takes each of these capabilities. Older ones refuse a manifest that declares it.
-CAPABILITY_APP_VERSIONS = {'vision.match': '2026.12.20', 'voice.match': '2026.12.20'}
+CAPABILITY_APP_VERSIONS = {'vision.match': '2026.12.20', 'voice.match': '2026.12.20', 'microphone': '2026.12.28'}
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')
 REPOSITORY_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+')
