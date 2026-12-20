@@ -104,9 +104,10 @@ Plugins may run these commands:
 - `player_queues/` commands, such as `player_queues/play_media`, `player_queues/items` and `player_queues/move_item`
 - `music/` commands, such as `music/search`, `music/item_by_uri`, `music/recently_played_items` and `music/favorites/add_item`
 - `metadata/` commands, such as `metadata/get_track_lyrics`
-- `info` and `providers`
+- `audio_analysis/wave_form`, which takes `item_id` and `provider_instance_id_or_domain` (from a queue item's `streamdetails`) and returns the track's 1800 stored RMS waveform bins (`0.0` to `1.0`) or `null` when no analysis exists. Needs Kiosk Satellite 2026.12.28 or newer (releases up to 2026.12.27 refuse it with `not_allowed`) and Music Assistant 2.10 or newer
+- `info`, `providers`, `providers/manifests` and `providers/icon`
 
-Everything else is refused before it reaches the server, including `auth/` and `config/`, users, tokens, logs and tasks. So are `players/remove`, `players/create_group_player`, `players/remove_group_player` and `metadata/set_default_preferred_language`, which change the server's configuration. The plugin acts as the Music Assistant user that owns KS's token, so Music Assistant's own permissions also apply. A read-only token can browse and read but not play or change anything.
+Everything else is refused before it reaches the server, including `auth/` and `config/`, other `audio_analysis/` commands, users, tokens, logs and tasks. So are `players/remove`, `players/create_group_player`, `players/remove_group_player` and `metadata/set_default_preferred_language`, which change the server's configuration. The plugin acts as the Music Assistant user that owns KS's token, so Music Assistant's own permissions also apply. A read-only token can browse and read but not play or change anything.
 
 Large lists, such as `music/tracks/library_items`, take `limit` and `offset`. Page through them to stay under 512 KB.
 
