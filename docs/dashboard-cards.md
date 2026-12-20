@@ -579,7 +579,7 @@ Every operation has a `type` and may have `visible` and `opacity`.
 | `text` | `x`, `y`, `text`, `size`, `weight`, `align` (`start`, `center`, `end`), `baseline` (`top`, `middle`, `bottom`), `fill` |
 | `icon` | `cx`, `cy`, `size`, `icon`, `fill` |
 | `image` | `x`, `y`, `w`, `h`, `src` (`asset:FILE`), `fit`, `r` |
-| `group` | `ops`, `translate` `[x, y]`, `rotate` (degrees), `scale`, `origin` `[x, y]` for rotate and scale, `clip` (`{x, y, w, h, r}` or `{cx, cy, r}`) |
+| `group` | `ops`, `translate` `[x, y]`, `rotate` (degrees), `scale`, `origin` `[x, y]` for rotate and scale, `clip` (`{x, y, w, h, r}` or `{cx, cy, r}`), `scroll` (`{axis, height}` or `{axis: "x", width}`) and `name` |
 | `repeat` | `items`, `as`, `ops`: once per item, with the item and `index`. Up to 200 items |
 | `hit` | A place to touch: `x`, `y`, `w`, `h` or `cx`, `cy`, `r`, with `tap`, `hold` and `drag` |
 
@@ -607,6 +607,31 @@ A `hit` with `tap` or `hold` runs that action. Touches outside every hit reach t
 ```
 
 `axis` is `x`, `y` (bottom is `min`) or `angle` around the hit's center over `start` and `sweep`. While the finger moves the drawing reads the value as `input.dial`, so a ring can follow it: `"sweep": "=270 * (input.dial != null ? input.dial / 100 : anim.level)"`. `on_change` runs with `value` when the finger lifts, and the drawing keeps the finger's value for 2 seconds while the state catches up.
+
+Set `"mode": "relative"` on `drag` to adjust from `value` without jumping where the finger lands, continuing even after the finger leaves the hit's bounds. Without `scale`, dragging across the hit's width, height or `sweep` covers `max - min`. With `scale`, the finger's movement in drawing units (or degrees for `angle`) is multiplied by `scale` (`-1` on `y` moves up to increase the value) and clamped between `min` and `max`.
+
+A `group` with `clip` clips child `hit` targets to the same bounds as its drawing. Add `scroll` to scroll a clipped group locally in the app with momentum and overscroll, without a round trip to Home Assistant or the plugin:
+
+```json
+{
+  "type": "group",
+  "name": "rows",
+  "clip": {"x": 0, "y": 28, "w": 200, "h": 172},
+  "scroll": {"axis": "y", "height": "=len(data.items) * 28"},
+  "ops": [
+    {
+      "type": "repeat",
+      "items": "=data.items",
+      "ops": [
+        {"type": "text", "x": 8, "y": "=28 + index * 28 + 14", "baseline": "middle", "text": "=item.title", "fill": "skin.text"},
+        {"type": "hit", "x": 0, "y": "=28 + index * 28", "w": 200, "h": 28, "tap": {"action": "player", "command": "play_item", "id": "=item.id"}}
+      ]
+    }
+  ]
+}
+```
+
+`axis` is `y` (the default, with `height` for the content height) or `x` (with `width` for the content width). When the group has a `name`, its clamped scroll offset reads as `input.NAME` (starting at `0`) anywhere in the drawing, such as to draw a scrollbar thumb or fade an edge. Child `hit` taps fire when the finger does not drag, touching a moving fling halts it without firing a tap and when the content fits inside `clip` drags pass through to the dashboard. Kiosk Satellite releases up to 2026.12.27 ignore `scroll` on `group` and `mode` on `drag`, so set `minAppVersion` to the release after it when the card needs them.
 
 ## Card data
 
