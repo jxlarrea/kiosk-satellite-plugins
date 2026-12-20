@@ -435,6 +435,11 @@
     "added": "2026-12-18"
   },
   {
+    "repository": "thomasschulze/tape-player",
+    "id": "tape-player",
+    "added": "2026-12-20"
+  },
+  {
     "repository": "tibohlami/kiosk-satellite-plugin-btaudio",
     "id": "kiosk-satellite-bt-audio",
     "added": "2026-11-28"
