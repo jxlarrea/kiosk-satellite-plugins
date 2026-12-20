@@ -230,6 +230,11 @@
     "added": "2026-12-19"
   },
   {
+    "repository": "it00x32/ks-heatpump-cycle-table-card",
+    "id": "heatpump-cycle-table-card",
+    "added": "2026-12-20"
+  },
+  {
     "repository": "itsgreat2misha/ks-task-scheduler",
     "id": "ks-task-scheduler",
     "added": "2026-11-12"
