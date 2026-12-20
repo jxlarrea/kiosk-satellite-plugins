@@ -597,7 +597,7 @@ The read and the event need `host.read`. Needs a Kiosk Satellite release after 2
 
 ### Active user
 
-`getActiveUser` reads the user profile and role currently active on the kiosk under **Settings > Users & Roles**. On a kiosk with no local users set up, **Guest** is active. PINs and personal tokens are never included.
+`getActiveUser` reads the user profile and role currently active on the kiosk under **Settings > Users & Roles**. Fresh installs and upgrades start with a seeded **Admin** profile active by default, while **Guest** is active when selected, after the idle return timeout on a kiosk whose default profile is **Guest** or while Kiosk Mode is locked on **Guest**. PINs and personal tokens are never included.
 
 | Field | Meaning |
 | --- | --- |
