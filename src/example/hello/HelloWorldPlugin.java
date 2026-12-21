@@ -33,6 +33,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
     private final MusicAssistantDemo musicAssistant = new MusicAssistantDemo();
     private final ArchivePlayerDemo archivePlayer = new ArchivePlayerDemo();
     private final StatsDemo stats = new StatsDemo();
+    private final ViewDemo views = new ViewDemo();
     private PluginHost host;
     private final ShizukuDemo shizuku = new ShizukuDemo();
     private Map<String, Object> savedSettings;
@@ -68,6 +69,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         musicAssistant.start(host);
         archivePlayer.start(host);
         stats.start(host);
+        views.start(host, settings);
         configure(settings);
         shizuku.start(host, settings);
         host.log("Hello World started");
@@ -113,6 +115,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         stats.configure(settings);
         archivePlayer.configure(settings);
         musicAssistant.configure(settings);
+        views.configure(settings);
         Map<String, Object> nextScreensaver = DvdScreensaver.options(settings);
         if (!nextScreensaver.equals(screensaverOptions)) {
             host.publishScreensaverAsset("dvd", "DVD Logo", "dvd/index.html", nextScreensaver);
@@ -144,9 +147,11 @@ public final class HelloWorldPlugin implements KioskPlugin {
             ? 1 - Math.abs(2 * position - 1)
             : (Math.sin(position * Math.PI * 2) + 1) / 2;
         times.add(time);
-        wave.add(amplitude * value);
+        double sampleValue = amplitude * value;
+        wave.add(sampleValue);
         reference.add(amplitude * .5);
         if (times.size() > 120) { times.remove(0); wave.remove(0); reference.remove(0); }
+        views.updateWaveSample(sampleValue, times.size());
     }
 
     private void publishEntities() {
@@ -207,6 +212,10 @@ public final class HelloWorldPlugin implements KioskPlugin {
         else if ("restoreScreensaver".equals(command)) stats.restoreScreensaver();
         else if ("openNextAlarm".equals(command)) links.openNextAlarm();
         else if ("hideAlarms".equals(command)) links.hideAlarms();
+        else if ("openHelloBoard".equals(command)) views.openView(ViewDemo.BOARD_ID, commandArgs(arguments), null);
+        else if ("openHelloCanvas".equals(command)) views.openView(ViewDemo.CANVAS_ID, commandArgs(arguments), null);
+        else if ("openHelloPulse".equals(command)) views.openView(ViewDemo.TEMPLATE_ID, commandArgs(arguments), null);
+        else if ("pulseBoost".equals(command)) views.boostPulse();
         else if ("hide".equals(command)) {
             visible = false;
             host.hideWindow();
@@ -229,6 +238,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         camera.onEvent(event, payload);
         musicAssistant.onEvent(event, payload);
         stats.onEvent(event, payload);
+        views.onEvent(event, payload);
         if ("shizuku.state".equals(event)) {
             shizuku.stateChanged();
         } else if ("window.action".equals(event)) {
@@ -266,6 +276,17 @@ public final class HelloWorldPlugin implements KioskPlugin {
         host.showWindow("Hello World", message + (greetings == 0 ? "" : "\nGreetings: " + greetings), "Say hello");
     }
 
+    private static List<String> commandArgs(Map<String, Object> arguments) {
+        if (arguments == null) return java.util.Collections.emptyList();
+        Object raw = arguments.get("args");
+        if (!(raw instanceof List<?>)) return java.util.Collections.emptyList();
+        List<String> out = new ArrayList<>();
+        for (Object item : (List<?>) raw) {
+            if (item instanceof String && !((String) item).isEmpty()) out.add((String) item);
+        }
+        return out;
+    }
+
     @Override
     public synchronized void stop() {
         // KS revokes the host and removes its windows, charts and entities before stop.
@@ -288,6 +309,7 @@ public final class HelloWorldPlugin implements KioskPlugin {
         musicAssistant.stop();
         archivePlayer.stop();
         stats.stop();
+        views.stop();
         if (sampler != null) { sampler.shutdownNow(); sampler = null; }
         times.clear(); wave.clear(); reference.clear(); phase = 0;
         visible = false;

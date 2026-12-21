@@ -24,7 +24,117 @@
     "camera",
     "barcode",
     "ma",
-    "player"
+    "player",
+    "view"
+  ],
+  "views": [
+    {
+      "key": "hello-board",
+      "title": "Hello Board",
+      "icon": "mdi:view-dashboard-outline",
+      "layout": "standard",
+      "quickControls": true,
+      "tabs": [
+        {
+          "id": "overview",
+          "label": "Overview",
+          "icon": "mdi:compass-outline"
+        },
+        {
+          "id": "tasks",
+          "label": "Tasks",
+          "icon": "mdi:checkbox-marked-circle-outline"
+        },
+        {
+          "id": "controls",
+          "label": "Controls",
+          "icon": "mdi:tune-variant"
+        }
+      ],
+      "actions": [
+        {
+          "id": "add",
+          "label": "Add item",
+          "icon": "mdi:plus",
+          "primary": true
+        },
+        {
+          "id": "reset",
+          "label": "Reset",
+          "icon": "mdi:refresh"
+        }
+      ]
+    },
+    {
+      "key": "hello-canvas",
+      "title": "Hello Canvas",
+      "icon": "mdi:palette-outline",
+      "layout": "full_bleed",
+      "quickControls": true,
+      "tabs": [
+        {
+          "id": "orbit",
+          "label": "Orbit",
+          "icon": "mdi:orbit"
+        },
+        {
+          "id": "waves",
+          "label": "Waves",
+          "icon": "mdi:sine-wave"
+        },
+        {
+          "id": "grid",
+          "label": "Field",
+          "icon": "mdi:grid"
+        }
+      ],
+      "actions": [
+        {
+          "id": "pulse",
+          "label": "Pulse",
+          "icon": "mdi:flare",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "key": "hello-template",
+      "title": "Hello Pulse",
+      "icon": "mdi:pulse",
+      "layout": "standard",
+      "template": "views/hello-template.json",
+      "quickControls": true,
+      "tabs": [
+        {
+          "id": "summary",
+          "label": "Summary",
+          "icon": "mdi:pulse"
+        },
+        {
+          "id": "metrics",
+          "label": "Metrics",
+          "icon": "mdi:gauge"
+        },
+        {
+          "id": "notes",
+          "label": "Controls & Notes",
+          "icon": "mdi:tune"
+        }
+      ],
+      "actions": [
+        {
+          "id": "add_note",
+          "label": "Pin note",
+          "icon": "mdi:pin-outline",
+          "primary": true
+        },
+        {
+          "id": "boost",
+          "label": "Boost",
+          "icon": "mdi:rocket-launch-outline"
+        }
+      ]
+    }
   ],
   "icon": "icon.png",
   "voiceSkinThumbnail": "voice-skin.webp",
@@ -527,6 +637,34 @@
       "default": false,
       "group": "Player demo",
       "description": "Toggle: offer a player under Media Player > Player that plays Creative Commons music from the Internet Archive, with a Music Library source and a queue."
+    },
+    {
+      "key": "viewHeadline",
+      "type": "string",
+      "title": "Board headline",
+      "default": "Household hub",
+      "group": "View demo",
+      "description": "Text input: headline shown in Hello Board and bound as config.viewHeadline in Hello Pulse."
+    },
+    {
+      "key": "viewAccentColor",
+      "type": "color",
+      "title": "Canvas accent",
+      "default": "#1976D2",
+      "group": "View demo",
+      "description": "Color picker: accent color rendered by Hello Canvas."
+    },
+    {
+      "key": "viewTargetSpeed",
+      "type": "number",
+      "title": "Orbit speed",
+      "default": 60,
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "group": "View demo",
+      "description": "Slider: simulation speed in Hello Canvas and target gauge in Hello Pulse."
     }
   ],
   "buttons": [
@@ -638,6 +776,27 @@
         "message": "Its files leave this kiosk. You can download them again at any time.",
         "confirmLabel": "Delete"
       }
+    },
+    {
+      "id": "openBoardView",
+      "title": "Open Hello Board",
+      "label": "Open",
+      "group": "View demo",
+      "description": "Button: opens the standard Java view with tabs, user banner, sub-step detail and touch-claimed controls."
+    },
+    {
+      "id": "openCanvasView",
+      "title": "Open Hello Canvas",
+      "label": "Open",
+      "group": "View demo",
+      "description": "Button: opens the full-bleed Java canvas view behind floating translucent header pills."
+    },
+    {
+      "id": "openPulseView",
+      "title": "Open Hello Pulse",
+      "label": "Open",
+      "group": "View demo",
+      "description": "Button: opens the declarative JSON template view fed by live publishCardData updates."
     }
   ],
   "commands": [
@@ -704,6 +863,22 @@
     {
       "id": "hideAlarms",
       "title": "Close the alarm list"
+    },
+    {
+      "id": "openHelloBoard",
+      "title": "Open Hello Board view"
+    },
+    {
+      "id": "openHelloCanvas",
+      "title": "Open Hello Canvas view"
+    },
+    {
+      "id": "openHelloPulse",
+      "title": "Open Hello Pulse template view"
+    },
+    {
+      "id": "pulseBoost",
+      "title": "Boost Hello Pulse live reading"
     }
   ],
   "triggers": [
@@ -836,6 +1011,14 @@
     },
     {
       "title": "Player demo"
+    },
+    {
+      "title": "View demo",
+      "readingsTitle": "View demo readings",
+      "readings": [
+        "text_sensor.view_state",
+        "text_sensor.view_activity"
+      ]
     }
   ]
 }

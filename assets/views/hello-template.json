@@ -1,0 +1,521 @@
+{
+  "tabs": [
+    {
+      "id": "summary",
+      "label": "Summary",
+      "icon": "mdi:pulse"
+    },
+    {
+      "id": "metrics",
+      "label": "Metrics",
+      "icon": "mdi:gauge"
+    },
+    {
+      "id": "notes",
+      "label": "Controls & Notes",
+      "icon": "mdi:tune"
+    }
+  ],
+  "actions": {
+    "add_note": {
+      "action": "view-state",
+      "input": {
+        "title": "Pin a household note",
+        "placeholder": "Type a quick note for Hello Pulse",
+        "confirm": "Pin note"
+      },
+      "vars": {
+        "note": "=value",
+        "noteAuthor": "=user.name"
+      }
+    },
+    "boost": {
+      "action": "plugin-command",
+      "command": "pulseBoost"
+    }
+  },
+  "type": "scroll",
+  "direction": "vertical",
+  "padding": [12, 24, 24, 24],
+  "gap": 14,
+  "children": [
+    {
+      "visible": "=state.detail != null",
+      "type": "box",
+      "fill": "skin.card",
+      "border": "skin.border",
+      "radius": 24,
+      "padding": 22,
+      "child": {
+        "type": "column",
+        "align": "stretch",
+        "gap": 12,
+        "children": [
+          {
+            "type": "row",
+            "gap": 10,
+            "children": [
+              {
+                "type": "icon",
+                "icon": "mdi:compass-rose",
+                "size": 22,
+                "color": "skin.primary"
+              },
+              {
+                "type": "text",
+                "text": "DECLARATIVE SUB-STEP DETAIL",
+                "size": 12,
+                "weight": "semibold",
+                "color": "skin.primary"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "=state.detailTitle ?? 'Metric detail'",
+            "size": 22,
+            "weight": "semibold",
+            "max_lines": 2
+          },
+          {
+            "type": "text",
+            "text": "=state.detailBody ?? ''",
+            "size": 14,
+            "color": "skin.muted",
+            "max_lines": 4
+          },
+          {
+            "type": "row",
+            "gap": 10,
+            "children": [
+              {
+                "type": "box",
+                "fill": "skin.primary",
+                "radius": 999,
+                "padding": [9, 16],
+                "tap": {
+                  "action": "plugin-command",
+                  "command": "pulseBoost"
+                },
+                "child": {
+                  "type": "text",
+                  "text": "Trigger pulseBoost command",
+                  "size": 13,
+                  "weight": "semibold",
+                  "color": "#FFFFFF"
+                }
+              },
+              {
+                "type": "box",
+                "fill": "skin.box",
+                "radius": 999,
+                "padding": [9, 16],
+                "tap": {
+                  "action": "view-back"
+                },
+                "child": {
+                  "type": "text",
+                  "text": "Back",
+                  "size": 13,
+                  "weight": "semibold"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "visible": "=state.detail == null",
+      "type": "box",
+      "fill": "skin.card",
+      "border": "skin.border",
+      "radius": 24,
+      "padding": 18,
+      "child": {
+        "type": "row",
+        "gap": 14,
+        "children": [
+          {
+            "type": "box",
+            "fill": "skin.box",
+            "radius": 16,
+            "padding": 12,
+            "child": {
+              "type": "icon",
+              "icon": "mdi:account-badge-outline",
+              "size": 26,
+              "color": "skin.primary"
+            }
+          },
+          {
+            "flex": 1,
+            "type": "column",
+            "align": "start",
+            "gap": 4,
+            "children": [
+              {
+                "type": "text",
+                "text": "=config.viewHeadline ?? 'Household hub'",
+                "size": 19,
+                "weight": "semibold"
+              },
+              {
+                "type": "text",
+                "text": "='Active user: ' + (user.name ?? 'Guest') + ' (' + (user.roleName ?? 'Guest') + ')  |  Layout: ' + view.layout + '  |  Theme: ' + (view.dark ? 'dark' : 'light')",
+                "size": 13,
+                "color": "skin.muted",
+                "max_lines": 2
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "fill": "skin.box",
+            "radius": 999,
+            "padding": [8, 14],
+            "tap": {
+              "action": "navigate",
+              "navigation_path": "ks://view/hello-world/hello-board/from-pulse"
+            },
+            "child": {
+              "type": "text",
+              "text": "Open Hello Board",
+              "size": 13,
+              "weight": "semibold",
+              "color": "skin.primary"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "visible": "=state.detail == null && state.note != null && state.note != ''",
+      "type": "box",
+      "fill": "skin.card",
+      "border": "skin.primary",
+      "radius": 20,
+      "padding": 16,
+      "child": {
+        "type": "row",
+        "gap": 12,
+        "children": [
+          {
+            "type": "icon",
+            "icon": "mdi:pin-outline",
+            "size": 20,
+            "color": "skin.primary"
+          },
+          {
+            "flex": 1,
+            "type": "column",
+            "align": "start",
+            "gap": 2,
+            "children": [
+              {
+                "type": "text",
+                "text": "=state.note",
+                "size": 15,
+                "weight": "medium",
+                "max_lines": 2
+              },
+              {
+                "type": "text",
+                "text": "='Pinned by ' + (state.noteAuthor ?? user.name)",
+                "size": 12,
+                "color": "skin.muted"
+              }
+            ]
+          },
+          {
+            "type": "box",
+            "fill": "skin.box",
+            "radius": 999,
+            "padding": [6, 12],
+            "tap": {
+              "action": "view-state",
+              "vars": {
+                "note": ""
+              }
+            },
+            "child": {
+              "type": "text",
+              "text": "Clear",
+              "size": 12,
+              "weight": "medium"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "visible": "=state.detail == null && (view.tab == 'summary' || view.tab == 'metrics')",
+      "type": "grid",
+      "min_tile_width": 320,
+      "gap": 14,
+      "children": [
+        {
+          "type": "box",
+          "fill": "skin.card",
+          "border": "skin.border",
+          "radius": 24,
+          "padding": 18,
+          "tap": {
+            "action": "view-state",
+            "trail": "Simulated wave",
+            "back": true,
+            "vars": {
+              "detail": "wave",
+              "detailTitle": "Simulated wave telemetry",
+              "detailBody": "Fed live from Java via host.publishCardData('pulse', ...) every 2 seconds while the demo chart runs. Tap the header Back button to return."
+            }
+          },
+          "child": {
+            "type": "row",
+            "gap": 14,
+            "children": [
+              {
+                "type": "stack",
+                "width": 68,
+                "height": 68,
+                "children": [
+                  {
+                    "type": "arc",
+                    "size": 68,
+                    "width": 7,
+                    "animate": 300,
+                    "value": "=data.pulse.waveRatio ?? 0.5",
+                    "color": "skin.primary",
+                    "track": "skin.box"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=(data.pulse.wave ?? 50) + '%'",
+                    "size": 13,
+                    "weight": "semibold"
+                  }
+                ]
+              },
+              {
+                "flex": 1,
+                "type": "column",
+                "align": "start",
+                "gap": 4,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Live wave",
+                    "size": 16,
+                    "weight": "semibold"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=(data.pulse.samples ?? 0) + ' samples  |  tap for sub-step'",
+                    "size": 13,
+                    "color": "skin.muted",
+                    "max_lines": 2
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "box",
+          "fill": "skin.card",
+          "border": "skin.border",
+          "radius": 24,
+          "padding": 18,
+          "tap": {
+            "action": "view-state",
+            "trail": "Checklist progress",
+            "back": true,
+            "vars": {
+              "detail": "tasks",
+              "detailTitle": "Shared checklist state",
+              "detailBody": "Hello Board and Hello Pulse share the same plugin session data. Completing or adding tasks in Hello Board updates this gauge immediately."
+            }
+          },
+          "child": {
+            "type": "column",
+            "align": "stretch",
+            "gap": 10,
+            "children": [
+              {
+                "type": "row",
+                "justify": "between",
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Board checklist",
+                    "size": 16,
+                    "weight": "semibold"
+                  },
+                  {
+                    "type": "text",
+                    "text": "=(data.pulse.tasksDone ?? 0) + '/' + (data.pulse.tasksTotal ?? 0)",
+                    "size": 14,
+                    "weight": "semibold",
+                    "color": "skin.primary"
+                  }
+                ]
+              },
+              {
+                "type": "progress",
+                "height": 10,
+                "animate": 250,
+                "value": "=data.pulse.tasksRatio ?? 0",
+                "color": "skin.primary",
+                "track": "skin.box"
+              },
+              {
+                "type": "text",
+                "text": "Tap for sub-step breadcrumb & Back",
+                "size": 13,
+                "color": "skin.muted"
+              }
+            ]
+          }
+        },
+        {
+          "type": "box",
+          "fill": "skin.card",
+          "border": "skin.border",
+          "radius": 24,
+          "padding": 18,
+          "tap": {
+            "action": "plugin-command",
+            "command": "pulseBoost"
+          },
+          "child": {
+            "type": "column",
+            "align": "start",
+            "gap": 6,
+            "children": [
+              {
+                "type": "row",
+                "gap": 8,
+                "children": [
+                  {
+                    "type": "icon",
+                    "icon": "mdi:rocket-launch-outline",
+                    "size": 22,
+                    "color": "skin.primary"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Plugin command bridge",
+                    "size": 16,
+                    "weight": "semibold"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "='Boosts: ' + (data.pulse.boosts ?? 0) + '  |  Orbit speed: ' + (config.viewTargetSpeed ?? 60) + '%'",
+                "size": 14,
+                "weight": "medium"
+              },
+              {
+                "type": "text",
+                "text": "=data.pulse.lastActivity ?? 'Tap to run pulseBoost'",
+                "size": 12,
+                "color": "skin.muted",
+                "max_lines": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "visible": "=state.detail == null && (view.tab == 'summary' || view.tab == 'notes')",
+      "type": "box",
+      "fill": "skin.card",
+      "border": "skin.border",
+      "radius": 24,
+      "padding": 18,
+      "child": {
+        "type": "column",
+        "align": "stretch",
+        "gap": 14,
+        "children": [
+          {
+            "type": "row",
+            "justify": "between",
+            "children": [
+              {
+                "type": "column",
+                "align": "start",
+                "gap": 2,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Declarative view controls",
+                    "size": 16,
+                    "weight": "semibold"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Sliders automatically claim horizontal drags inside Compass.",
+                    "size": 13,
+                    "color": "skin.muted"
+                  }
+                ]
+              },
+              {
+                "type": "toggle",
+                "value": "=state.focusMode ?? true",
+                "on_change": {
+                  "action": "view-state",
+                  "key": "focusMode",
+                  "value": "=value"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "='Local threshold slider: ' + (state.threshold ?? 70) + '%  |  Focus toggle: ' + ((state.focusMode ?? true) ? 'On' : 'Off')",
+            "size": 14,
+            "weight": "medium"
+          },
+          {
+            "type": "slider",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "height": 42,
+            "value": "=state.threshold ?? 70",
+            "on_change": {
+              "action": "view-state",
+              "key": "threshold",
+              "value": "=value"
+            }
+          },
+          {
+            "type": "row",
+            "gap": 10,
+            "children": [
+              {
+                "type": "checkbox",
+                "value": "=state.verified ?? false",
+                "on_change": {
+                  "action": "view-state",
+                  "key": "verified",
+                  "value": "=value"
+                }
+              },
+              {
+                "flex": 1,
+                "type": "text",
+                "text": "Confirm declarative checkbox & state binding",
+                "size": 14
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

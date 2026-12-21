@@ -48,10 +48,13 @@ CAPABILITIES = {
     'overlay', 'native', 'entities', 'host.read', 'host.control', 'shizuku',
     'screensaver', 'screensaver.mode', 'noise', 'ha', 'voice.skin', 'voice.text', 'camera',
     'barcode', 'microphone', 'ma', 'player', 'vision.match', 'voice.match', 'device.owner',
-    'dashboard.skin', 'dashboard.card', 'dashboard.template',
+    'dashboard.skin', 'dashboard.card', 'dashboard.template', 'view',
 }
 # What a plugin without code may declare: Kiosk Satellite reads these from its files and runs nothing.
-DATA_CAPABILITIES = {'dashboard.skin', 'dashboard.card', 'dashboard.template'}
+DATA_CAPABILITIES = {'dashboard.skin', 'dashboard.card', 'dashboard.template', 'view'}
+VIEW_KEYS = {'key', 'title', 'icon', 'layout', 'template', 'quickControls', 'tabs', 'actions'}
+VIEW_ID_PATTERN = re.compile(r'[a-z][a-z0-9_-]{0,39}')
+MDI_ICON_PATTERN = re.compile(r'mdi:[a-z0-9]+(?:-[a-z0-9]+)*')
 DASHBOARD_KEY = re.compile(r'[a-z][a-z0-9-]*')
 CARD_SETTING_KEY = re.compile(r'[a-z][a-z0-9_]*')
 CARD_KEYS = {'key', 'name', 'description', 'icon', 'group', 'template', 'size', 'settings', 'popup'}
@@ -82,7 +85,12 @@ DASHBOARD_APP_VERSION = '2026.12.3'
 # with a popup of its own. Older ones refuse the manifest.
 CARD_EXTRAS_APP_VERSION = '2026.12.10'
 # The first release that takes each of these capabilities. Older ones refuse a manifest that declares it.
-CAPABILITY_APP_VERSIONS = {'vision.match': '2026.12.20', 'voice.match': '2026.12.20', 'microphone': '2026.12.28'}
+CAPABILITY_APP_VERSIONS = {
+    'vision.match': '2026.12.20',
+    'voice.match': '2026.12.20',
+    'microphone': '2026.12.28',
+    'view': '2026.12.29',
+}
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')
 REPOSITORY_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+')
@@ -215,9 +223,12 @@ def validate_manifest(manifest):
     if 'voice.skin' in caps and not {'overlay', 'host.read'} <= caps:
         raise ValueError('voice.skin needs the overlay and host.read capabilities')
     _validate_dashboard(manifest, caps)
+    _validate_views(manifest, caps)
     if data_only:
         if not caps <= DATA_CAPABILITIES:
             raise ValueError('A plugin without code cannot declare this capability')
+        if any('template' not in v for v in (manifest.get('views') or [])):
+            raise ValueError('A plugin without code needs a template for every view')
         if any(manifest.get(kind) for kind in ('commands', 'triggers', 'buttons')):
             raise ValueError('A plugin without code cannot declare commands, triggers or buttons')
     for key, limit in (('description', 1000), ('author', 120), ('license', 120)):
@@ -342,6 +353,65 @@ def _validate_dashboard(manifest, caps):
                     or font.lower().rsplit('.', 1)[-1] not in ('ttf', 'otf')):
                 raise ValueError('Invalid dashboard skin font')
     _check_keys(skins or [], 'dashboard skin')
+
+
+def _validate_views(manifest, caps):
+    """The full-screen plugin view rules from PluginManifest.kt."""
+    if 'views' not in manifest:
+        if 'view' in caps:
+            raise ValueError('view capability needs views')
+        return
+    views = manifest.get('views')
+    if not isinstance(views, list) or not views:
+        raise ValueError('Invalid plugin views')
+    if 'view' not in caps:
+        raise ValueError('views needs the view capability')
+    for view in _limited(views, 4, 'plugin views'):
+        if not isinstance(view, dict) or not set(view) <= VIEW_KEYS:
+            raise ValueError('Unsupported plugin view entry')
+        _key(view, 'plugin view')
+        _text(view, 'title', 40, 'plugin view')
+        if 'icon' in view and not MDI_ICON_PATTERN.fullmatch(_text(view, 'icon', 80, 'plugin view')):
+            raise ValueError('Invalid plugin view icon')
+        if 'layout' in view and view['layout'] not in ('standard', 'full_bleed'):
+            raise ValueError('Invalid plugin view layout')
+        if 'template' in view:
+            _json_asset(_text(view, 'template', 240, 'plugin view'), 'plugin view template')
+        if 'quickControls' in view and not isinstance(view['quickControls'], bool):
+            raise ValueError('Invalid plugin view quickControls')
+        if 'tabs' in view:
+            tabs = view['tabs']
+            if not isinstance(tabs, list) or len(tabs) > 6:
+                raise ValueError('Too many plugin view tabs')
+            tab_ids = set()
+            for tab in tabs:
+                if not isinstance(tab, dict) or not set(tab) <= {'id', 'label', 'icon'}:
+                    raise ValueError('Unsupported plugin view tab entry')
+                tab_id = _text(tab, 'id', 40, 'plugin view tab')
+                if not VIEW_ID_PATTERN.fullmatch(tab_id) or tab_id in tab_ids:
+                    raise ValueError('Invalid or duplicate plugin view tab ID')
+                tab_ids.add(tab_id)
+                _text(tab, 'label', 32, 'plugin view tab')
+                if 'icon' in tab and not MDI_ICON_PATTERN.fullmatch(_text(tab, 'icon', 80, 'plugin view tab')):
+                    raise ValueError('Invalid plugin view tab icon')
+        if 'actions' in view:
+            actions = view['actions']
+            if not isinstance(actions, list) or len(actions) > 3:
+                raise ValueError('Too many plugin view actions')
+            action_ids = set()
+            for action in actions:
+                if not isinstance(action, dict) or not set(action) <= {'id', 'label', 'icon', 'primary'}:
+                    raise ValueError('Unsupported plugin view action entry')
+                action_id = _text(action, 'id', 40, 'plugin view action')
+                if not VIEW_ID_PATTERN.fullmatch(action_id) or action_id in action_ids:
+                    raise ValueError('Invalid or duplicate plugin view action ID')
+                action_ids.add(action_id)
+                _text(action, 'label', 32, 'plugin view action')
+                if 'icon' in action and not MDI_ICON_PATTERN.fullmatch(_text(action, 'icon', 80, 'plugin view action')):
+                    raise ValueError('Invalid plugin view action icon')
+                if 'primary' in action and not isinstance(action['primary'], bool):
+                    raise ValueError('Invalid plugin view action primary flag')
+    _check_keys(views, 'plugin view')
 
 
 def _limited(items, limit, what):
@@ -639,6 +709,9 @@ def _validate_dashboard_files(archive, seen, manifest):
         json_object(template['template'], 131072, 'dashboard template')
         if 'preview' in template:
             read(template['preview'], 524288, 'dashboard template preview')
+    for view in manifest.get('views') or []:
+        if 'template' in view:
+            json_object(view['template'], 131072, 'plugin view template')
 
 
 def _validate_dex(jar):

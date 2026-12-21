@@ -600,5 +600,77 @@ class TokenTest(unittest.TestCase):
             github.get('https://example.com/x', 10)
 
 
+class ViewManifestTest(unittest.TestCase):
+    def test_coded_and_codeless_view_plugins_validate(self):
+        coded = manifest(
+            minAppVersion=cp.CAPABILITY_APP_VERSIONS['view'],
+            capabilities=['view'],
+            views=[
+                {
+                    'key': 'board',
+                    'title': 'Board',
+                    'icon': 'mdi:view-dashboard-outline',
+                    'layout': 'standard',
+                    'tabs': [{'id': 'main', 'label': 'Main', 'icon': 'mdi:home'}],
+                    'actions': [{'id': 'add', 'label': 'Add', 'icon': 'mdi:plus', 'primary': True}],
+                },
+                {
+                    'key': 'pulse',
+                    'title': 'Pulse',
+                    'layout': 'full_bleed',
+                    'template': 'views/pulse.json',
+                },
+            ],
+        )
+        cp.validate_manifest(coded)
+        cp.validate_package(package(coded, {'assets/views/pulse.json': '{"type": "box"}'}), coded)
+
+        codeless = {
+            'schemaVersion': 1,
+            'id': 'pulse-views',
+            'name': 'Pulse Views',
+            'version': '1.0.0',
+            'apiVersion': 1,
+            'minAndroidSdk': 24,
+            'minAppVersion': cp.CAPABILITY_APP_VERSIONS['view'],
+            'description': 'Template-only views',
+            'author': 'Alice',
+            'license': 'MIT',
+            'capabilities': ['view'],
+            'settings': [],
+            'views': [{'key': 'pulse', 'title': 'Pulse', 'template': 'views/pulse.json'}],
+        }
+        cp.validate_manifest(codeless)
+        cp.validate_package(package(codeless, {'assets/views/pulse.json': '{"type": "box"}'}, code=False), codeless)
+
+    def test_rejects_invalid_view_declarations(self):
+        with self.assertRaisesRegex(ValueError, 'view capability'):
+            cp.validate_manifest(manifest(views=[{'key': 'board', 'title': 'Board'}]))
+        codeless_no_tpl = {
+            'schemaVersion': 1,
+            'id': 'bad-views',
+            'name': 'Bad Views',
+            'version': '1.0.0',
+            'apiVersion': 1,
+            'minAndroidSdk': 24,
+            'minAppVersion': cp.CAPABILITY_APP_VERSIONS['view'],
+            'description': 'Missing template on codeless view',
+            'author': 'Alice',
+            'license': 'MIT',
+            'capabilities': ['view'],
+            'settings': [],
+            'views': [{'key': 'board', 'title': 'Board'}],
+        }
+        with self.assertRaisesRegex(ValueError, 'without code needs a template'):
+            cp.validate_manifest(codeless_no_tpl)
+        coded_tpl = manifest(
+            minAppVersion=cp.CAPABILITY_APP_VERSIONS['view'],
+            capabilities=['view'],
+            views=[{'key': 'pulse', 'title': 'Pulse', 'template': 'views/pulse.json'}],
+        )
+        with self.assertRaisesRegex(ValueError, 'plugin view template'):
+            cp.validate_package(package(coded_tpl), coded_tpl)
+
+
 if __name__ == '__main__':
     unittest.main()

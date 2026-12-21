@@ -9,6 +9,7 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | Manifest capability | Host interaction |
 | --- | --- |
 | `overlay` | Show or update the plugin's floating window and [native overlays](overlays.md) |
+| `view` | Offer full-screen [plugin views](views.md) in Compass navigation, Quick Controls, gestures and `ks://view` links |
 | `screensaver` | Register rendering content inside the stock screensaver system and tint the widgets over it. See [Tint the widgets](screensavers.md#tint-the-widgets) |
 | `screensaver.mode` | Choose which screensaver shows while the plugin runs. See [Switch screensavers](screensavers.md#switch-screensavers) |
 | None | Hide its window, log, publish runtime status and charts, save its own settings and receive declared actions |
@@ -69,6 +70,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getCameraViewState` | `{active, viewId, viewName, focusedCameraId}` for the existing camera overlay. IDs and name can be null. No images or stream URLs |
 | `getNavigationView` | `{mode, view, id, dialog, nowPlayingLayout, nowPlayingPanel, nowPlayingSide, nowPlayingControls}`: the page or view on screen. See [Navigation view](#navigation-view) |
 | `getCameraViews` | A list of `{id, name, cameraCount}`, one per camera view set up in KS, in their order. Pass `id` to `showCameraView`. No servers, stream URLs or credentials |
+| `getPluginViews` | A list of `{id, pluginId, pluginName, key, title, icon, layout, template, enabled, available}` for views declared by installed plugins. Pass `id` to `openPluginView`. See [Plugin views](views.md) |
 | `getDashboards` | A list of `{urlPath, title, icon, custom, builtIn, views}`, one per Home Assistant dashboard, with `views` a list of `{path, title, icon, subview}`. Pass a view's `path` to `haNavigate`. Icons are MDI names or null. `custom` marks KS's Custom Pages entry. `builtIn` marks Home Assistant's own pages, such as Energy, History and Media, and the pages integrations add. They have no views, so pass `urlPath` to `haNavigate`. Older Kiosk Satellite releases leave them out. Fails while Home Assistant is not set up or cannot be reached |
 | `getWakeWordState` | `{available, stopWordAvailable, enabled, active, listening, engine, engineLabel, status, statusLabel, muted}`. Engine names can be null. No audio, model files or internal configuration |
 | `getVoiceState` | `{enabled, state, skinSelected, overlay}`. `enabled` is true while the native Voice Satellite runtime is on. `state` is `idle`, `listening`, `processing` or `responding`. `skinSelected` is true while the skin setting of the assistant on screen picks this plugin, or while nothing shows, either skin setting does. `overlay` is `hidden`, `full` or `docked`. See [Voice Satellite state](#voice-satellite-state) and [Voice skins](voice-skins.md) |
@@ -171,6 +173,8 @@ host.executeCommand("showCameraView", Collections.singletonMap("viewId", "front-
 | `showMusicAssistant` | `{}`. Open the configured Music Assistant interface |
 | `openCalendar` | `{view?: "day" \| "week" \| "month" \| "schedule", date?: string}`. Open the full screen calendar, waking the display and dismissing the screensaver. `date` is the day to open on, as `yyyy-MM-dd`. Without them it opens on the default view from **Settings > Calendar** and today. If the calendar is already open, it moves to the view and day asked for |
 | `hideCalendar` | `{}`. Close the calendar |
+| `openPluginView` | `{id: string, args?: string[]}`. Open an enabled [plugin view](views.md) such as `"hello-world/hello-board"` with up to 8 arguments, moving Compass to its slot when placed in the layout or opening it over the screen otherwise |
+| `hidePluginView` | `{}`. Close the active plugin view |
 | `openAlarms` | `{alarm?: "next"}`. Open the full screen alarm list, waking the display and dismissing the screensaver. With `alarm: "next"` it opens the alarm that rings next, snoozed alarms included, on its details page, or the list when no alarm is set. If the list is already open, it moves to that alarm |
 | `hideAlarms` | `{}`. Close the alarm list. An alarm being edited keeps its changes |
 | `snoozeAlarm` | `{}`. Snooze the ringing alarm for the **Snooze length** in **Settings > Alarms**. Fails with `no alarm is ringing` when none rings |
@@ -344,8 +348,9 @@ if ("VOLUME_UP".equals(payload.get("key"))) {
 | `music_library` | The Music Library |
 | `now_playing` | Now Playing, as a view or in place of the screensaver |
 | `camera` | A camera view. `id` is its ID, as `getCameraViews` lists it |
+| `plugin_view` | A [plugin view](views.md). `id` is `<pluginId>/<viewKey>`, as `getPluginViews` lists it |
 
-`id` is null for every view but `camera`. The screensaver is not a view: the view under it stays the one reported, and `screensaver.state` says when it comes and goes. A plugin's own overlays and windows are not reported either. Use it with [`LAYER_VIEWS`](overlays.md#layering) to keep a control on screen across pages, for example to mark the active item of a navigation bar.
+`id` is null for every view except `camera` and `plugin_view`. The screensaver is not a view: the view under it stays the one reported, and `screensaver.state` says when it comes and goes. A plugin's own overlays and windows are not reported either. Use it with [`LAYER_VIEWS`](overlays.md#layering) to keep a control on screen across pages, for example to mark the active item of a navigation bar.
 
 `dialog` says what a native dashboard shows over its view while `view` is `dashboard`, and is null otherwise:
 
