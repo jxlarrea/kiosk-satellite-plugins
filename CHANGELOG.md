@@ -4,6 +4,8 @@
 
 ### Changed
 
+- docs/ks-api.md lists the new `inCompass` field of `getPluginViews`: whether the user has the view in their Compass layout. Kiosk Satellite releases up to 2026.12.29 leave it out. The same entry named a `template` field that never existed. The field is `isTemplate`, and `label` and `quickControls` were missing. docs/views.md has two new sections, **In the Compass layout** and **Know when the user comes and goes**, the second about `onShow`, `onHide` and the `navigation.view` event.
+
 - `host.maCall` now allows the read-only `audio_analysis/wave_form` command under the `ma` capability (kiosk-satellite#2038). Pass `item_id` and `provider_instance_id_or_domain` from a queue item's `streamdetails` to read the track's 1800 stored RMS waveform bins (`0.0` to `1.0`) or `null` when no analysis exists while other `audio_analysis/` commands stay refused. Needs Kiosk Satellite 2026.12.28 or later (releases up to 2026.12.27 refuse it with `not_allowed`) and Music Assistant 2.10 or later. docs/music-assistant.md lists it under **Run commands**.
 
 - docs/ks-api.md lists `people` on the `detection.presence` event: how many people the device's person sensor sees, or `null` when it has no count, such as a Meta Portal with **Enable AI logging** off (kiosk-satellite#2015). Kiosk Satellite releases up to 2026.12.26 send `present` alone.

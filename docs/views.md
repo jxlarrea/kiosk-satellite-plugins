@@ -69,15 +69,15 @@ host.registerView("hello-board", new BoardFactory());
 
 `PluginViewFactory.create(Context context, KsTheme theme, KsViewContext viewContext)` runs on Android's main thread when the view is mounted in Compass or opened over the dashboard. All lifecycle callbacks run on the main thread:
 
-- `onShow(View view, List<String> args)` runs when the view becomes active or receives new deep-link arguments from `ks://view/<pluginId>/<viewKey>/<arg1>/...`.
-- `onHide(View view)` runs when the user swipes away or closes the view. Pause animations or timers here.
+- `onShow(View view, List<String> args)` runs right after `create`, each time the user swipes to the view or opens it. It also runs when a view already on screen receives new deep-link arguments from `ks://view/<pluginId>/<viewKey>/<arg1>/...`.
+- `onHide(View view)` runs when the user swipes away or closes the view, right before `onDestroy`. Pause animations or timers here.
 - `onThemeChanged(View view, KsTheme theme)` runs live whenever the kiosk switches between light and dark themes or updates its palette.
 - `onUserChanged(View view, Map<String, Object> user)` runs immediately when the active user changes from the eyebrow profile switcher, Vision Match or Voice Match.
 - `onLayoutChanged(View view, KsViewContext viewContext)` runs when `viewContext.layoutClass()` (`"roomy"`, `"short"` or `"narrow"`) or `viewContext.headerInsetDp()` changes.
 - `onTabSelected(View view, String tabId)` runs when the user picks a mode tab in the shared header.
 - `onAction(View view, String actionId)` runs when the user taps a header action button or narrow-screen floating action button.
 - `onBack(View view)` runs when `canGoBack` is set on the header and the user presses Back. Return `true` when your view handled a sub-step or `false` to let Kiosk Satellite close the view or return to the Compass center.
-- `onDestroy(View view)` runs when the platform view is disposed.
+- `onDestroy(View view)` runs when the platform view is disposed. The next visit calls `create` again, so keep anything that must last in the plugin and not in the view.
 
 ### Matching Kiosk Satellite surfaces and typography
 
@@ -141,6 +141,32 @@ When the view is placed in the Compass layout, opening its link or tapping its Q
 Plugins with `host.read` can list available views via `getPluginViews`. Plugins with `host.control` can open or close views via `openPluginView` (`{id: "<pluginId>/<viewKey>", args?: [...]}`), `hidePluginView` or `openKioskLink`.
 
 Under **Settings > Users & Roles**, each role has a **Plugin views** permission (enabled by default for Admin and Household, off for Restricted and Guest) and an **Allow all plugin views** toggle that can narrow access to specific `<pluginId>/<viewKey>` views per role. Disallowed Compass slots and Quick Controls tiles collapse automatically for that user.
+
+### In the Compass layout
+
+Only the user can add a view to Compass. `getPluginViews` says whether they did, with `inCompass` true for a view in the center or on a side:
+
+```java
+host.executeCommand("getPluginViews", Collections.emptyMap(), (ok, data, error) -> {
+    if (!ok) return;
+    for (Object item : (List<?>) data) {
+        Map<?, ?> view = (Map<?, ?>) item;
+        if ("hello-world/hello-board".equals(view.get("id"))) {
+            showCompassHint(!Boolean.TRUE.equals(view.get("inCompass")));
+        }
+    }
+});
+```
+
+`inCompass` follows the active user. A view on a side that their role cannot open is false. Kiosk Satellite fires no event when the layout changes, so read it again when you need it, such as in `onShow` or on the `user.state` event. Kiosk Satellite releases up to 2026.12.29 leave `inCompass` out.
+
+### Know when the user comes and goes
+
+A Java view has `onShow` and `onHide`. They run the same way for a Compass swipe and for a view opened from a link, gesture or Quick Controls tile.
+
+A plugin with `host.read` can also subscribe to `navigation.view`, which is the way to follow a template view. The user is on your view while `view` is `plugin_view` and `id` is your view's `<pluginId>/<viewKey>`. They left it when the next event names anything else. `getNavigationView` reads the same thing at any time.
+
+The two differ when something covers the view. A camera view or Now Playing on top changes `navigation.view` but does not run `onHide`, since your view is still open under it. The screensaver changes neither. Follow `screensaver.state` for that.
 
 ## Hello World examples
 
