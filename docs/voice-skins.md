@@ -41,6 +41,8 @@ Draw only while `getVoiceState` returns `skinSelected: true`, or the latest `voi
 
 Follow `voice.overlay` rather than `voice.state` to decide when to show. The overlay also shows for **Preview** and while an answer stays on screen after it is spoken. `voice.state` reads `idle` at those times.
 
+Use `voice.state` to tell listening, thinking and speaking apart. It also works on a [companion screen](ks-api.md#companion-screens), which shows the turns of another kiosk. `getVoiceState` returns `enabled: false` and `companion: true` there, so don't draw Voice Satellite as off when `companion` is true. Kiosk Satellite releases up to 2026.12.32 send no `voice.state` on a companion screen.
+
 Show the overlay with `onTop(true)` so it draws over the screensaver, camera views and the black screen-off cover, and with `touchable(false)` unless it has controls. Touches that pass through reach KS, which dismisses the turn on a double tap.
 
 ```java

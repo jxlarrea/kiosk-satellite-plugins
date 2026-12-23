@@ -41,7 +41,8 @@ final class VoiceDemo {
                 if (this.host == null || current != generation || live) return;
                 Map<?, ?> state = ok && data instanceof Map ? (Map<?, ?>) data : null;
                 String value = state == null ? "Not available"
-                    : Boolean.TRUE.equals(state.get("enabled")) ? String.valueOf(state.get("state"))
+                    // A companion screen shows another kiosk's turns while its own Voice Satellite is off.
+                    : Boolean.TRUE.equals(state.get("enabled")) || Boolean.TRUE.equals(state.get("companion")) ? String.valueOf(state.get("state"))
                     : "Voice Satellite is off";
                 this.host.publishTextSensor("voice_state", "Voice Satellite state", value);
             }

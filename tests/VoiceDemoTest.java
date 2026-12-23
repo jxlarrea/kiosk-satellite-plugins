@@ -62,6 +62,17 @@ public final class VoiceDemoTest {
         host.reads.get(2).onResult(true, state(false, "idle"), null);
         assert "Voice Satellite is off".equals(host.values.get("voice_state"));
 
+        // A companion screen has no Voice Satellite of its own and still follows the turn it shows.
+        demo.configure(host, off);
+        demo.configure(host, on);
+        Map<String, Object> companion = state(false, "listening");
+        companion.put("companion", true);
+        host.reads.get(3).onResult(true, companion, null);
+        assert "listening".equals(host.values.get("voice_state"));
+
+        demo.configure(host, off);
+        demo.configure(host, on);
+        host.reads.get(4).onResult(true, state(false, "idle"), null);
         demo.stop();
         demo.onEvent("ks.voice.state", Collections.singletonMap("state", "listening"));
         assert "Voice Satellite is off".equals(host.values.get("voice_state"));

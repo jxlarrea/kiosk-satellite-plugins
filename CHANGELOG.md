@@ -4,6 +4,8 @@
 
 ### Changed
 
+- `voice.state` and `getVoiceState` follow the turn a companion screen shows (kiosk-satellite#2112). A companion screen shows the voice turns of another kiosk, and `state` stayed at `idle` there, so a voice skin could not tell listening from thinking or speaking. The new `companion` field is true on a companion screen. `enabled` stays false there because the kiosk runs no Voice Satellite of its own, so check `companion` before you treat Voice Satellite as off. The Voice Satellite demo in Hello World does this. Kiosk Satellite releases up to 2026.12.32 leave out `companion` and send no `voice.state` on a companion screen.
+
 - A voice skin can show the picture of the person talking. `getSpeakerPicture`, under the `voice.match` capability, returns the picture of their Home Assistant person. `getVoiceMatch` and `voice.match` have two new fields: `speaker.picture` says if there is one and `showPicture` if **Show speaker profile picture** is on. `show` now also needs the new **Show speaker name** setting, so a skin that follows it hides the name with no change. docs/voice-skins.md shows how to draw both and docs/ks-api.md lists the fields. Kiosk Satellite releases up to 2026.12.31 have none of this.
 
 - docs/ks-api.md lists the new `inCompass` field of `getPluginViews`: whether the user has the view in their Compass layout. Kiosk Satellite releases up to 2026.12.29 leave it out. The same entry named a `template` field that never existed. The field is `isTemplate`, and `label` and `quickControls` were missing. docs/views.md has two new sections, **In the Compass layout** and **Know when the user comes and goes**, the second about `onShow`, `onHide` and the `navigation.view` event.

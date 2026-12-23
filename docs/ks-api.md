@@ -73,7 +73,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getPluginViews` | A list of `{id, pluginId, pluginName, key, title, label, icon, layout, isTemplate, quickControls, enabled, available, inCompass}` for views declared by installed plugins. `icon` is left out for a view without one. `inCompass` says whether the view is in the [Compass layout](views.md#in-the-compass-layout). Pass `id` to `openPluginView`. See [Plugin views](views.md) |
 | `getDashboards` | A list of `{urlPath, title, icon, custom, builtIn, views}`, one per Home Assistant dashboard, with `views` a list of `{path, title, icon, subview}`. Pass a view's `path` to `haNavigate`. Icons are MDI names or null. `custom` marks KS's Custom Pages entry. `builtIn` marks Home Assistant's own pages, such as Energy, History and Media, and the pages integrations add. They have no views, so pass `urlPath` to `haNavigate`. Older Kiosk Satellite releases leave them out. Fails while Home Assistant is not set up or cannot be reached |
 | `getWakeWordState` | `{available, stopWordAvailable, enabled, active, listening, engine, engineLabel, status, statusLabel, muted}`. Engine names can be null. No audio, model files or internal configuration |
-| `getVoiceState` | `{enabled, state, skinSelected, overlay}`. `enabled` is true while the native Voice Satellite runtime is on. `state` is `idle`, `listening`, `processing` or `responding`. `skinSelected` is true while the skin setting of the assistant on screen picks this plugin, or while nothing shows, either skin setting does. `overlay` is `hidden`, `full` or `docked`. See [Voice Satellite state](#voice-satellite-state) and [Voice skins](voice-skins.md) |
+| `getVoiceState` | `{enabled, state, companion, skinSelected, overlay}`. `enabled` is true while the native Voice Satellite runtime is on. `state` is `idle`, `listening`, `processing` or `responding`. `companion` is true on a [companion screen](#companion-screens), where `enabled` is false and `state` follows the turn of the kiosk it shows. `skinSelected` is true while the skin setting of the assistant on screen picks this plugin, or while nothing shows, either skin setting does. `overlay` is `hidden`, `full` or `docked`. See [Voice Satellite state](#voice-satellite-state) and [Voice skins](voice-skins.md) |
 | `getVoiceAppearance` | `{theme, background, textScale, reactive}`: Voice Satellite's Appearance settings a skin follows. See [Appearance settings](voice-skins.md#appearance-settings) |
 | `getVoiceText` | `{command, answer, tools, streaming, announcement}`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `getIntercomState` | `{enabled, state, kiosk, dnd}`. `enabled` is true while the intercom is on. See [Intercom state](#intercom-state) |
@@ -267,7 +267,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `detection.person` | `held`: false on arrival, true while presence continues |
 | `detection.presence` | `present`: boolean from the device person sensor. `people`: how many people are in view, or `null` when the sensor has no count (a Meta Portal with **Enable AI logging** off) |
 | `voice.interaction` | `active`: boolean, `source`: `page`, `sendspin` or `command`. No speech or conversation content |
-| `voice.state` | `state`: `idle`, `listening`, `processing` or `responding`. See [Voice Satellite state](#voice-satellite-state) |
+| `voice.state` | `state`: `idle`, `listening`, `processing` or `responding`. `companion`: true on a [companion screen](#companion-screens). See [Voice Satellite state](#voice-satellite-state) |
 | `voice.overlay` | `overlay`: `hidden`, `full` or `docked`, as the voice overlay shows. See [Voice skins](voice-skins.md#when-to-draw) |
 | `voice.level` | `level`: 0 to 1, the level the reactive bar follows. 0 while Reactive activity bar is off. No audio. See [Voice level](voice-skins.md#voice-level) |
 | `voice.skin` | `selected`: true while the skin setting of the assistant on screen picks this plugin. See [Voice skins](voice-skins.md) |
@@ -388,7 +388,7 @@ The `nowPlaying` fields say how Now Playing is drawn while `view` is `now_playin
 
 It covers realtime conversations too. A realtime conversation runs no Assist pipeline, so Home Assistant's `assist_satellite` entity stays at `idle` through it while `voice.state` moves through listening and responding as the conversation goes. Following `voice.state` also needs no Home Assistant connection and does not break when the device or its entities are renamed.
 
-The state comes from the native Voice Satellite runtime. While it is off, `getVoiceState` returns `enabled: false` with `state: "idle"` and no events arrive. The event only fires on changes, so read `getVoiceState` once after subscribing. A change can arrive before the read returns, so let an event win over an older read. No speech, transcript or answer text is included. A plugin that declares `voice.text` can read the words with [`getVoiceText`](voice-skins.md#conversation-text).
+The state comes from the native Voice Satellite runtime. While it is off, `getVoiceState` returns `enabled: false` with `state: "idle"` and no events arrive, except on a [companion screen](#companion-screens). The event only fires on changes, so read `getVoiceState` once after subscribing. A change can arrive before the read returns, so let an event win over an older read. No speech, transcript or answer text is included. A plugin that declares `voice.text` can read the words with [`getVoiceText`](voice-skins.md#conversation-text).
 
 ```java
 host.subscribe("voice.state");
@@ -401,6 +401,19 @@ if (event.equals("ks.voice.state")) showState((String) payload.get("state"));
 ```
 
 Older KS versions reject the `voice.state` subscription with `IllegalArgumentException`. See [VoiceDemo.java](../src/example/hello/VoiceDemo.java) for a complete example that handles both.
+
+#### Companion screens
+
+A companion screen shows the voice turns of another kiosk and runs no Voice Satellite of its own. `getVoiceState` and `voice.state` have `companion: true` there, and `state` follows the turn it shows. `enabled` stays false because the kiosk doesn't listen. Don't treat `enabled: false` as "no turns" without checking `companion` first:
+
+```java
+boolean companion = Boolean.TRUE.equals(state.get("companion"));
+boolean off = !companion && !Boolean.TRUE.equals(state.get("enabled"));
+```
+
+On a companion screen `voice.state` differs from the **Voice Satellite** sensor on the ESPHome device, which only follows the kiosk's own turns.
+
+Kiosk Satellite releases up to 2026.12.32 leave out `companion`. On a companion screen they return `state: "idle"` and send no `voice.state` events.
 
 ### Clock Night mode
 
