@@ -149,21 +149,41 @@ if (event.equals("ks.voice.text")) {
 
 ## Who is talking
 
-With `voice.match`, `getVoiceMatch` and the `voice.match` event return who Voice Match recognized, with their name and color in Ground Control, their Home Assistant person and user and how close the voice was. Draw the name only while `show` is true, as the built-in skins do with **Show who is talking**. They show it before the command, in the person's color, once `state` is `recognized`. The fields are under [Who is talking](ks-api.md#who-is-talking).
+With `voice.match`, `getVoiceMatch` and the `voice.match` event return who Voice Match recognized, with their name and color, their Home Assistant person and user and how close the voice was. `getSpeakerPicture` returns their picture. The built-in skins show both before the command once `state` is `recognized`:
+
+- **The name**, in the person's color, while `show` is true (**Show speaker name**).
+- **The picture**, in a circle with a border in the person's color, while `showPicture` is true (**Show speaker profile picture**). When `speaker.picture` is false, the circle has the first letter of their name in white on their color.
+
+Follow each flag on its own, as the user can turn off one and keep the other. Both are false while **Show who is talking** is off. The fields are under [Who is talking](ks-api.md#who-is-talking).
 
 ```java
 host.subscribe("voice.match");
 
 // In KioskPlugin.onEvent:
 if (event.equals("ks.voice.match")) {
-    Map<?, ?> speaker = (Map<?, ?>) payload.get("speaker");
-    boolean show = Boolean.TRUE.equals(payload.get("show"))
-            && "recognized".equals(payload.get("state"));
-    String name = show ? (String) speaker.get("name") : null;
-    String color = show ? (String) speaker.get("color") : null;
-    // Hand the name and color to the overlay view on its own thread.
+    Map<?, ?> speaker = "recognized".equals(payload.get("state"))
+            ? (Map<?, ?>) payload.get("speaker") : null;
+    String name = speaker == null ? null : (String) speaker.get("name");
+    String color = speaker == null ? null : (String) speaker.get("color");
+    boolean showName = name != null && Boolean.TRUE.equals(payload.get("show"));
+    boolean showPicture = name != null && Boolean.TRUE.equals(payload.get("showPicture"));
+    // Hand these to the overlay view on its own thread. It draws the first
+    // letter of the name until a picture arrives.
+    if (showPicture && Boolean.TRUE.equals(speaker.get("picture"))) {
+        Object id = speaker.get("id");
+        host.executeCommand("getSpeakerPicture", Collections.emptyMap(), (ok, data, error) -> {
+            if (!ok) return;
+            Map<?, ?> result = (Map<?, ?>) data;
+            if (!Objects.equals(id, result.get("id"))) return;
+            byte[] bytes = Base64.decode((String) result.get("data"), Base64.DEFAULT);
+            Bitmap picture = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+            // Hand the picture to the overlay view too.
+        });
+    }
 }
 ```
+
+Kiosk Satellite releases up to 2026.12.31 leave out `showPicture` and `speaker.picture`, so the skin shows only the name there.
 
 ## Example
 

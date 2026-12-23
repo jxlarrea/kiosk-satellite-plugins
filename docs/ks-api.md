@@ -22,7 +22,7 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | `voice.skin` | Appear in Voice Satellite's skin lists and draw the turn in place of the KS overlay. Requires `overlay` and `host.read`. See [Voice skins](voice-skins.md) |
 | `voice.text` | Read what the user said and the assistant answered. Requires `host.read`. See [Conversation text](voice-skins.md#conversation-text) |
 | `vision.match` | Read who Vision Match sees at the kiosk. Requires `host.read`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
-| `voice.match` | Read who Voice Match recognized in a voice command. Requires `host.read`. See [Who is talking](#who-is-talking) |
+| `voice.match` | Read who Voice Match recognized in a voice command and their picture. Requires `host.read`. See [Who is talking](#who-is-talking) |
 | `camera` | Receive frames from the device camera. See [Camera frames](camera.md#camera-frames) |
 | `barcode` | Open the KS scanner and read a barcode or a QR code. See [Scan a code](camera.md#scan-a-code) |
 | `microphone` | Receive 16 kHz mono PCM frames from the shared microphone capture. See [Microphone](microphone.md) |
@@ -89,7 +89,8 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
 | `getNoiseLevel` | `{available, dbfs, held, updated}`. Requires `noise`. See [Room noise level](#room-noise-level) |
 | `getVisionMatch` | `{enabled, atKiosk, people, present, looking}`. Requires `vision.match`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
-| `getVoiceMatch` | `{enabled, show, state, speaker}`. Requires `voice.match`. See [Who is talking](#who-is-talking) |
+| `getVoiceMatch` | `{enabled, show, showPicture, state, speaker}`. Requires `voice.match`. See [Who is talking](#who-is-talking) |
+| `getSpeakerPicture` | `{id, data}`: the Home Assistant picture of the person talking as base64 image bytes. Requires `voice.match`. See [Who is talking](#who-is-talking) |
 | `getHaEntityState` | `{entityId: string}` arguments. Returns `{entityId, status, state, attributes, lastChanged, lastUpdated}`. Read-only HA entity snapshot. See the [Home Assistant guide](home-assistant.md) |
 | `haStatus` | `{configured, connected}` booleans reflecting KS's existing Home Assistant connection check. This does not initiate a new connection check |
 | `getSendspinPlayer` | `{enabled, running, connected, playing, clientId, playerName, serverName, maConfigured, maPlayerId, maServerId, maServerName, maServerVersion}`: the kiosk's own Sendspin player and the Music Assistant player that stands for it. See [The kiosk's player](music-assistant.md#the-kiosks-player) |
@@ -729,14 +730,20 @@ To start a voice turn when someone is looking at the kiosk, call `openKioskLink`
 | Field | Meaning |
 | --- | --- |
 | `enabled` | True while Voice Match is on and Ground Control is connected. `state` is `none` and `speaker` null while it is false |
-| `show` | True while **Show who is talking** is on. The built-in skins show the speaker's name only then. See [Who is talking](voice-skins.md#who-is-talking) |
+| `show` | True while **Show who is talking** and **Show speaker name** are on. The built-in skins show the speaker's name only then. See [Who is talking](voice-skins.md#who-is-talking) |
+| `showPicture` | True while **Show who is talking** and **Show speaker profile picture** are on. The built-in skins show the speaker's picture only then |
 | `state` | `none` before the first voice command and after one where nobody was recognized, `matching` while a command waits for its voice to be recognized, `recognized` for an enrolled voice and `unknown` for a voice nobody enrolled |
-| `speaker` | Who is talking, as described under [People](#people), with `by` added. Null while `state` is `none` or `matching` |
+| `speaker` | Who is talking, as described under [People](#people), with `by` and `picture` added. `color` and `person` come from their profile under **Users & Roles** when one is linked. Null while `state` is `none` or `matching` |
 | `speaker.by` | How the voice was recognized: `voice` by the voice alone, `wake_word` by the wake word, `only_person` because only one person is enrolled or `face` because Face Recognition saw them at the kiosk. Null for a voice nobody enrolled |
+| `speaker.picture` | True when their Home Assistant person has a picture, for `getSpeakerPicture` |
 
 A voice command starts as `matching`. The voice is usually recognized while the user is still talking, so the speaker often arrives before the command is done and sometimes after it. A voice nobody enrolled comes as `unknown` with only a `score`. The speaker stays after the command ends until the next one starts, like the kiosk's **Speaker** sensor. A command that ends with nobody recognized goes back to `none`.
 
-`voice.match` fires when any field changes, including when the user changes **Show who is talking**.
+`getSpeakerPicture` takes no arguments and returns the picture of the last recognized speaker, the one their Home Assistant person has. `data` is the image as Home Assistant sends it, usually a square PNG or JPEG of 512 pixels, at most 2 MB. `id` is the speaker's id, so a picture that arrives after the next command started can be told apart. It fails when nobody is recognized and when `speaker.picture` is false. Draw the first letter of their name on their color then, as the built-in skins do. The picture is read from Home Assistant on each call, so keep it by `id` instead of asking again for each frame.
+
+`voice.match` fires when any field changes, including when the user changes **Show who is talking** or one of the two settings under **Voice Satellite > Appearance > Ground Control Voice Match**. `picture` can turn true shortly after the speaker is recognized, once Home Assistant has answered.
+
+Kiosk Satellite releases up to 2026.12.31 have no `getSpeakerPicture` and leave out `showPicture` and `speaker.picture`. There, `show` follows only **Show who is talking**, and `color` and `person` are always Ground Control's.
 
 Kiosk Satellite releases up to 2026.12.19 refuse a manifest that declares `vision.match` or `voice.match`, so set `minAppVersion` to 2026.12.20 or later. Community Plugins refuses a submission that declares either one with an older `minAppVersion`. For a plugin already listed, the index names 2026.12.20 even when the manifest names less, so **Browse plugins** on an older kiosk says which release it needs. Releases up to 2026.12.19 had `face.recognition` with `getFaceRecognition`, `face.recognition` and `face.arrival` in their place. Later releases refuse a manifest that declares it.
 
