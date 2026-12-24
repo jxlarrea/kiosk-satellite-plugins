@@ -370,6 +370,11 @@
     "added": "2026-12-13"
   },
   {
+    "repository": "nquirmbach/kiosk-satellite-christmas-clock",
+    "id": "christmas-clock",
+    "added": "2026-12-24"
+  },
+  {
     "repository": "nyok92/KS-alarmo-panel-card",
     "id": "alarmo-panel",
     "added": "2026-12-23"
