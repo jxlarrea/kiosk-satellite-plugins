@@ -210,6 +210,11 @@
     "added": "2026-12-11"
   },
   {
+    "repository": "fluidman/kiosk-satellite-music-shelf",
+    "id": "music-shelf",
+    "added": "2026-12-24"
+  },
+  {
     "repository": "hmmbob/kiosk-satellite-bing-wallpapers",
     "id": "kiosk-satellite-bing-wallpapers",
     "added": "2026-10-21"
