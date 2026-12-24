@@ -253,6 +253,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `screensaver.countdown` | `due`: ISO 8601 UTC string or null |
 | `screensaver.view` | `view`: active overlay mode string or null. Dim mode has no overlay |
 | `screensaver.appearance` | The `getScreensaverAppearance` fields. Fires when Night mode starts or ends on the clock, its colors change, the view changes or the Now Playing player opens, closes or changes layout. See [Clock Night mode](#clock-night-mode) |
+| `screensaver.slide` | `direction`: `next` or `previous`. Only sent to the plugin whose screensaver is on screen, when a slide action asks for the next or previous slide. See [Step slides](screensavers.md#step-slides) |
 | `screen.state` | `on`: boolean, `source`: `app`, `system` or `probe` |
 | `screen.brightness` | `level`: configured control level, `panel`: actual panel level. Both normalized to 0 through 1 |
 | `screen.ambient` | `on`: boolean indicating detected ambient display behavior |
@@ -789,6 +790,7 @@ These methods operate on resources owned by the plugin and are part of SDK 1.
 | `publishScreensaverView(key, title, factory)` | With `screensaver`, register a screensaver drawn by a native Android view. See [Draw it natively](screensavers.md#draw-it-natively) |
 | `publishScreensaverView(key, title, factory, touch)` | With `touch` set, single taps reach the view and a double tap closes the screensaver. See [Take taps](screensavers.md#take-taps) |
 | `publishScreensaverView(key, title, factory, touch, alarms)` | With `alarms` set and `host.control` declared, an alarm rings on the screensaver instead of on its own view. Needs `touch`. See [Show alarms](screensavers.md#show-alarms) |
+| `publishScreensaverView(key, title, factory, touch, alarms, closes)` | With `closes` set and `host.control` declared, a double tap no longer closes the screensaver and the plugin closes it with `stopScreensaver`. Needs `touch`. See [Close it yourself](screensavers.md#close-it-yourself) |
 | `publishScreensaver(key, title, html)` / `removeScreensaver(key)` | With `screensaver`, register or withdraw rendering content inside the stock screensaver system. See [screensavers](screensavers.md). |
 | `publishSeries(key, chart)` | Publish a read-only chart in the plugin subpage. Up to four charts per session with four series and 240 samples each. See the [chart API](charts.md) |
 | `removeSeries(key)` | Remove a chart from the active plugin session |

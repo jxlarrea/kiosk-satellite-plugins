@@ -4,6 +4,12 @@
 
 ### Changed
 
+- Add `host.publishScreensaverView(key, title, factory, touch, alarms, closes)`. With `closes` set, a double tap no longer closes the plugin's native screensaver. Every touch is the view's and the plugin closes the screensaver with `stopScreensaver`. It needs `touch` and the `host.control` capability. Kiosk Satellite releases up to 2026.12.33 throw `UnsupportedOperationException` or `LinkageError`. docs/screensavers.md describes it under Close it yourself (kiosk-satellite#2128).
+
+- Add the `screensaver.slide` event to `host.read`. The **Screensaver next slide** and **Screensaver previous slide** buttons in Home Assistant now reach the plugin whose screensaver is on screen, with `direction` set to `next` or `previous`. Kiosk Satellite releases up to 2026.12.33 reject the subscription with `IllegalArgumentException`. docs/screensavers.md describes it under Step slides (kiosk-satellite#2128).
+
+- Two quick swipes no longer close a native screensaver published with `touch`. They counted as a double tap in Kiosk Satellite releases up to 2026.12.33 (kiosk-satellite#2128).
+
 - `voice.state` and `getVoiceState` follow the turn a companion screen shows (kiosk-satellite#2112). A companion screen shows the voice turns of another kiosk, and `state` stayed at `idle` there, so a voice skin could not tell listening from thinking or speaking. The new `companion` field is true on a companion screen. `enabled` stays false there because the kiosk runs no Voice Satellite of its own, so check `companion` before you treat Voice Satellite as off. The Voice Satellite demo in Hello World does this. Kiosk Satellite releases up to 2026.12.32 leave out `companion` and send no `voice.state` on a companion screen.
 
 - A voice skin can show the picture of the person talking. `getSpeakerPicture`, under the `voice.match` capability, returns the picture of their Home Assistant person. `getVoiceMatch` and `voice.match` have two new fields: `speaker.picture` says if there is one and `showPicture` if **Show speaker profile picture** is on. `show` now also needs the new **Show speaker name** setting, so a skin that follows it hides the name with no change. docs/voice-skins.md shows how to draw both and docs/ks-api.md lists the fields. Kiosk Satellite releases up to 2026.12.31 have none of this.

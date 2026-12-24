@@ -90,7 +90,7 @@ Pass `true` as a fourth argument to give the view its taps, so it can have butto
 host.publishScreensaverView("light", "Night light", factory, true);
 ```
 
-Single taps then reach the view and a double tap closes the screensaver, the same way **Double tap to dismiss** works on the Home Assistant Dashboard screensaver. Show a hint such as "Double tap to close", because KS does not draw one. Motion, a face, the wake word and the back button still close the screensaver as usual. A quick double tap on a button presses it once and then closes the screensaver, so leave room between controls. Kiosk Satellite versions without it throw `UnsupportedOperationException` or `LinkageError`. Catch both and publish without touch to keep the screensaver working there:
+Single taps then reach the view and a double tap closes the screensaver, the same way **Double tap to dismiss** works on the Home Assistant Dashboard screensaver. Show a hint such as "Double tap to close", because KS does not draw one. Motion, a face, the wake word and the back button still close the screensaver as usual. A quick double tap on a button presses it once and then closes the screensaver, so leave room between controls or [close it yourself](#close-it-yourself). Swipes reach the view too. A swipe does not count as the first tap of a double tap, so several in a row do not close the screensaver. In Kiosk Satellite releases up to 2026.12.33 two quick swipes do. Kiosk Satellite versions without it throw `UnsupportedOperationException` or `LinkageError`. Catch both and publish without touch to keep the screensaver working there:
 
 ```java
 try {
@@ -99,6 +99,25 @@ try {
     host.publishScreensaverView("light", "Night light", factory);
 }
 ```
+
+### Close it yourself
+
+Declare `host.control` beside `screensaver` and pass `true` as a sixth argument to turn the double tap off. Every touch is then the view's, however fast, and the plugin closes the screensaver with `stopScreensaver`:
+
+```java
+host.publishScreensaverView("photos", "Photos", factory, true, false, true);
+
+// In the view, for a tap in the middle:
+host.executeCommand("stopScreensaver", Collections.emptyMap(), (ok, data, error) -> {});
+```
+
+Always give people a way to close it by touch, such as a tap in the middle or an X. KS adds none, and a kiosk on a wall may have no back button. Motion, a face, the wake word and the back button still close it as usual. With **Only allowed users dismiss it** on, no touch reaches the view until an allowed user is recognized.
+
+With `alarms` on too, a double tap does not close it during a ring either. Your Snooze and Stop buttons are then the way to end the ring by touch. If the plugin calls `stopScreensaver` during a ring, the alarm rings on over its own view.
+
+The call throws `IllegalArgumentException` without touch and `IllegalStateException` without `host.control`. Kiosk Satellite releases up to 2026.12.33 throw `UnsupportedOperationException` or `LinkageError`. Catch both and publish with touch alone. A double tap closes the screensaver there.
+
+### When the view goes away
 
 `onDestroy` means the screensaver is gone: dismissed, switched to another mode or covered by full-screen Now Playing. Stop updating the view then. KS calls `create` again the next time, and also after its Activity restarts or the UI scale changes, so keep the state outside the view. KS does not pause the view while the screen is off. A view that animates should stop when it is not shown, for example in `onWindowVisibilityChanged`. An exception from `create` or the view's code disables the plugin.
 
@@ -120,7 +139,7 @@ While the alarm rings on the screensaver:
 
 - Motion, a face, a key press and a single tap do not close it. `snoozeAlarm`, `stopAlarm`, the stop word and **Silence after** end the ring.
 - KS keeps the screen on, brings a dimmed screensaver back to normal brightness and keeps Now Playing behind it.
-- A double tap still closes the screensaver. The alarm then rings on over its own view, so Snooze and Stop are always within reach.
+- A double tap still closes the screensaver, unless the plugin [closes it itself](#close-it-yourself). The alarm then rings on over its own view, so Snooze and Stop are always within reach.
 - The alarm also moves to its own view when the plugin stops, removes the renderer or publishes it again without the flag.
 
 During a sunrise the screensaver stays up and only the brightness climbs. A double tap there ends the sunrise and the alarm still rings at its time. KS draws nothing for a snoozed alarm, so show the snooze from `alarm.state` too.
@@ -136,6 +155,25 @@ try {
     host.publishScreensaverView("bedside", "Bedside clock", factory, true);
 }
 ```
+
+## Step slides
+
+Home Assistant has **Screensaver next slide** and **Screensaver previous slide** buttons for each kiosk. Subscribe to `screensaver.slide`, which needs `host.read`, to have them step your screensaver as they do a built-in slideshow. It works for HTML and native screensavers:
+
+```java
+try {
+    host.subscribe("screensaver.slide");
+} catch (IllegalArgumentException olderHost) {
+    // Kiosk Satellite releases up to 2026.12.33 do not have this event.
+}
+
+// In KioskPlugin.onEvent:
+if (event.equals("ks.screensaver.slide")) {
+    show("previous".equals(payload.get("direction")) ? -1 : 1);
+}
+```
+
+`direction` is `next` or `previous`. The event only goes to the plugin whose screensaver is on screen, never while full-screen Now Playing covers it. Each press sends one event, in order. Start the slide's display time again after a step. `nextScreensaverSlide` and `previousScreensaverSlide`, from the remote API or another plugin, send it too.
 
 ## Tint the widgets
 
