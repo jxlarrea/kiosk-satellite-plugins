@@ -178,7 +178,7 @@ Any value can be an [expression](#expressions): text that starts with `=`. Text 
 | `box` | `child` or `children`, `width`, `height`, `padding`, `margin`, `align`, `fill` (a color or `{"gradient": {...}}`), `radius`, `border`, `border_width`, `clip` |
 | `row`, `column` | `children`, `gap`, `justify` (`start`, `center`, `end`, `between`, `around`), `align` (`start`, `center`, `end`, `stretch`), `fill` (take the whole width or height). A child with `flex` shares the room left |
 | `stack` | `children` drawn over each other. A child with `position` `{left, top, right, bottom}` sits there, else at its `align`. A stack fills its space. In a row or column it takes the size of its largest child, or its own `width` and `height` |
-| `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing`. `items`, `separator` and `more` draw [a list that fits](#a-list-that-fits) |
+| `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), [`font`](#fonts), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing`. `items`, `separator` and `more` draw [a list that fits](#a-list-that-fits) |
 | `icon` | `icon` (an `mdi:` name), `size`, `color` |
 | `image` | `src` (`asset:FILE` under `assets/`, a Home Assistant image path or URL, or `player.artwork`), `width`, `height`, `fit` (`cover`, `contain`, `fill`), `radius` |
 | `path` | `d` (SVG path data), `view_box` `[width, height]` (24 by 24 by default), `fill`, `stroke`, `stroke_width`, `width`, `height` |
@@ -252,6 +252,27 @@ The names are measured on the kiosk with the card's width, the font, the text si
 - With no names the block draws its `text`.
 
 Kiosk Satellite releases before 2026.12.11 do not read `items` and draw the block's `text`. Put the whole list in `text`, as above, and the card shows it there cut with an ellipsis.
+
+### Fonts
+
+Text is drawn in the font of the dashboard's skin. `font` picks another one for a `text` block or for a `text` operation in a [vector drawing](#vector-drawings), with the same choices as **Font Family** on the Digital clock card:
+
+| Value | Font |
+| --- | --- |
+| `rubik`, `nunito`, `inter`, `oswald`, `roboto_slab`, `lcd` | Comes with Kiosk Satellite and looks the same on every device. `lcd` is the segmented display of an alarm clock and has one weight |
+| `system`, `serif`, `condensed`, `monospace`, `casual`, `cursive` | Comes from Android, so its look depends on the device. `casual` and `cursive` are handwriting on most of them |
+
+An expression can pick the font, such as handwriting for the playlists a person made and print for the rest:
+
+```json
+{
+  "type": "text",
+  "text": "=item.name",
+  "font": "=item.editable ? 'casual' : 'oswald'"
+}
+```
+
+Any other value draws in the skin's font. Kiosk Satellite releases up to 2026.12.36 do not read `font` and draw all text in the skin's font.
 
 ### Colors
 
@@ -576,7 +597,7 @@ Every operation has a `type` and may have `visible` and `opacity`.
 | `line` | `x1`, `y1`, `x2`, `y2` |
 | `poly` | `points` (`[x, y, x, y, ...]` or `[[x, y], ...]`), `closed`, `smooth` for curves through the points |
 | `path` | `d`, SVG path data |
-| `text` | `x`, `y`, `text`, `size`, `weight`, `align` (`start`, `center`, `end`), `baseline` (`top`, `middle`, `bottom`), `fill` |
+| `text` | `x`, `y`, `text`, `size`, `weight`, [`font`](#fonts), `align` (`start`, `center`, `end`), `baseline` (`top`, `middle`, `bottom`), `fill` |
 | `icon` | `cx`, `cy`, `size`, `icon`, `fill` |
 | `image` | `x`, `y`, `w`, `h`, `src` (`asset:FILE`), `fit`, `r` |
 | `group` | `ops`, `translate` `[x, y]`, `rotate` (degrees), `scale`, `origin` `[x, y]` for rotate and scale, `clip` (`{x, y, w, h, r}` or `{cx, cy, r}`), `scroll` (`{axis, height}` or `{axis: "x", width}`) and `name` |

@@ -4,6 +4,8 @@
 
 ### Changed
 
+- A `text` block and the `text` operation of a vector drawing take a `font`, one of the fonts of the Clock card such as `oswald`, `casual` or `lcd` (kiosk-satellite#2147). Without it the text stays in the font of the dashboard's skin. Kiosk Satellite releases up to 2026.12.36 do not read it and draw all text in the skin's font. docs/dashboard-cards.md lists the values under **Fonts**.
+
 - Add `host.publishScreensaverView(key, title, factory, touch, alarms, closes)`. With `closes` set, a double tap no longer closes the plugin's native screensaver. Every touch is the view's and the plugin closes the screensaver with `stopScreensaver`. It needs `touch` and the `host.control` capability. Kiosk Satellite releases up to 2026.12.33 throw `UnsupportedOperationException` or `LinkageError`. docs/screensavers.md describes it under Close it yourself (kiosk-satellite#2128).
 
 - Add the `screensaver.slide` event to `host.read`. The **Screensaver next slide** and **Screensaver previous slide** buttons in Home Assistant now reach the plugin whose screensaver is on screen, with `direction` set to `next` or `previous`. Kiosk Satellite releases up to 2026.12.33 reject the subscription with `IllegalArgumentException`. docs/screensavers.md describes it under Step slides (kiosk-satellite#2128).
