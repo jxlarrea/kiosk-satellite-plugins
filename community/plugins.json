@@ -350,6 +350,11 @@
     "added": "2026-12-26"
   },
   {
+    "repository": "mjcumming/kiosk-satellite-voice-bar",
+    "id": "voice-bar",
+    "added": "2026-12-26"
+  },
+  {
     "repository": "mpjanofsky/gameday-overlay",
     "id": "gameday",
     "added": "2026-10-19"
