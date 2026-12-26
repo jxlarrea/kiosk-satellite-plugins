@@ -310,6 +310,11 @@
     "added": "2026-10-20"
   },
   {
+    "repository": "lamiskin/kiosk-satellite-lenovo-smart-frame-controls",
+    "id": "lenovo-smart-frame-controls",
+    "added": "2026-12-26"
+  },
+  {
     "repository": "likemike91/kiosk-satellite-stargate-backlight",
     "id": "stargate-backlight",
     "added": "2026-11-10"
