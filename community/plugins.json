@@ -30,6 +30,11 @@
     "added": "2026-12-06"
   },
   {
+    "repository": "JannicSJensen/ks-plugin-denmark-themes",
+    "id": "denmark-themes",
+    "added": "2026-12-27"
+  },
+  {
     "repository": "KieranWaugh/kiosk-satellite-plugin-airplay2",
     "id": "airplay2-speaker",
     "added": "2026-11-11"
