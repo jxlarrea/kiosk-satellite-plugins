@@ -475,6 +475,11 @@
     "added": "2026-12-25"
   },
   {
+    "repository": "sneat/kiosk-satellite-power-forecast-graph",
+    "id": "power-forecast-graph",
+    "added": "2026-12-28"
+  },
+  {
     "repository": "snootched/lcards-ks-voice-skin",
     "id": "lcards-voice-skin",
     "added": "2026-12-04"
