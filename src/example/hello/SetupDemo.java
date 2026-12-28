@@ -97,9 +97,32 @@ final class SetupDemo {
         report(run, "running", "Connecting to " + address);
         // Any address with "fail" in it fails, to show an error.
         scheduler.later(1500, () -> {
-            if (address.contains("fail")) finish(run, "error", "Could not reach " + address + ".");
-            else finish(run, "success", "Reached " + address + " in 42 ms.");
+            if (address.contains("fail")) {
+                finish(run, "error", "Could not reach " + address + ".");
+                return;
+            }
+            String message = "Reached " + address + " in 42 ms.";
+            String url = linkFor(address);
+            if (url != null) finishLink(run, "success", message, url, "Open device page");
+            else finish(run, "success", message);
         });
+    }
+
+    private static String linkFor(String raw) {
+        String trimmed = raw == null ? "" : raw.trim();
+        if (trimmed.isEmpty()) return null;
+        String candidate = trimmed.startsWith("http://") || trimmed.startsWith("https://") ? trimmed : "http://" + trimmed;
+        try {
+            java.net.URI uri = new java.net.URI(candidate);
+            String scheme = uri.getScheme();
+            if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) return null;
+            if (uri.getRawUserInfo() != null || uri.getHost() == null || uri.getHost().isEmpty()) return null;
+            if (uri.getRawAuthority() != null && uri.getRawAuthority().indexOf('@') >= 0) return null;
+            if (uri.getPort() != -1 && (uri.getPort() < 1 || uri.getPort() > 65535)) return null;
+            return candidate;
+        } catch (java.net.URISyntaxException invalid) {
+            return null;
+        }
     }
 
     private void pair(String run) {
@@ -160,6 +183,16 @@ final class SetupDemo {
 
     private synchronized void finish(String run, String state, String message) {
         report(run, state, message);
+        ended.add(run);
+    }
+
+    private synchronized void finishLink(String run, String state, String message, String url, String label) {
+        if (ended.contains(run) || host == null) return;
+        try {
+            host.setupResult(run, state, message, url, label);
+        } catch (UnsupportedOperationException | LinkageError olderApp) {
+            host.setupResult(run, state, message + " (" + url + ")");
+        }
         ended.add(run);
     }
 

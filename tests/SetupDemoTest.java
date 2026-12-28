@@ -14,6 +14,7 @@ public final class SetupDemoTest {
 
     static final class Host implements PluginHost {
         final Map<String, String> runs = new HashMap<>();
+        final Map<String, String> links = new HashMap<>();
         final Set<String> over = new HashSet<>();
         String question;
         String[] choices;
@@ -23,7 +24,14 @@ public final class SetupDemoTest {
         public boolean setupResult(String run, String state, String message) {
             if (over.contains(run)) return false;
             runs.put(run, state + ": " + message);
+            links.remove(run);
             if (!"running".equals(state)) over.add(run);
+            return true;
+        }
+        public boolean setupResult(String run, String state, String message, String url, String linkLabel) {
+            if (olderApp) throw new UnsupportedOperationException("Setup result links are unavailable");
+            if (!setupResult(run, state, message)) return false;
+            if (url != null && !url.isEmpty()) links.put(run, (linkLabel == null ? "" : linkLabel) + " -> " + url);
             return true;
         }
         public boolean confirmSetup(String run, String title, String message, String confirmLabel) {
@@ -75,11 +83,12 @@ public final class SetupDemoTest {
         demo.configure(settings("demo.local", ""));
         assert host.enabled.size() == 1;
 
-        // Test reports progress at once and the outcome later.
+        // Test reports progress at once and the outcome with a link later.
         demo.onEvent("settings.button", event("id", "setupTest", "run", "t1"));
         assert "running: Connecting to demo.local".equals(host.runs.get("t1"));
         steps.runAll();
         assert "success: Reached demo.local in 42 ms.".equals(host.runs.get("t1")) : host.runs.get("t1");
+        assert "Open device page -> http://demo.local".equals(host.links.get("t1")) : host.links.get("t1");
         demo.configure(settings("fail.local", ""));
         // An address that cannot work turns Device off until it changes.
         assert Arrays.asList(true, false).equals(host.enabled) : host.enabled;
@@ -129,9 +138,13 @@ public final class SetupDemoTest {
         host.updated = null;
         demo.configure(settings("demo.local", "lamp-hall"));
         assert host.updated == null;
-        // An older app has no updateSettings. The demo keeps working.
+        // An older app has no updateSettings or setupResult links. The demo keeps working.
         host.olderApp = true;
         demo.configure(settings("demo.local", "strip-desk"));
+        demo.onEvent("settings.button", event("id", "setupTest", "run", "t_old"));
+        steps.runAll();
+        assert "success: Reached demo.local in 42 ms. (http://demo.local)".equals(host.runs.get("t_old")) : host.runs.get("t_old");
+        assert !host.links.containsKey("t_old");
         demo.configure(settings("fail.local", "strip-desk"));
         // A new session sets Device again.
         host.olderApp = false;

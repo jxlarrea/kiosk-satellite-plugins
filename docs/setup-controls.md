@@ -134,6 +134,19 @@ host.setupResult(run, "error", "The token was refused.");
 
 Messages are up to 1000 characters. A finished run's message stays until the next run on that row or the end of the session.
 
+### Returning a link
+
+A setup step that opens a temporary download, pairing or sign-in page can include an `http` or `https` URL and an optional button label:
+
+```java
+host.setupResult(run, "success", "Download page is open for 10 minutes.", url, "Open download page");
+```
+
+- Both Remote Admin and the on-device settings page show a button that opens the URL in a browser tab (labeled `linkLabel`, or **Open link** when `linkLabel` is `null` or blank) alongside a **Copy link** button that copies the full URL to the clipboard. Nothing opens automatically.
+- `url` must be an `http` or `https` URL without credentials (`user:password@`), up to 2000 characters, with no spaces or control characters. `linkLabel` is single-line and up to 40 characters.
+- You can include a link during `running`, `success` or `error`. A later `setupResult` call on the same run without a URL (or with `url` set to `null` or `""`) clears the earlier link, and a timed-out or canceled run clears it too. `message` may be empty when the link buttons say enough on their own.
+- Older Kiosk Satellite versions throw `UnsupportedOperationException` or `NoSuchMethodError`. Catch `UnsupportedOperationException | LinkageError` and fall back to including the URL in `message` with the 3-argument `setupResult(run, state, message)`.
+
 `setupResult` returns `false` once the run is over: canceled, replaced by a new press or timed out. Stop its work when that happens. Kiosk Satellite also tells the plugin:
 
 | Event | Payload |
@@ -177,7 +190,7 @@ A display group in `groups` may name a group that holds only buttons. Older vers
 
 | Command | Parameters |
 | --- | --- |
-| `getPluginSetup` | `id` and an optional `choiceRevisions` map. Returns `runs` by target (`button:ID` or `choices:KEY`), `choiceRevisions` by key and `choices` by key. Pass the revisions you hold to get back only the lists that changed. A choice with an icon also carries its SVG path data as `iconPath` |
+| `getPluginSetup` | `id` and an optional `choiceRevisions` map. Returns `runs` by target (`button:ID` or `choices:KEY`, each carrying `link: {url, label?}` when the plugin reported one), `choiceRevisions` by key and `choices` by key. Pass the revisions you hold to get back only the lists that changed. A choice with an icon also carries its SVG path data as `iconPath` |
 | `runPluginSetup` | `id`, `target`: `button` or `choices`, `key`: the button ID or setting key. Returns `run` |
 | `cancelPluginSetup` | `id`, `run` |
 | `answerPluginSetup` | `id`, `run`, `accepted`: boolean |
@@ -187,6 +200,6 @@ A button's `confirm` dialog is drawn by the settings page, so `runPluginSetup` d
 
 ## Hello World demo
 
-The **Setup demo** group talks to a pretend device. **Test** reports progress, then the result. Put `fail` in **Device address** to see an error. `setSettingChoicesEnabled` then turns off **Device** until the address changes. **Pair** asks first, then asks you to trust a fingerprint partway through. Until the plugin lists any devices, **Device** shows its `emptyText`. **Refresh** beside **Device** finds three devices one at a time. Picking one fills in **Device name** with `updateSettings`. See [SetupDemo.java](../src/example/hello/SetupDemo.java).
+The **Setup demo** group talks to a pretend device. **Test** reports progress, then the result with an **Open device page** link and **Copy link** button. Put `fail` in **Device address** to see an error. `setSettingChoicesEnabled` then turns off **Device** until the address changes. **Pair** asks first, then asks you to trust a fingerprint partway through. Until the plugin lists any devices, **Device** shows its `emptyText`. **Refresh** beside **Device** finds three devices one at a time. Picking one fills in **Device name** with `updateSettings`. See [SetupDemo.java](../src/example/hello/SetupDemo.java).
 
 The **Device stats demo** group has a **Tiles** list whose **Reading** field takes plugin choices under `statsTiles.reading`. The plugin lists the kiosk's `getStats` readings as grouped choices with a group, a detail, an icon, a category and the current value. It refreshes the values only between `settings.page` events that open and close the page. See [StatsDemo.java](../src/example/hello/StatsDemo.java).
