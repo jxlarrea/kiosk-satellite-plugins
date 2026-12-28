@@ -196,6 +196,12 @@ public final class HelloWorldTest {
             assert !host.visible;
             assert ((List<?>) host.chart.get("timestamps")).size() == 40;
         } finally { plugin.stop(); }
+        try {
+            host.applicationContext();
+            throw new AssertionError("Default applicationContext should throw");
+        } catch (UnsupportedOperationException expected) {
+            assert "Application context is unavailable".equals(expected.getMessage()) : expected.getMessage();
+        }
         System.out.println("Hello World controls, chart updates and lifecycle passed.");
     }
 }

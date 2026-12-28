@@ -12,7 +12,7 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | `view` | Offer full-screen [plugin views](views.md) in Compass navigation, Quick Controls, gestures and `ks://view` links |
 | `screensaver` | Register rendering content inside the stock screensaver system and tint the widgets over it. See [Tint the widgets](screensavers.md#tint-the-widgets) |
 | `screensaver.mode` | Choose which screensaver shows while the plugin runs. See [Switch screensavers](screensavers.md#switch-screensavers) |
-| None | Hide its window, log, publish runtime status and charts, save its own settings and receive declared actions |
+| None | Hide its window, log, publish runtime status and charts, save its own settings, receive declared actions and get a session-scoped Android `Context` through [`applicationContext()`](creating-plugins.md#android-application-context) |
 | `native` | Locate its verified packaged JNI library and DEX container |
 | `entities` | Publish and remove its own RGB lights, sensors, selects, switches and numbers |
 | `host.read` | Execute read commands and subscribe to passive events |

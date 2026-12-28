@@ -285,6 +285,22 @@ A plugin with more to offer than its display, such as entities or Home Assistant
 }
 ```
 
+## Android application context
+
+`OverlayFactory.create` and `PluginViewFactory.create` only pass an Android `Context` while a view is on screen, which never happens on a headless device such as an Echo Dot or in a plugin that draws nothing. Call `host.applicationContext()` to get an application `Context` scoped to the current plugin session on every device, with or without a screen:
+
+```java
+Context context = host.applicationContext();
+UsbManager usb = context.getSystemService(UsbManager.class);
+```
+
+- Use it to bind to an Android service over Binder (`bindService`), listen for broadcasts (`registerReceiver`) or reach system services such as `UsbManager`, `SensorManager` and `BluetoothManager`. Do not create an invisible overlay or reflect hidden classes such as `ActivityThread` to obtain a `Context`.
+- On Android 13 and later (`Build.VERSION.SDK_INT >= 33`), pass `Context.RECEIVER_EXPORTED` or `Context.RECEIVER_NOT_EXPORTED` to `registerReceiver`. Kiosk Satellite targets Android 15 and later, so Android 14 and newer devices throw `SecurityException` when a non-system receiver omits both flags even if the same code ran on an Android 7 or Android 11 Echo Dot.
+- `host.applicationContext()`, `unbindService`, `unregisterReceiver`, `stopService`, `sendBroadcast`, `getSystemService` and the plugin's storage paths remain open while `stop()` runs so teardown code can clean up. Starting new services, binding new connections or registering new receivers inside `stop()` throws `IllegalStateException`. When `stop()` finishes, Kiosk Satellite automatically unbinds any remaining service connections and unregisters any remaining broadcast receivers. Further calls on the context throw `IllegalStateException`.
+- `getFilesDir()`, `getCacheDir()`, `openFileOutput()`, database paths and `getSharedPreferences()` are isolated to your plugin. `getFilesDir()` points to the same folder as `host.dataDirectory()`. Files and caches count toward **Storage** on the plugin subpage and **Clear** deletes them. Uninstalling the plugin deletes both its files and its `SharedPreferences`.
+- `WindowManager`, window contexts, `DevicePolicyManager` and `startActivity` throw `UnsupportedOperationException` on this context. Use [overlays](overlays.md), [views](views.md) or [screensavers](screensavers.md) for UI, [`runAction`](#action-settings) or [`launchApp`](ks-api.md#open-an-app) to open apps, [`device.owner`](device-owner.md) for Android settings and [`openCamera`](camera.md#camera-frames) or [`openMicrophone`](microphone.md) for the shared camera and microphone instead of opening `CameraManager` or `AudioRecord` directly.
+- No extra capability is required. Set `minAppVersion` to `2026.12.41` or later or catch `UnsupportedOperationException` and `LinkageError` when supporting older Kiosk Satellite releases.
+
 ## Trust and compatibility
 
 A plugin executes inside Kiosk Satellite with the application's identity. This is not a sandbox. The capabilities array identifies SDK requirements and does not restrict arbitrary Java code. Do not copy app implementation classes into your plugin or rely on internal classes discovered through reflection.
@@ -303,6 +319,7 @@ The `native` capability allows shared libraries under `native/ABI/libNAME.so`, w
 
 | Host method | Purpose |
 | --- | --- |
+| `applicationContext()` | Session-scoped Android application `Context` on devices with or without a screen. No capability is required. See [Android application context](#android-application-context) |
 | `nativeLibraryPath(name)` | Absolute path to a verified session copy of `libNAME.so`. Requires `native` |
 | `packagePath()` | Verified DEX container path for a plugin-owned helper. Requires `native` |
 | `assetPath(name)` / `openAsset(name)` | Path to, or a stream of, a verified file under `assets/`, such as a font or icon set. No capability is required. Older Kiosk Satellite versions throw `UnsupportedOperationException` |
