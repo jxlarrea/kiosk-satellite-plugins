@@ -69,7 +69,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getFaceEnabled` | Boolean indicating whether camera face detection is enabled |
 | `getProximityEnabled` | Boolean indicating whether proximity detection is enabled |
 | `getCameraViewState` | `{active, viewId, viewName, focusedCameraId}` for the existing camera overlay. IDs and name can be null. No images or stream URLs |
-| `getNavigationView` | `{mode, view, id, dialog, nowPlayingLayout, nowPlayingPanel, nowPlayingSide, nowPlayingControls}`: the page or view on screen. See [Navigation view](#navigation-view) |
+| `getNavigationView` | `{mode, view, type, id, dialog, nowPlayingLayout, nowPlayingPanel, nowPlayingSide, nowPlayingControls}`: the page or view on screen. See [Navigation view](#navigation-view) |
 | `getCameraViews` | A list of `{id, name, cameraCount}`, one per camera view set up in KS, in their order. Pass `id` to `showCameraView`. No servers, stream URLs or credentials |
 | `getPluginViews` | A list of `{id, pluginId, pluginName, key, title, label, icon, layout, isTemplate, quickControls, enabled, available, inCompass}` for views declared by installed plugins. `icon` is left out for a view without one. `inCompass` says whether the view is in the [Compass layout](views.md#in-the-compass-layout). Pass `id` to `openPluginView`. See [Plugin views](views.md) |
 | `getDashboards` | A list of `{urlPath, title, icon, custom, builtIn, views}`, one per Home Assistant dashboard, with `views` a list of `{path, title, icon, subview}`. Pass a view's `path` to `haNavigate`. Icons are MDI names or null. `custom` marks KS's Custom Pages entry. `builtIn` marks Home Assistant's own pages, such as Energy, History and Media, and the pages integrations add. They have no views, so pass `urlPath` to `haNavigate`. Older Kiosk Satellite releases leave them out. Fails while Home Assistant is not set up or cannot be reached |
@@ -295,7 +295,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `stopword.detected` | No additional fields |
 | `browser.state` | No additional fields. The main WebView URL or saved HA/Start URL changed. Read `getDashboardState` for the current snapshot |
 | `camera.view` | `active`, `viewId`, `viewName` and `focusedCameraId` |
-| `navigation.view` | `mode`, `view`, `id`, `dialog` and the `nowPlaying` fields, as `getNavigationView` reports them. Fires when another page or view comes up, a native dashboard's more info dialog or popup opens or closes, or Now Playing changes how it is drawn. See [Navigation view](#navigation-view) |
+| `navigation.view` | `mode`, `view`, `type`, `id`, `dialog` and the `nowPlaying` fields, as `getNavigationView` reports them. Fires when another page or view comes up, the dashboard switches between a native dashboard and the WebView page, a native dashboard's more info dialog or popup opens or closes or Now Playing changes how it is drawn. See [Navigation view](#navigation-view) |
 | `sendspin.player` | The `getSendspinPlayer` fields. Fires when the player turns on or off, connects or disconnects, starts or stops playing, or Music Assistant names its player |
 | `audio.noise` | `available`, `dbfs` and `held`. Requires `noise`. See [Room noise level](#room-noise-level) |
 | `vision.match` | The `getVisionMatch` fields. Fires when one of them changes. Requires `vision.match`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
@@ -359,6 +359,8 @@ if ("VOLUME_UP".equals(payload.get("key"))) {
 | `plugin_view` | A [plugin view](views.md). `id` is `<pluginId>/<viewKey>`, as `getPluginViews` lists it |
 
 `id` is null for every view except `camera` and `plugin_view`. The screensaver is not a view: the view under it stays the one reported, and `screensaver.state` says when it comes and goes. A plugin's own overlays and windows are not reported either. Use it with [`LAYER_VIEWS`](overlays.md#layering) to keep a control on screen across pages, for example to mark the active item of a navigation bar.
+
+`type` says which kind of dashboard is on screen while `view` is `dashboard`: `native` when a native dashboard is on screen (opened over the page or used as the start dashboard) and `webview` when the WebView dashboard page is on screen. It is null for every other view. Because `setContentInsets` pads only the WebView page, an overlay in `LAYER_VIEWS` along the top edge can check `type` and move aside when a native dashboard is up so it does not cover the dashboard's heading or close button. Kiosk Satellite releases up to 2026.12.40 leave `type` out.
 
 `dialog` says what a native dashboard shows over its view while `view` is `dashboard`, and is null otherwise:
 
