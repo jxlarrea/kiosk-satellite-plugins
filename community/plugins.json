@@ -285,6 +285,11 @@
     "added": "2026-10-23"
   },
   {
+    "repository": "jquatier/kiosk-satellite-tv-remote",
+    "id": "tv-remote",
+    "added": "2026-12-28"
+  },
+  {
     "repository": "jtscott/ks-live-activities",
     "id": "live-activities",
     "added": "2026-10-24"
