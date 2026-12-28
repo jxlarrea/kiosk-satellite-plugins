@@ -21,6 +21,7 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | `ha` | Call Home Assistant services, run other commands and subscribe to triggers, events and templates. See the [Home Assistant guide](home-assistant.md#call-services-and-other-commands) |
 | `voice.skin` | Appear in Voice Satellite's skin lists and draw the turn in place of the KS overlay. Requires `overlay` and `host.read`. See [Voice skins](voice-skins.md) |
 | `voice.text` | Read what the user said and the assistant answered. Requires `host.read`. See [Conversation text](voice-skins.md#conversation-text) |
+| `voice.speak` | Speak announcements in the kiosk's configured assistant voice with completion and cancellation. See [Speak with the assistant](#speak-with-the-assistant) |
 | `vision.match` | Read who Vision Match sees at the kiosk. Requires `host.read`. See [Who is at the kiosk](#who-is-at-the-kiosk) |
 | `voice.match` | Read who Voice Match recognized in a voice command and their picture. Requires `host.read`. See [Who is talking](#who-is-talking) |
 | `camera` | Receive frames from the device camera. See [Camera frames](camera.md#camera-frames) |
@@ -73,8 +74,9 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getPluginViews` | A list of `{id, pluginId, pluginName, key, title, label, icon, layout, isTemplate, quickControls, enabled, available, inCompass}` for views declared by installed plugins. `icon` is left out for a view without one. `inCompass` says whether the view is in the [Compass layout](views.md#in-the-compass-layout). Pass `id` to `openPluginView`. See [Plugin views](views.md) |
 | `getDashboards` | A list of `{urlPath, title, icon, custom, builtIn, views}`, one per Home Assistant dashboard, with `views` a list of `{path, title, icon, subview}`. Pass a view's `path` to `haNavigate`. Icons are MDI names or null. `custom` marks KS's Custom Pages entry. `builtIn` marks Home Assistant's own pages, such as Energy, History and Media, and the pages integrations add. They have no views, so pass `urlPath` to `haNavigate`. Older Kiosk Satellite releases leave them out. Fails while Home Assistant is not set up or cannot be reached |
 | `getWakeWordState` | `{available, stopWordAvailable, enabled, active, listening, engine, engineLabel, status, statusLabel, muted}`. Engine names can be null. No audio, model files or internal configuration |
-| `getVoiceState` | `{enabled, state, companion, skinSelected, overlay}`. `enabled` is true while the native Voice Satellite runtime is on. `state` is `idle`, `listening`, `processing` or `responding`. `companion` is true on a [companion screen](#companion-screens), where `enabled` is false and `state` follows the turn of the kiosk it shows. `skinSelected` is true while the skin setting of the assistant on screen picks this plugin, or while nothing shows, either skin setting does. `overlay` is `hidden`, `full` or `docked`. See [Voice Satellite state](#voice-satellite-state) and [Voice skins](voice-skins.md) |
+| `getVoiceState` | `{enabled, state, companion, assistant, skinSelected, overlay}`. `enabled` is true while the native Voice Satellite runtime is on. `state` is `idle`, `listening`, `processing` or `responding`. `companion` is true on a [companion screen](#companion-screens), where `enabled` is false and `state` follows the turn of the kiosk it shows. `assistant` is `1` or `2` while that assistant owns the active or lingering turn, or null when idle or playing a passive announcement. `skinSelected` is true while the skin setting of the assistant on screen picks this plugin, or while nothing shows, either skin setting does. `overlay` is `hidden`, `full` or `docked`. See [Voice Satellite state](#voice-satellite-state) and [Voice skins](voice-skins.md) |
 | `getVoiceAppearance` | `{theme, background, textScale, reactive}`: Voice Satellite's Appearance settings a skin follows. See [Appearance settings](voice-skins.md#appearance-settings) |
+| `getVoiceProfile` | `{enabled, assistants}`: each assistant slot's configured provider, upstream family, effective voice ID and wake word without credentials or instructions. See [Assistant profile](#assistant-profile) |
 | `getVoiceText` | `{command, answer, tools, streaming, announcement}`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
 | `getIntercomState` | `{enabled, state, kiosk, dnd}`. `enabled` is true while the intercom is on. See [Intercom state](#intercom-state) |
 | `getAlarmState` | `{phase, label, at, snoozedUntil, next}`: what this kiosk's alarms are doing. See [Alarms](#alarms) |
@@ -183,6 +185,8 @@ host.executeCommand("showCameraView", Collections.singletonMap("viewId", "front-
 | `skipNextAlarm` | `{}`. Skip the next ring and every alarm set to the same minute. A repeating alarm rings again on its next day and a one time alarm turns off. Ends a sunrise going for that ring. Fails with `no alarm to skip` while an alarm rings or is snoozed, or when no alarm is set |
 | `endAlarmSunrise` | `{}`. End the sunrise going and keep its ring: the screen goes back to its brightness and the alarm rings at its time. The same sunrise does not start again. Fails with `no sunrise is going` outside a sunrise. See [Alarms](#alarms) |
 | `sayAlarm` | `{text: string, percent?: string}`. Say up to 250 characters once in the alarms voice, such as a snooze count. It plays at the alarm volume, or at `percent` (5 to 100) when that is quieter. See [Alarms](#alarms) |
+| `speak` | `{text: string, assistant?: "1" \| "2", chime?: boolean, overlay?: boolean}`. Speak up to 500 characters in the configured assistant voice (`1` by default) and return `{id, assistant}`. Requires `voice.speak`. See [Speak with the assistant](#speak-with-the-assistant) |
+| `cancelSpeech` | `{id?: string}`. Stop an active utterance this plugin session started with `speak`, returning `true` when one was stopped. Requires `voice.speak`. See [Speak with the assistant](#speak-with-the-assistant) |
 | `startTimer` | `{seconds: string, name?: string}`. Start a timer on this kiosk through Home Assistant. `seconds` is text from `1` to `86399` and `name` holds up to 40 characters. See [Timers](#timers) |
 | `controlTimer` | `{id: string, action: string}`. `action` is `pause`, `resume`, `cancel` or `dismiss` for the timer with that `id` from `getTimers`. `dismiss` stops a ringing timer. See [Timers](#timers) |
 | `setTimerRemaining` | `{id: string, seconds: string}`. Set the time a timer has left, as text from `1` to `86399`. See [Timers](#timers) |
@@ -268,12 +272,14 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `detection.person` | `held`: false on arrival, true while presence continues |
 | `detection.presence` | `present`: boolean from the device person sensor. `people`: how many people are in view, or `null` when the sensor has no count (a Meta Portal with **Enable AI logging** off) |
 | `voice.interaction` | `active`: boolean, `source`: `page`, `sendspin` or `command`. No speech or conversation content |
-| `voice.state` | `state`: `idle`, `listening`, `processing` or `responding`. `companion`: true on a [companion screen](#companion-screens). See [Voice Satellite state](#voice-satellite-state) |
+| `voice.state` | `state`: `idle`, `listening`, `processing` or `responding`. `companion`: true on a [companion screen](#companion-screens). `assistant`: `1` or `2` during an assistant turn, or null when idle or playing a passive announcement. See [Voice Satellite state](#voice-satellite-state) |
 | `voice.overlay` | `overlay`: `hidden`, `full` or `docked`, as the voice overlay shows. See [Voice skins](voice-skins.md#when-to-draw) |
 | `voice.level` | `level`: 0 to 1, the level the reactive bar follows. 0 while Reactive activity bar is off. No audio. See [Voice level](voice-skins.md#voice-level) |
 | `voice.skin` | `selected`: true while the skin setting of the assistant on screen picks this plugin. See [Voice skins](voice-skins.md) |
 | `voice.appearance` | `theme`, `background`, `textScale` and `reactive`. See [Appearance settings](voice-skins.md#appearance-settings) |
+| `voice.profile` | The `getVoiceProfile` fields. Fires when Voice Satellite turns on or off or either assistant's provider, voice or wake word changes. See [Assistant profile](#assistant-profile) |
 | `voice.text` | `command`, `answer`, `tools`, `streaming` and `announcement`. Requires `voice.text`. See [Conversation text](voice-skins.md#conversation-text) |
+| `voice.speech` | `id`, `assistant`, `state` (`speaking`, `done`, `canceled` or `error`) and `error` on failure. Only delivered to the session that started `id`. Requires `voice.speak`. See [Speak with the assistant](#speak-with-the-assistant) |
 | `intercom.state` | `state`, `kiosk` and `dnd`. See [Intercom state](#intercom-state) |
 | `alarm.state` | The `getAlarmState` fields. Fires when one of them changes. See [Alarms](#alarms) |
 | `timers.state` | The `getTimers` fields. Fires when a timer starts, changes, finishes or goes. See [Timers](#timers) |
@@ -414,7 +420,72 @@ boolean off = !companion && !Boolean.TRUE.equals(state.get("enabled"));
 
 On a companion screen `voice.state` differs from the **Voice Satellite** sensor on the ESPHome device, which only follows the kiosk's own turns.
 
-Kiosk Satellite releases up to 2026.12.32 leave out `companion`. On a companion screen they return `state: "idle"` and send no `voice.state` events.
+Kiosk Satellite releases up to 2026.12.32 leave out `companion`. On a companion screen they return `state: "idle"` and send no `voice.state` events. Releases up to 2026.12.40 leave out `assistant`.
+
+### Assistant profile
+
+`getVoiceProfile` and `voice.profile` report how **Assistant 1** and **Assistant 2** are configured on this kiosk without exposing API keys, tokens, custom endpoints or system instructions. Use them when a plugin needs to match the configured voice or react to which wake word belongs to each assistant slot.
+
+```json
+{
+  "enabled": true,
+  "assistants": [
+    {
+      "slot": 1,
+      "provider": "gemini",
+      "family": "gemini",
+      "voice": "Puck",
+      "wakeWord": {"model": "ok_nabu", "phrase": "Okay Nabu"}
+    },
+    {
+      "slot": 2,
+      "provider": "assist",
+      "family": null,
+      "voice": null,
+      "wakeWord": null
+    }
+  ]
+}
+```
+
+| Field | Value |
+| --- | --- |
+| `enabled` | True while the native Voice Satellite runtime is enabled on this kiosk |
+| `assistants` | Two entries, for `slot` `1` and `2` |
+| `provider` | `assist`, `openai`, `xai`, `gemini` or `vercel`. An unvalidated realtime provider falls back to `assist` |
+| `family` | The upstream model family for a realtime slot (`openai`, `xai`, `gemini` or `elevenlabs`), including models routed through Vercel AI Gateway, or null when `provider` is `assist` |
+| `voice` | The effective realtime voice identifier (such as `Puck`, `marin`, `eve` or `brian`), or null when `provider` is `assist` |
+| `wakeWord` | `{model, phrase}` for the wake word assigned to that slot, or null when none is active for it |
+
+### Speak with the assistant
+
+A plugin that declares `voice.speak` can speak short announcements and spoken guidance in the kiosk's configured assistant voice on both display kiosks and headless Echo Dot devices. Speech plays at the **Assistant** volume, ducks local music, feeds Kiosk Satellite's echo canceller and arms the stop word when **Stop word** is enabled. `voice.speak` works on its own without `host.read` or `host.control`.
+
+Because connecting a realtime voice model and playing several sentences can take longer than the eight-second command timeout, `speak` returns `{id, assistant}` as soon as the request is accepted and reports progress through `voice.speech`. `voice.speech` events are ordered, never coalesced and delivered only to the plugin session that started the utterance.
+
+```java
+host.subscribe("voice.speech");
+
+Map<String, Object> args = new LinkedHashMap<>();
+args.put("text", "Paper waste collection is tomorrow.");
+args.put("assistant", "1");
+host.executeCommand("speak", args, (ok, data, error) -> {
+    if (ok) activeSpeechId = (String) ((Map<?, ?>) data).get("id");
+});
+
+// In KioskPlugin.onEvent:
+if (event.equals("ks.voice.speech")) {
+    String id = (String) payload.get("id");
+    String state = (String) payload.get("state");
+    // "speaking", "done", "canceled" or "error" (with payload.get("error"))
+}
+```
+
+Pass `assistant: "2"` to speak with **Assistant 2** instead of **Assistant 1**. By default speech is audio-only so spoken guidance never covers an open plugin view or wakes a dark display. Pass `chime: true` to play the announcement chime first and `overlay: true` to wake the screen and show the announcement overlay on display devices.
+
+Call `cancelSpeech` with `{"id": activeSpeechId}` (or `{}` to cancel whatever utterance this session has running) to stop playback early. Playback also cancels automatically if the plugin session stops, someone says the stop word or a wake word, or an alarm or intercom call starts. `speak` fails right away with `Voice Satellite is off`, `voice is busy`, `an alarm is ringing`, `in a call`, `Home Assistant is not configured` or `speech rate limit exceeded` (more than 12 utterances per minute from one plugin).
+
+Kiosk Satellite releases up to 2026.12.40 reject manifests that declare `voice.speak`. Set `minAppVersion` to `2026.12.41` or newer when submitting to Community Plugins.
 
 ### Clock Night mode
 

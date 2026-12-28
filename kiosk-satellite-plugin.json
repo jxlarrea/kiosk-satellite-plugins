@@ -21,6 +21,7 @@
     "ha",
     "voice.skin",
     "voice.text",
+    "voice.speak",
     "camera",
     "barcode",
     "ma",
@@ -284,7 +285,35 @@
       "title": "Show Voice Satellite state",
       "default": false,
       "group": "Voice Satellite demo",
-      "description": "Follow this kiosk's voice turns: idle, listening, processing or responding. The state appears in Readings."
+      "description": "Follow this kiosk's voice turns and configured assistant profile. Both appear in Readings."
+    },
+    {
+      "key": "voiceAnnouncement",
+      "type": "string",
+      "title": "Announcement text",
+      "default": "Hello from the plugin announcement demo.",
+      "group": "Voice Satellite demo",
+      "description": "Text input: words spoken in the configured assistant voice when Speak announcement runs."
+    },
+    {
+      "key": "voiceAssistant",
+      "type": "select",
+      "title": "Announcement assistant",
+      "default": "Assistant 1",
+      "options": [
+        "Assistant 1",
+        "Assistant 2"
+      ],
+      "group": "Voice Satellite demo",
+      "description": "Dropdown: choose which configured assistant speaks the announcement."
+    },
+    {
+      "key": "voiceChime",
+      "type": "boolean",
+      "title": "Play announcement chime",
+      "default": false,
+      "group": "Voice Satellite demo",
+      "description": "Toggle: play the kiosk announcement chime ahead of the spoken text."
     },
     {
       "key": "showIntercom",
@@ -797,6 +826,20 @@
       "label": "Open",
       "group": "View demo",
       "description": "Button: opens the declarative JSON template view fed by live publishCardData updates."
+    },
+    {
+      "id": "voiceSpeak",
+      "title": "Speak announcement",
+      "label": "Speak",
+      "group": "Voice Satellite demo",
+      "description": "Button: speaks Announcement text in the chosen configured assistant voice through speak."
+    },
+    {
+      "id": "voiceCancelSpeech",
+      "title": "Stop announcement",
+      "label": "Stop",
+      "group": "Voice Satellite demo",
+      "description": "Button: cancels the plugin announcement currently playing through cancelSpeech."
     }
   ],
   "commands": [
@@ -939,7 +982,9 @@
       "title": "Voice Satellite demo",
       "readingsTitle": "Voice Satellite readings",
       "readings": [
-        "text_sensor.voice_state"
+        "text_sensor.voice_state",
+        "text_sensor.voice_profile",
+        "text_sensor.voice_speech"
       ]
     },
     {

@@ -402,6 +402,12 @@ class SubmissionTest(unittest.TestCase):
         self.assertEqual(results['appVersion'], f'The microphone capability needs Kiosk Satellite {mic_release} or later. '
                                                 f'Set minAppVersion to {mic_release} or a newer release')
         self.assertEqual(facts['minAppVersion'], mic_release)
+        speak_release = cp.CAPABILITY_APP_VERSIONS['voice.speak']
+        speak = manifest(capabilities=['voice.speak'])
+        results, facts = cp.check_submission(FakeGitHub(speak, package(speak)), REPO, 'alice', 'x', [])
+        self.assertEqual(results['appVersion'], f'The voice.speak capability needs Kiosk Satellite {speak_release} or later. '
+                                                f'Set minAppVersion to {speak_release} or a newer release')
+        self.assertEqual(facts['minAppVersion'], speak_release)
 
     def test_a_card_sized_to_its_content_names_the_release_that_takes_it(self):
         # The manifest names 2026.10.40, which refuses the card's size.

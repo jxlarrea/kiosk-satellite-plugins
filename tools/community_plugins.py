@@ -46,7 +46,7 @@ ALLOWED_HOSTS = {
 }
 CAPABILITIES = {
     'overlay', 'native', 'entities', 'host.read', 'host.control', 'shizuku',
-    'screensaver', 'screensaver.mode', 'noise', 'ha', 'voice.skin', 'voice.text', 'camera',
+    'screensaver', 'screensaver.mode', 'noise', 'ha', 'voice.skin', 'voice.text', 'voice.speak', 'camera',
     'barcode', 'microphone', 'ma', 'player', 'vision.match', 'voice.match', 'device.owner',
     'dashboard.skin', 'dashboard.card', 'dashboard.template', 'view',
 }
@@ -90,6 +90,7 @@ CAPABILITY_APP_VERSIONS = {
     'voice.match': '2026.12.20',
     'microphone': '2026.12.28',
     'view': '2026.12.29',
+    'voice.speak': '2026.12.41',
 }
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')
