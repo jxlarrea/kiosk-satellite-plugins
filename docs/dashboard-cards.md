@@ -175,7 +175,7 @@ Any value can be an [expression](#expressions): text that starts with `=`. Text 
 
 | `type` | Keys |
 | --- | --- |
-| `box` | `child` or `children`, `width`, `height`, `padding`, `margin`, `align`, `fill` (a color or `{"gradient": {...}}`), `radius`, `border`, `border_width`, `clip` |
+| `box` | `child` or `children`, `width`, `height`, `padding`, `margin`, `align`, `fill` (a color or `{"gradient": {"type": "linear", "begin": "left", "end": "right", "colors": [...], "stops": [...]}}`, `radial` or `sweep`), `radius`, `border`, `border_width`, `clip` |
 | `row`, `column` | `children`, `gap`, `justify` (`start`, `center`, `end`, `between`, `around`), `align` (`start`, `center`, `end`, `stretch`), `fill` (take the whole width or height). A child with `flex` shares the room left |
 | `stack` | `children` drawn over each other. A child with `position` `{left, top, right, bottom}` sits there, else at its `align`. A stack fills its space. In a row or column it takes the size of its largest child, or its own `width` and `height` |
 | `text` | `text`, `size`, `weight` (`light`, `medium`, `semibold`, `bold`), [`font`](#fonts), `color`, `align` (`start`, `center`, `end`), `max_lines`, `line_height`, `spacing`. `items`, `separator` and `more` draw [a list that fits](#a-list-that-fits) |
@@ -412,12 +412,15 @@ Reading another entity, such as `state("sensor.outside")`, subscribes to it whil
 | `mix(a, b, t)`, `alpha(c, v)` | A color between two, and a color at an opacity |
 | `date(t, pattern)`, `time(t)`, `ago(t)` | A time as a date in the app's language (`yMMMd` by default), as a clock time, and as "5 minutes ago" |
 | `minutes_until(t)`, `hours_until(t)`, `days_until(t)` | Whole minutes, hours or days until a time |
+| `minutes_since(t)`, `hours_since(t)`, `days_since(t)` | Whole minutes, hours or days since a time |
 | `round(x, digits)`, `floor`, `ceil`, `abs`, `min`, `max`, `clamp(x, lo, hi)` | Math |
 | `sin`, `cos`, `tan`, `atan2(y, x)` | Trigonometry in degrees |
 | `sqrt`, `pow(x, y)` | Roots and powers |
-| `num`, `str`, `lower`, `upper`, `len` | Conversions and lengths |
+| `num`, `str`, `lower`, `upper`, `trim`, `len` | Conversions and lengths |
 | `contains(v, x)`, `join(list, sep)`, `fixed(x, digits)`, `pad(x, width)` | Text and lists. `fixed(21.456, 1)` is `21.5` and `pad(7, 2)` is `07` |
+| `replace(text, find, with)`, `split(text, sep)` | Plain text replacement and splitting. `replace(fixed(13.6, 1), '.', ',')` is `13,6` and `split('a,b', ',')` is `['a', 'b']` |
 | `slice(v, start, end)` | Part of a list or text, from `start` up to `end`, which can be left out. A negative place counts from the end. `slice(player.queue, 1, 4)` is the next three tracks |
+| `sort(list, x => key, 'desc')`, `reverse(list)` | A sorted or reversed copy of a list. `key` and `'desc'` can be left out. Numbers and numeric strings sort by value, strings sort naturally and `null` sorts last |
 | `filter(list, x => test)`, `find(list, x => test)` | The items the test holds for, and the first of them or null |
 | `map(list, x => value)` | A list of the value for each item |
 | `count(list, x => test)`, `any(list, x => test)`, `all(list, x => test)` | How many items the test holds for, whether it holds for one and whether it holds for all |
@@ -434,7 +437,7 @@ The list functions take a small function of one item, written `name => expressio
 
 The card follows every entity such a function reads, as with any other read. Without the function they go by the items themselves: `count(list)` counts the ones that are not empty, false or 0. Such a function is only an argument of these functions. Kiosk Satellite releases before 2026.12.10 do not have them, read `=>` as an error and give null, so set `minAppVersion` to `2026.12.10` or later.
 
-Times are ISO text, a `now` value or a number of seconds or milliseconds since 1970.
+Times are ISO text, a `now` value or a number of seconds or milliseconds since 1970. `minutes_since`, `hours_since`, `days_since`, `replace`, `split`, `trim`, `sort` and `reverse` need a Kiosk Satellite release after 2026.12.44 and return `null` on older releases.
 
 ### The kiosk's player
 
@@ -604,7 +607,7 @@ Every operation has a `type` and may have `visible` and `opacity`.
 | `repeat` | `items`, `as`, `ops`: once per item, with the item and `index`. Up to 200 items |
 | `hit` | A place to touch: `x`, `y`, `w`, `h` or `cx`, `cy`, `r`, with `tap`, `hold` and `drag` |
 
-Shapes take `fill` (a color or `{"gradient": {"type": "linear", "colors": [...], "x1": 0, "y1": 0, "x2": 0, "y2": 100}}`, or `radial` with `cx`, `cy`, `r`), `stroke`, `width` (the stroke's), `cap` (`round`, `butt`, `square`) and `blur` for a soft glow. Glows are left out on devices with about 1 GB of memory. A drawing draws at most 2000 operations a frame.
+Shapes take `fill` (a color or `{"gradient": {"type": "linear", "colors": [...], "stops": [...], "x1": 0, "y1": 0, "x2": 0, "y2": 100}}` or `radial` with `cx`, `cy` and `r`), `stroke`, `width` (the stroke's), `cap` (`round`, `butt` or `square`) and `blur` for a soft glow. Gradients can use two or more colors and spread them evenly when `stops` is omitted (releases up to 2026.12.44 require `stops` when a vector gradient has more than two colors). Glows are left out on devices with about 1 GB of memory. A drawing draws at most 2000 operations a frame.
 
 ### Channels
 
