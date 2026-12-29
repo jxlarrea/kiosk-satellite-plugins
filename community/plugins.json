@@ -90,6 +90,11 @@
     "added": "2026-12-20"
   },
   {
+    "repository": "broggini/kiosk-satellite-skyline-weather",
+    "id": "skyline-weather",
+    "added": "2026-12-29"
+  },
+  {
     "repository": "dark-matter-design/kiosk-satellite-plugin-apple-shared-album",
     "id": "apple-shared-album",
     "added": "2026-10-20"
