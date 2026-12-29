@@ -285,6 +285,11 @@
     "added": "2026-10-23"
   },
   {
+    "repository": "jquatier/kiosk-satellite-3d-printer",
+    "id": "printer-3d",
+    "added": "2026-12-29"
+  },
+  {
     "repository": "jquatier/kiosk-satellite-tv-remote",
     "id": "tv-remote",
     "added": "2026-12-28"
