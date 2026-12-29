@@ -86,6 +86,7 @@ Except for `getBrightness`, `getVolume` and `getHaEntityState`, every read comma
 | `getCalendars` | `{calendars}`: the calendars under **Settings > Calendar** with their names, colors and people. See [Calendars](#calendars) |
 | `getTodoLists` | `{lists}`: Home Assistant's to-do lists with the names, colors, icons and people **Settings > To-do** gives them and their counts of open items. See [To-do lists](#to-do-lists) |
 | `getActiveUser` | `{id, name, isGuest, color, personEntity, role}`: the user profile and role currently active on the kiosk. See [Active user](#active-user) |
+| `getUpdateState` | `{available, app, system}`: cached Kiosk Satellite app update and system image update availability. See [Updates](#updates) |
 | `getNowPlaying` | `{active, playing, title, artist, album, artwork, positionMs, durationMs, volume, muted, playerName, commands}`: what the player Now Playing shows plays. See [Now playing](#now-playing) |
 | `getPlayerQueue` | `{available, upNext, items}`: that player's queue from the playing item on. See [Now playing](#now-playing) |
 | `getPlayerArtwork` | `{id?: string}`. `{data}`: the artwork of the playing track, or of the queue item `id`, as base64 image bytes. See [Now playing](#now-playing) |
@@ -288,6 +289,7 @@ Pass the subscription name from this table to `subscribe` or `unsubscribe`. Deli
 | `calendars.state` | The `getCalendars` fields. Fires when a calendar is added, removed or changed and when its chip hides or shows it on this kiosk. See [Calendars](#calendars) |
 | `todo.state` | The `getTodoLists` fields. Fires when a to-do list is added, removed or changed, when it is hidden or shown on this kiosk and when its count of open items changes. See [To-do lists](#to-do-lists) |
 | `user.state` | The `getActiveUser` fields. Fires when the active user profile on the kiosk changes. See [Active user](#active-user) |
+| `update.state` | The `getUpdateState` fields. Fires when app or system update availability, `inProgress` or `rebootRequired` changes. See [Updates](#updates) |
 | `player.state` | The `getNowPlaying` fields. Fires when the track, the state, the volume or the mute changes, or the position jumps. See [Now playing](#now-playing) |
 | `player.queue` | `upNext`. Fires when the queue changes. Following it keeps the queue fetched. See [Now playing](#now-playing) |
 | `wakeword.state` | `active`, `listening` and `muted`: booleans |
@@ -713,6 +715,59 @@ host.executeCommand("getActiveUser", Collections.emptyMap(), (ok, data, error) -
 When a user has **Keep personal calendar and to-do list private** turned on under **Settings > Users & Roles**, `getCalendars`, `calendars.state`, `getTodoLists` and `todo.state` leave their personal calendar and to-do list out while another profile or **Guest** is active.
 
 The read and the event need `host.read`. Needs a Kiosk Satellite release after 2026.12.27. Older versions reject the subscription with `IllegalArgumentException` and the read with `ok=false`.
+
+### Updates
+
+`getUpdateState` reads the cached Kiosk Satellite app update and system image update state without starting a check or exposing local file paths, custom mirror URLs or release notes. It reflects the kiosk's own scheduled checks (including custom offline update repositories) and the ROM updater on Kiosk Satellite Edition Echo images and custom ROMs.
+
+```json
+{
+  "available": true,
+  "app": {
+    "currentVersion": "2026.12.44",
+    "availableVersion": "2026.12.45",
+    "available": true,
+    "inProgress": false
+  },
+  "system": {
+    "supported": true,
+    "title": "LineageOS 18.1 Kiosk Satellite Edition for Echo Show 8 (2nd gen)",
+    "currentVersion": "2026.10.4",
+    "availableVersion": null,
+    "manualVersion": null,
+    "available": false,
+    "inProgress": false,
+    "rebootRequired": false
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `available` | True when an app update, a system update or a pending seamless system reboot is waiting (`app.available \|\| system.available \|\| system.rebootRequired`) |
+| `app.currentVersion` | Installed Kiosk Satellite release, such as `2026.12.44`, or null |
+| `app.availableVersion` | Newer Kiosk Satellite release found by the last check, or null when up to date |
+| `app.available` | True when `app.availableVersion` is non-null |
+| `app.inProgress` | True while an app update is downloading or being handed to the installer |
+| `system.supported` | True on devices whose system image provides a ROM updater, such as Kiosk Satellite Edition Echo images and custom ROMs implementing `IRomUpdateService` |
+| `system.title` | Display name of the system image when `system.supported` is true, else null |
+| `system.currentVersion` | Installed system image release when `system.supported` is true, else null |
+| `system.availableVersion` | Newer over-the-air system image release when `system.supported` is true, else null |
+| `system.manualVersion` | Newer successor image release that must be installed by hand when no over-the-air update is available or running, else null |
+| `system.available` | True when `system.availableVersion` or `system.manualVersion` is non-null |
+| `system.inProgress` | True while a system update is downloading, verifying or installing |
+| `system.rebootRequired` | True when a seamless A/B system update finished writing the inactive slot and waits for a reboot |
+
+`update.state` carries the same fields whenever any of them changes, such as when a check finds a release, a download starts or ends or a seamless system update reaches `rebootRequired`. Mid-download progress ticks do not fire extra events. Read `getUpdateState` once after subscribing and let an event win over an older read.
+
+```java
+host.subscribe("update.state");
+host.executeCommand("getUpdateState", Collections.emptyMap(), (ok, data, error) -> {
+    if (ok) updateState((Map<?, ?>) data);
+});
+```
+
+Plugins cannot trigger update checks, start installations or open update screens. The read and the event need `host.read`. Needs a Kiosk Satellite release after 2026.12.44. Older versions reject the subscription with `IllegalArgumentException` and the read with `ok=false`.
 
 ### Now playing
 
