@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Add the `visualizer` and `playback.audio` capabilities (kiosk-satellite#2231). `publishVisualizer` and `publishVisualizerAsset` add music visualizers to Now Playing, drawn by an Android view or a page. KS sends the stage, the song and up to 60 `AudioFrame`s a second with levels, spectrum, beats, tempo and optional waveform and FFT. `openPlaybackAudio` gives a plugin the same frames outside Now Playing. See [Music visualizers](docs/visualizers.md) and the [Visualizers example](examples/visualizers). Needs a Kiosk Satellite release after 2026.12.44.
+
 ### Changed
 
 - Add `sort(list, x => key, 'desc')`, `reverse(list)`, `replace(text, find, with)`, `split(text, sep)`, `trim(text)`, `minutes_since(t)`, `hours_since(t)` and `days_since(t)` to template expressions (kiosk-satellite#2234). Gradients on `box` blocks and vector shapes can also use three or more colors with evenly spaced defaults or explicit `stops` without failing draw validation. Needs a Kiosk Satellite release after 2026.12.44. docs/dashboard-cards.md lists them under **Blocks**, **Functions** and **Operations**.

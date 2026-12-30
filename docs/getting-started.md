@@ -16,6 +16,7 @@ All documented features use **SDK 1**, the first public plugin SDK. Plugins requ
 - [Status tiles](status-tiles.md): put a health verdict on the Remote Admin Overview Status panel.
 - [Native overlays](overlays.md): draw Android views over the kiosk, from a small bar to a full screen panel, with the KS theme.
 - [Voice skins](voice-skins.md): draw the Voice Satellite overlay in place of the built-in skins, with the voice level and the conversation text.
+- [Music visualizers](visualizers.md): draw the music on Now Playing with an Android view or a page, from levels, spectrum and beats measured by KS.
 - [Settings buttons and plugin choices](setup-controls.md): guided setup on the settings page, with buttons that report progress, choices the plugin finds and questions asked partway through.
 - [Camera and barcodes](camera.md): scan a barcode or a QR code with the KS scanner, or receive frames from the device camera.
 - [Music Assistant](music-assistant.md): find the kiosk's own player, control players, queues and the library and follow Music Assistant events through the kiosk's connection.
@@ -30,6 +31,7 @@ All documented features use **SDK 1**, the first public plugin SDK. Plugins requ
 - [Neon Dashboard example](../examples/neon-dashboard): a plugin without code that brings a skin, looks for built-in cards, a template card, a vector card and a dashboard template.
 - [Wall Panels example](../examples/wall-panels): a plugin without code with two complete wall panel looks, each a skin, its own cards and a dashboard to start from.
 - [Live Cards example](../examples/live-cards): a plugin that publishes data to a vector card and draws a texture card.
+- [Visualizers example](../examples/visualizers): a plugin with two music visualizers, one drawn by an Android view and one by a page.
 
 ## Get started
 

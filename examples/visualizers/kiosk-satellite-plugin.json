@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "ks-visualizers-example",
+  "name": "KS Visualizers Example",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.45",
+  "entryClass": "example.visualizers.Visualizers",
+  "description": "Two music visualizers for Now Playing: bars drawn by an Android view and a wave around the album art drawn by a web page.",
+  "author": "Kiosk Satellite contributors",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "visualizer"
+  ],
+  "settings": [],
+  "commands": []
+}

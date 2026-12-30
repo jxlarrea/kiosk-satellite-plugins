@@ -28,6 +28,8 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | `barcode` | Open the KS scanner and read a barcode or a QR code. See [Scan a code](camera.md#scan-a-code) |
 | `microphone` | Receive 16 kHz mono PCM frames from the shared microphone capture. See [Microphone](microphone.md) |
 | `ma` | Run Music Assistant commands for players, queues and the library and follow its events. See the [Music Assistant guide](music-assistant.md#run-commands) |
+| `visualizer` | Add music visualizers to Now Playing. See [Music visualizers](visualizers.md) |
+| `playback.audio` | Receive levels, spectrum and beats of the music this kiosk plays. See [Use the sound elsewhere](visualizers.md#use-the-sound-elsewhere) |
 | `player` | Offer a player under Media Player > Player that plays through the kiosk's own audio output, with an optional queue and Music Library source. See [Players](players.md) |
 
 Request only the capabilities the plugin uses. `getHostApi` is available with either host capability and lists the commands and events available to that session. Plugins execute inside the app and are not sandboxed from arbitrary Java or native code. These capabilities describe the public API contract. Users must trust installed code.
@@ -915,6 +917,10 @@ These methods operate on resources owned by the plugin and are part of SDK 1.
 | `log(message)` | Plugin-prefixed diagnostic log, truncated to 1000 characters |
 | `status(message, error)` | Runtime status in the plugin subpage, at most 1000 characters. Not persisted |
 | `publishScreensaverAsset(key, title, entry, data)` | With `screensaver`, register an HTML asset and scalar rendering options. Bundled resources load on demand from the verified package. See [screensavers](screensavers.md). |
+| `publishVisualizer(key, title, spec, factory)` | With `visualizer`, register a music visualizer drawn by an Android view. See [Music visualizers](visualizers.md) |
+| `publishVisualizerAsset(key, title, entry, spec)` | With `visualizer`, register a music visualizer drawn by a page under `assets/` |
+| `removeVisualizer(key)` | Remove one of the plugin's visualizers |
+| `openPlaybackAudio(options, listener)` | With `playback.audio`, receive the music this kiosk plays as frames. `closePlaybackAudio()` stops them |
 | `publishScreensaverView(key, title, factory)` | With `screensaver`, register a screensaver drawn by a native Android view. See [Draw it natively](screensavers.md#draw-it-natively) |
 | `publishScreensaverView(key, title, factory, touch)` | With `touch` set, single taps reach the view and a double tap closes the screensaver. See [Take taps](screensavers.md#take-taps) |
 | `publishScreensaverView(key, title, factory, touch, alarms)` | With `alarms` set and `host.control` declared, an alarm rings on the screensaver instead of on its own view. Needs `touch`. See [Show alarms](screensavers.md#show-alarms) |

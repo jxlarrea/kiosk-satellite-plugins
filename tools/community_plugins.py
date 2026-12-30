@@ -48,7 +48,7 @@ CAPABILITIES = {
     'overlay', 'native', 'entities', 'host.read', 'host.control', 'shizuku',
     'screensaver', 'screensaver.mode', 'noise', 'ha', 'voice.skin', 'voice.text', 'voice.speak', 'camera',
     'barcode', 'microphone', 'ma', 'player', 'vision.match', 'voice.match', 'device.owner',
-    'dashboard.skin', 'dashboard.card', 'dashboard.template', 'view',
+    'dashboard.skin', 'dashboard.card', 'dashboard.template', 'view', 'visualizer', 'playback.audio',
 }
 # What a plugin without code may declare: Kiosk Satellite reads these from its files and runs nothing.
 DATA_CAPABILITIES = {'dashboard.skin', 'dashboard.card', 'dashboard.template', 'view'}
