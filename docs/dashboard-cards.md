@@ -125,6 +125,46 @@ The popup is as tall as what its template draws, as a card [sized to its content
 
 Kiosk Satellite releases before 2026.12.10 refuse a manifest with `popup`, so set `minAppVersion` to `2026.12.10` or later.
 
+#### Open it on the row that was tapped
+
+A `popup` action can name values for the popup in `let`. In a `repeat`, that hands it the row under the finger:
+
+```json
+{
+  "type": "repeat",
+  "items": "=data.announcements",
+  "template": {
+    "type": "text",
+    "text": "=item.title",
+    "tap": {
+      "action": "popup",
+      "let": {"selected": "=item", "position": "=index", "mode": "details"}
+    }
+  }
+}
+```
+
+The popup's template reads them by name, as it does the names of a block's [`let`](#blocks):
+
+```json
+{
+  "type": "column",
+  "children": [
+    {"type": "text", "text": "=selected.title", "visible": "=selected != null"},
+    {"type": "text", "text": "=selected.body", "visible": "=selected != null"},
+    {"type": "text", "text": "Pick an announcement on the card", "visible": "=selected == null"}
+  ]
+}
+```
+
+- You pick the names. A value is a constant, an expression or a map or list of them, and each can read those before it. The action's `confirmation` can read them too.
+- The values are worked out at the tap and copied. The popup keeps the row it was opened with when the list changes order or the row goes away. `data`, `config` and entity states in the popup still follow what is live.
+- A value is plain data: text, a number, `true` or `false`, null, a list or a map. A color arrives as `#rrggbbaa`, which every color key reads.
+- They are gone once the popup closes. A name the popup was not given reads as null, as when the user's **Tap** setting opens the popup from the whole card, so draw something for that case.
+- It works on a block's `tap`, `hold` and `double_tap` and on a `hit` in a [vector drawing](#touch). With [`input`](#ask-for-a-text-a-date-or-a-time), the values can read the answer as `value`.
+
+Kiosk Satellite releases up to 2026.12.45 ignore `let` on an action and open the popup without the values. Set `minAppVersion` to the release after it when the popup needs them.
+
 ### Size to content
 
 A card whose content grows and shrinks, such as a list of the doors left open, can be as tall as what its template draws:
@@ -291,7 +331,7 @@ Actions are Home Assistant's dashboard actions, and their values can be expressi
 }
 ```
 
-`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player). `popup` opens [the card's own popup](#the-cards-own-popup). Any of them can [ask for a text, a date or a time](#ask-for-a-text-a-date-or-a-time) first.
+`toggle`, `more-info`, `navigate`, `url`, `perform-action` and `none` work as on built-in cards. `player` steers [the kiosk's player](#the-kiosks-player). `popup` opens [the card's own popup](#the-cards-own-popup) and can [give it values](#open-it-on-the-row-that-was-tapped) such as the row that was tapped. Any of them can [ask for a text, a date or a time](#ask-for-a-text-a-date-or-a-time) first.
 
 Any action can ask before it runs, with Home Assistant's `confirmation`:
 
