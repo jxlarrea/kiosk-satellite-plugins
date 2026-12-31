@@ -408,6 +408,11 @@ class SubmissionTest(unittest.TestCase):
         self.assertEqual(results['appVersion'], f'The voice.speak capability needs Kiosk Satellite {speak_release} or later. '
                                                 f'Set minAppVersion to {speak_release} or a newer release')
         self.assertEqual(facts['minAppVersion'], speak_release)
+        audio = manifest(capabilities=['playback.audio', 'visualizer'])
+        results, facts = cp.check_submission(FakeGitHub(audio, package(audio)), REPO, 'alice', 'x', [])
+        self.assertEqual(results['appVersion'], 'The playback.audio and visualizer capabilities need Kiosk Satellite '
+                                                '2026.12.45 or later. Set minAppVersion to 2026.12.45 or a newer release')
+        self.assertEqual(facts['minAppVersion'], '2026.12.45')
         system_release = cp.CAPABILITY_APP_VERSIONS['overlay.system']
         system = manifest(capabilities=['overlay', 'overlay.system'])
         results, facts = cp.check_submission(FakeGitHub(system, package(system)), REPO, 'alice', 'x', [])

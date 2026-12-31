@@ -91,6 +91,8 @@ CAPABILITY_APP_VERSIONS = {
     'microphone': '2026.12.28',
     'view': '2026.12.29',
     'voice.speak': '2026.12.41',
+    'visualizer': '2026.12.45',
+    'playback.audio': '2026.12.45',
     'overlay.system': '2026.12.46',
 }
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
