@@ -91,6 +91,7 @@ CAPABILITY_APP_VERSIONS = {
     'microphone': '2026.12.28',
     'view': '2026.12.29',
     'voice.speak': '2026.12.41',
+    'overlay.system': '2026.12.46',
 }
 APP_REPOSITORY = 'jxlarrea/kiosk-satellite'
 TAG_PATTERN = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,150}')

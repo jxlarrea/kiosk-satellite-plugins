@@ -105,7 +105,7 @@ class FakeGitHub:
             return [self.release, older]
         if path == f'/repos/{REPO}/commits/refs/tags/{TAG}':
             return self.tag_revision.encode()
-        for version in ('2026.10.40', '2026.12.20', '2026.12.28'):
+        for version in ('2026.10.40', '2026.12.20', '2026.12.28', '2027.1.1'):
             if path == f'/repos/{cp.APP_REPOSITORY}/releases/tags/{version}':
                 return {'draft': False, 'prerelease': False, 'tag_name': version}
         raise LookupError(path)
@@ -408,6 +408,17 @@ class SubmissionTest(unittest.TestCase):
         self.assertEqual(results['appVersion'], f'The voice.speak capability needs Kiosk Satellite {speak_release} or later. '
                                                 f'Set minAppVersion to {speak_release} or a newer release')
         self.assertEqual(facts['minAppVersion'], speak_release)
+        system_release = cp.CAPABILITY_APP_VERSIONS['overlay.system']
+        system = manifest(capabilities=['overlay', 'overlay.system'])
+        results, facts = cp.check_submission(FakeGitHub(system, package(system)), REPO, 'alice', 'x', [])
+        self.assertEqual(results['appVersion'], f'The overlay.system capability needs Kiosk Satellite {system_release} or later. '
+                                                f'Set minAppVersion to {system_release} or a newer release')
+        self.assertEqual(facts['minAppVersion'], system_release)
+        # The next month's first release is newer, so a manifest that names it passes.
+        system = manifest(capabilities=['overlay.system'], minAppVersion='2027.1.1')
+        results, facts = cp.check_submission(FakeGitHub(system, package(system)), REPO, 'alice', 'x', [])
+        self.assertTrue(all(error is None for error in results.values()), results)
+        self.assertEqual((facts['capabilities'], facts['minAppVersion']), (['overlay.system'], '2027.1.1'))
 
     def test_a_card_sized_to_its_content_names_the_release_that_takes_it(self):
         # The manifest names 2026.10.40, which refuses the card's size.
