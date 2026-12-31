@@ -442,6 +442,23 @@ class SubmissionTest(unittest.TestCase):
         self.assertEqual(cp.app_version_for_index(fixed), cp.DASHBOARD_APP_VERSION)
         self.assertNotIn('appVersionNeed', cp.build_index(github, [{'repository': REPO, 'id': 'weather', 'added': '2026-10-01'}])['plugins'][0])
 
+    def test_a_card_groups_its_settings(self):
+        def grouped(group):
+            data = dashboard_manifest()
+            data['dashboard']['cards'][0]['settings'][0]['group'] = group
+            return data
+        good = grouped('Data source')
+        cp.validate_manifest(good)
+        self.assertEqual(cp.app_version_for_index(good), cp.CARD_GROUPS_APP_VERSION)
+        github = FakeGitHub(good, package(good, dashboard_files(), code=False))
+        results, _ = cp.check_submission(github, REPO, 'alice', 'x', [])
+        self.assertIn('settings in groups', results['appVersion'])
+        self.assertIn(cp.CARD_GROUPS_APP_VERSION, results['appVersion'])
+        self.assertFalse(cp.groups_card_settings(dashboard_manifest()))
+        for bad in ('', ' ', 'x' * 41, 3, None):
+            with self.assertRaises(ValueError, msg=bad):
+                cp.validate_manifest(grouped(bad))
+
     def test_a_card_keeps_rows_and_brings_a_popup(self):
         def doors(**more):
             return {'key': 'doors', 'type': 'list', 'name': 'Doors', 'addTitle': 'Add door', 'maxItems': 24,

@@ -61,7 +61,7 @@ A plugin brings up to 16 cards. A card whose plugin is off or removed shows its 
 
 ### Settings
 
-Each setting is a row in the card's settings, on the kiosk and in Remote Admin, in a group named after the card. Its value is stored on the card under its `key` and reads as `config.KEY` in the template. A setting the card has not stored yet reads as its `default`.
+Each setting is a row in the card's settings, on the kiosk and in Remote Admin, in a group named after the card or in [one you name](#settings-groups). Its value is stored on the card under its `key` and reads as `config.KEY` in the template. A setting the card has not stored yet reads as its `default`.
 
 | `type` | Row | `default` |
 | --- | --- | --- |
@@ -79,6 +79,27 @@ Each setting is a row in the card's settings, on the kiosk and in Remote Admin, 
 Keys are lowercase letters, digits and underscores. `type`, `grid_options`, `visibility`, `tap_action`, `hold_action`, `double_tap_action`, `view_layout`, `layout_options` and `background_color` belong to the dashboard and cannot be setting keys. A setting named `entity` is the card's entity: Kiosk Satellite subscribes to it, the template reads it as `entity` and the card's own tap and hold act on it unless the template sets its own.
 
 Every plugin card also gets the Actions, Visibility and Size every card has.
+
+### Settings groups
+
+A card with many settings can sort them into groups, the collapsible ones the built-in cards have. Give a setting a `group`, the title of the group it goes in:
+
+```json
+"settings": [
+  {"key": "entity", "type": "entity", "name": "Entity", "group": "Data source"},
+  {"key": "attribute", "type": "text", "name": "Attribute", "group": "Data source"},
+  {"key": "series_color", "type": "color", "name": "Series color", "group": "Chart style"},
+  {"key": "show_legend", "type": "switch", "name": "Show legend", "group": "Chart style"}
+]
+```
+
+- A title is at most 40 characters. Settings with the same `group` share one group, wherever they are in the list.
+- Groups show in the order their first settings come in the manifest. The first group is open when the card's settings open and one group is open at a time.
+- A setting without a `group` goes in the group named after the card, which takes its place in the same order.
+- Actions, Visibility and Size follow your groups, so pick other titles for yours.
+- The group is not stored on the card. You can add, rename or remove groups in an update and the cards on people's dashboards keep their settings.
+
+Kiosk Satellite releases up to 2026.12.45 refuse a manifest with a `group` on a card setting, so set `minAppVersion` to `2026.12.46` or later.
 
 ### List settings
 

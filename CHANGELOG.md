@@ -4,6 +4,8 @@
 
 ### Added
 
+- A setting of a `dashboard.card` card can name the `group` it goes in, such as `"group": "Data source"` (kiosk-satellite#2266). The card's settings then show in collapsible groups like those of the built-in cards, on the kiosk and in Remote Admin. Groups follow the order their first settings come in the manifest and a setting without one stays in the group named after the card. Needs a Kiosk Satellite release after 2026.12.45. Earlier releases refuse the manifest, so set `minAppVersion` to `2026.12.46`. docs/dashboard-cards.md describes it under **Settings groups**.
+
 - Add the `overlay.system` capability with `showSystemOverlay`, `hideSystemOverlay` and `systemOverlayState` (#129). They show native overlays over other apps, such as a clock over a streaming app, and work when Android restarted only the Kiosk Satellite service. KS owns the windows, hides them while KS is in front or Lockdown Mode is on and removes them when the plugin stops. `OverlaySpec.focusable` gives an overlay the keys of a remote. Needs the Display over other apps permission and a Kiosk Satellite release after 2026.12.45. docs/overlays.md describes it under **Overlays over other apps**.
 
 - A `popup` action in a card template can name values for the card's popup in `let`, such as `{"action": "popup", "let": {"selected": "=item"}}` on a row of a `repeat` (kiosk-satellite#2261). The popup's template reads them by name, as in `=selected.title`. They are worked out at the tap and stay the same until the popup closes. Needs a Kiosk Satellite release after 2026.12.45. Earlier releases open the popup without the values. docs/dashboard-cards.md describes it under **Open it on the row that was tapped**.

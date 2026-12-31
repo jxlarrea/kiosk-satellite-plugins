@@ -60,7 +60,7 @@ CARD_SETTING_KEY = re.compile(r'[a-z][a-z0-9_]*')
 CARD_KEYS = {'key', 'name', 'description', 'icon', 'group', 'template', 'size', 'settings', 'popup'}
 # What only a card's list setting takes, as a plugin's own list setting does.
 CARD_LIST_KEYS = {'fields', 'row', 'addTitle', 'maxItems', 'minItems', 'duplicate'}
-CARD_SETTING_KEYS = {'key', 'type', 'name', 'default', 'placeholder', 'options', 'domains', 'min', 'max',
+CARD_SETTING_KEYS = {'key', 'type', 'name', 'group', 'default', 'placeholder', 'options', 'domains', 'min', 'max',
                      'step'} | CARD_LIST_KEYS
 CARD_SETTING_TYPES = {'text', 'number', 'switch', 'entity', 'entities', 'select', 'color', 'icon', 'template', 'list'}
 # The field types of a card's list rows: a plugin's list fields without actions and lists inside.
@@ -84,6 +84,8 @@ DASHBOARD_APP_VERSION = '2026.12.3'
 # The first release that takes a dashboard card sized to its content (`rows` of `auto`), with a list setting or
 # with a popup of its own. Older ones refuse the manifest.
 CARD_EXTRAS_APP_VERSION = '2026.12.10'
+# The first release that takes a `group` on a dashboard card's setting. Older ones refuse the manifest.
+CARD_GROUPS_APP_VERSION = '2026.12.46'
 # The first release that takes each of these capabilities. Older ones refuse a manifest that declares it.
 CAPABILITY_APP_VERSIONS = {
     'vision.match': '2026.12.20',
@@ -546,6 +548,8 @@ def _validate_dashboard_card(card):
         if kind not in CARD_SETTING_TYPES:
             raise ValueError('Unsupported dashboard card setting type')
         _text(row, 'name', 40, 'dashboard card setting')
+        if 'group' in row:
+            _text(row, 'group', 40, 'dashboard card setting')
         if 'placeholder' in row:
             _text(row, 'placeholder', 120, 'dashboard card setting')
         if kind == 'list':
@@ -779,6 +783,16 @@ def card_extra(manifest):
     return None
 
 
+def groups_card_settings(manifest):
+    """Whether one of the plugin's dashboard cards names a group for a setting, which releases before
+    CARD_GROUPS_APP_VERSION refuse."""
+    dashboard = manifest.get('dashboard')
+    cards = dashboard.get('cards') if isinstance(dashboard, dict) else None
+    return any(isinstance(row, dict) and 'group' in row
+               for card in cards or [] if isinstance(card, dict)
+               for row in card.get('settings') or [])
+
+
 def app_version_need(manifest):
     """(release, why) for the oldest Kiosk Satellite release that installs the plugin whatever its minAppVersion
     says, or None. `why` starts the sentence that tells a submitter what needs that release."""
@@ -789,6 +803,8 @@ def app_version_need(manifest):
     extra = card_extra(manifest)
     if extra:
         needs.append((CARD_EXTRAS_APP_VERSION, f'A dashboard card with {extra} needs'))
+    if groups_card_settings(manifest):
+        needs.append((CARD_GROUPS_APP_VERSION, 'A dashboard card with settings in groups needs'))
     declared = manifest.get('capabilities')
     declared = set(declared) if isinstance(declared, list) else set()
     for version in set(CAPABILITY_APP_VERSIONS.values()):
