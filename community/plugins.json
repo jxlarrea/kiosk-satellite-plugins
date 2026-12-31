@@ -535,6 +535,11 @@
     "added": "2026-10-30"
   },
   {
+    "repository": "tac2sc/kiosk-terminal",
+    "id": "kiosk-tmux",
+    "added": "2026-12-31"
+  },
+  {
     "repository": "taclab/nightstand-clock",
     "id": "nightstand-clock",
     "added": "2026-10-22"
