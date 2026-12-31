@@ -490,6 +490,11 @@
     "added": "2026-12-23"
   },
   {
+    "repository": "rickkdotnet/ks-tomtom-route-card",
+    "id": "ks-tomtom-route-card",
+    "added": "2026-12-31"
+  },
+  {
     "repository": "rsaberr/kiosk-satellite-video-intercom",
     "id": "video-intercom",
     "added": "2026-10-29"
