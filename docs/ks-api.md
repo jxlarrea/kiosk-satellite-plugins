@@ -9,6 +9,7 @@ Every plugin declares `"apiVersion": 1`. All features below belong to that singl
 | Manifest capability | Host interaction |
 | --- | --- |
 | `overlay` | Show or update the plugin's floating window and [native overlays](overlays.md) |
+| `overlay.system` | Show [overlays over other apps](overlays.md#overlays-over-other-apps). Needs the Display over other apps permission |
 | `view` | Offer full-screen [plugin views](views.md) in Compass navigation, Quick Controls, gestures and `ks://view` links |
 | `screensaver` | Register rendering content inside the stock screensaver system and tint the widgets over it. See [Tint the widgets](screensavers.md#tint-the-widgets) |
 | `screensaver.mode` | Choose which screensaver shows while the plugin runs. See [Switch screensavers](screensavers.md#switch-screensavers) |
@@ -955,6 +956,8 @@ These methods operate on resources owned by the plugin and are part of SDK 1.
 | `onEvent("window.action", payload)` | The plugin window's button was pressed. Empty payload |
 | `onEvent("window.closed", payload)` | The user dismissed its window. Empty payload |
 | `onEvent("overlay.closed", payload)` | Back closed one of its overlays. `key` names it |
+| `onEvent("system_overlay.closed", payload)` | Back or an outside touch closed one of its overlays over other apps. `key` names it |
+| `onEvent("system_overlay.state", payload)` | Overlays over other apps can show again or no longer can. `available`, `reason`. See [Overlays over other apps](overlays.md#overlays-over-other-apps) |
 | `onEvent("settings.button", payload)` | A settings button was pressed. `id` names it and `run` names the run to report on |
 | `onEvent("settings.choices", payload)` | Refresh was pressed on a choices setting. `key` names it and `run` names the run |
 | `onEvent("settings.cancel", payload)` | A run ended before the plugin finished it. `run`, `reason`: `canceled`, `replaced` or `timeout` |

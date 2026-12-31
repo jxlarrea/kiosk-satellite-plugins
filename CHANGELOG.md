@@ -4,6 +4,8 @@
 
 ### Added
 
+- Add the `overlay.system` capability with `showSystemOverlay`, `hideSystemOverlay` and `systemOverlayState` (#129). They show native overlays over other apps, such as a clock over a streaming app, and work when Android restarted only the Kiosk Satellite service. KS owns the windows, hides them while KS is in front or Lockdown Mode is on and removes them when the plugin stops. `OverlaySpec.focusable` gives an overlay the keys of a remote. Needs the Display over other apps permission and a Kiosk Satellite release after 2026.12.45. docs/overlays.md describes it under **Overlays over other apps**.
+
 - A `popup` action in a card template can name values for the card's popup in `let`, such as `{"action": "popup", "let": {"selected": "=item"}}` on a row of a `repeat` (kiosk-satellite#2261). The popup's template reads them by name, as in `=selected.title`. They are worked out at the tap and stay the same until the popup closes. Needs a Kiosk Satellite release after 2026.12.45. Earlier releases open the popup without the values. docs/dashboard-cards.md describes it under **Open it on the row that was tapped**.
 
 - Add the `visualizer` and `playback.audio` capabilities (kiosk-satellite#2231). `publishVisualizer` and `publishVisualizerAsset` add music visualizers to Now Playing, drawn by an Android view or a page. KS sends the stage, the song and up to 60 `AudioFrame`s a second with levels, spectrum, beats, tempo and optional waveform and FFT. `openPlaybackAudio` gives a plugin the same frames outside Now Playing. See [Music visualizers](docs/visualizers.md) and the [Visualizers example](examples/visualizers). Needs a Kiosk Satellite release after 2026.12.44.

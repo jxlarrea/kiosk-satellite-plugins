@@ -130,6 +130,48 @@ host.setContentInsets(0, 0, 0, 76);
 
 Hello World's top bar reserves its depth whenever its height changes and frees it when hidden.
 
+## Overlays over other apps
+
+`showSystemOverlay(String key, OverlaySpec spec, OverlayFactory factory)` shows an overlay over whatever app is on screen, such as a clock over a TV streaming app. Declare `"overlay.system"` in `capabilities`. It takes the same spec and factory as `showOverlay`. `hideSystemOverlay(String key)` removes one.
+
+```java
+host.showSystemOverlay("clock", OverlaySpec.at(OverlaySpec.TOP_RIGHT)
+    .inset(24)
+    .touchable(false)
+    .enter(OverlaySpec.FADE), factory);
+```
+
+KS shows each one in an Android window of its own, so it needs no KS screen. When Android stops KS for memory and restarts only its service, the plugin starts again and an overlay it shows in `start()` comes up over the app in front. Do not show a hidden `showOverlay` view to get a `Context` or a `KsTheme` first. The factory receives both.
+
+They show only while all of this holds:
+
+- The kiosk has the **Display over other apps** permission. The plugin's page lists it under **Required system permissions** with a button to grant it.
+- Another app is in front. While KS is in front its system overlays hide, since they would cover the menu, the screensaver and the PIN pad. Use `showOverlay` with the same factory for the kiosk itself.
+- Lockdown Mode is off.
+- The device has a screen.
+
+You can call `showSystemOverlay` at any time. The overlay appears once it can and hides again when it cannot. A hidden overlay keeps its view, so a page in a `WebView` does not load again. `systemOverlayState()` returns `{available, reason}`. The `reason` is empty while overlays can show, else `permission`, `foreground`, `lockdown` or `no_screen`. Later changes arrive as `onEvent("system_overlay.state", state)`.
+
+`OverlaySpec` works as it does for `showOverlay`, with these differences:
+
+| Method | Over other apps |
+| --- | --- |
+| `focusable(boolean)` | The overlay takes the keys, such as a remote's D-pad and Back, away from the app under it. Needed for anything a remote controls. Defaults to off. `showOverlay` ignores it |
+| `closeOnBack` | Works only with `focusable(true)`. The view sees Back first |
+| `closeOnOutsideTouch` | The touch always reaches the app under it too |
+| `touchable(false)` | Touches pass through. On a touchscreen with Android 12 or later KS draws the overlay at the opacity Android still lets touches through, 80 percent by default |
+| `enter`, `exit` | `SLIDE` and `SCALE` fade |
+| `FILL` | Fills the screen less the system bars in view |
+| `layer`, `opaque` | No effect |
+
+- A plugin can show four system overlays, apart from its four native overlays, with at most eight changes per second. The keys are separate too.
+- Back or an outside touch that closes one sends `onEvent("system_overlay.closed", {"key": key})`.
+- The kiosk's **Scale UI** and theme apply. `onThemeChanged` runs when the theme changes. A new **Scale UI** value builds the view again.
+- KS removes them when the session ends. An error in `create` disables the plugin, as with `showOverlay`.
+- An app can hide the overlays of other apps, such as a payment screen. System overlays do not show there. Android's own Settings app does this too, so test over a different app.
+- A view inside an overlay gets focus only with `focusable(true)`. Android draws a gray box over the focused view once a remote is used. Call `setDefaultFocusHighlightEnabled(false)` on views that draw their own focus state. It needs Android 8 or later.
+- Requires a Kiosk Satellite release after 2026.12.45. Older releases refuse to install a plugin that declares `overlay.system`, so set `minAppVersion` for a clear message.
+
 ## Close on an outside touch
 
 With `closeOnOutsideTouch(true)`, a touch anywhere outside the overlay closes it, the way a popup menu closes, and KS sends `onEvent("overlay.closed", {"key": key})`. By default that touch only closes the overlay, so a tap meant to dismiss a menu does not also press a dashboard button under it. Add `passOutsideTouch(true)` to let it through as well. Touches inside the overlay reach it as usual, and other plugin overlays above it are not "outside".
