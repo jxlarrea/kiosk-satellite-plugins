@@ -300,6 +300,11 @@
     "added": "2026-12-29"
   },
   {
+    "repository": "jquatier/kiosk-satellite-doodle-board",
+    "id": "doodle-board",
+    "added": "2026-12-31"
+  },
+  {
     "repository": "jquatier/kiosk-satellite-tv-remote",
     "id": "tv-remote",
     "added": "2026-12-28"
