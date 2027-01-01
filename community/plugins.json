@@ -100,6 +100,11 @@
     "added": "2026-12-29"
   },
   {
+    "repository": "danielebuso/kiosk-satellite-protect-alarm",
+    "id": "protect-alarm",
+    "added": "2027-01-01"
+  },
+  {
     "repository": "dark-matter-design/kiosk-satellite-plugin-apple-shared-album",
     "id": "apple-shared-album",
     "added": "2026-10-20"
