@@ -459,6 +459,24 @@ class SubmissionTest(unittest.TestCase):
             with self.assertRaises(ValueError, msg=bad):
                 cp.validate_manifest(grouped(bad))
 
+    def test_a_nested_list_in_a_subtitle_needs_its_release(self):
+        def cameras(subtitle):
+            return manifest(settings=[{
+                'key': 'cameras', 'type': 'list', 'title': 'Cameras', 'default': [],
+                'row': {'title': 'name', 'subtitle': subtitle},
+                'fields': [
+                    {'key': 'name', 'type': 'string', 'title': 'Name'},
+                    {'key': 'objects', 'type': 'list', 'title': 'Objects',
+                     'fields': [{'key': 'object', 'type': 'string', 'title': 'Object'}]},
+                ]}])
+        for subtitle in ('objects', ['name', 'objects']):
+            good = cameras(subtitle)
+            cp.validate_manifest(good)
+            self.assertEqual(cp.app_version_for_index(good), cp.NESTED_SUBTITLE_APP_VERSION)
+            self.assertIn('nested list', cp.app_version_need(good)[1])
+        self.assertFalse(cp.nested_list_subtitle(cameras('name')))
+        self.assertFalse(cp.nested_list_subtitle(manifest()))
+
     def test_a_card_keeps_rows_and_brings_a_popup(self):
         def doors(**more):
             return {'key': 'doors', 'type': 'list', 'name': 'Doors', 'addTitle': 'Add door', 'maxItems': 24,

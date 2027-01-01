@@ -4,6 +4,8 @@
 
 ### Added
 
+- A list setting can name a nested list in `row.subtitle`, alone or as one of its keys (kiosk-satellite#2280). Each row then shows the titles of its nested rows, such as **Person, Car** under a camera, on the kiosk and in Remote Admin. Entities and plugin choices show by name, rows without a title are left out and an empty nested list gives way to the next key. Needs a Kiosk Satellite release after 2027.1.1. Earlier releases refuse the manifest, so set `minAppVersion` to `2027.1.2`. docs/creating-plugins.md describes it under **Nested lists on the second line**.
+
 - A setting of a `dashboard.card` card can name the `group` it goes in, such as `"group": "Data source"` (kiosk-satellite#2266). The card's settings then show in collapsible groups like those of the built-in cards, on the kiosk and in Remote Admin. Groups follow the order their first settings come in the manifest and a setting without one stays in the group named after the card. Needs a Kiosk Satellite release after 2026.12.45. Earlier releases refuse the manifest, so set `minAppVersion` to `2026.12.46`. docs/dashboard-cards.md describes it under **Settings groups**.
 
 - Add the `overlay.system` capability with `showSystemOverlay`, `hideSystemOverlay` and `systemOverlayState` (#129). They show native overlays over other apps, such as a clock over a streaming app, and work when Android restarted only the Kiosk Satellite service. KS owns the windows, hides them while KS is in front or Lockdown Mode is on and removes them when the plugin stops. `OverlaySpec.focusable` gives an overlay the keys of a remote. Needs the Display over other apps permission and a Kiosk Satellite release after 2026.12.45. docs/overlays.md describes it under **Overlays over other apps**.

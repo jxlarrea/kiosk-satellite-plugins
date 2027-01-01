@@ -405,9 +405,34 @@ A `list` setting holds rows that users add, edit, reorder and delete. Each row i
 | `minItems` | Rows the list needs while it is shown. 0 unless set |
 | `addTitle` | The add row's label and the new row editor's title, such as `Add item`. Defaults to Add |
 | `duplicate` | `true` adds Duplicate beside Delete in the row editor. It turns the open row into a new row that holds a copy of the fields on screen, actions included, and Save adds it at the end of the list. Duplicate is not offered while the list is at `maxItems`. Off unless set |
-| `row` | What a row shows: `title` is a field key and defaults to the first `string` field. `subtitle` is a key or up to four keys, and the first one that is shown and not empty wins. `icon` names an `icon` field. An `entity` field shows the entity's friendly name and state. As the title it also brings the entity's icon unless the row has its own, with its state and entity ID below unless `subtitle` has something to show |
+| `row` | What a row shows: `title` is a field key and defaults to the first `string` field. `subtitle` is a key or up to four keys, and the first one that is shown and not empty wins. `icon` names an `icon` field. An `entity` field shows the entity's friendly name and state. As the title it also brings the entity's icon unless the row has its own, with its state and entity ID below unless `subtitle` has something to show. `subtitle` can also name a [nested list](#nested-lists-on-the-second-line) |
 
 A list can hold one nested list, which opens inside the same editor. Lists cannot go deeper. The editor's Save stays off until every shown `required` field is filled in and every shown list has `minItems` rows. A list counts as one of the 50 settings, and its saved value is at most 32 KB.
+
+### Nested lists on the second line
+
+Name a nested list in `subtitle` to show what it holds without opening the row. This list of cameras shows **Person, Car** under a camera that watches for both:
+
+```json
+{
+  "key": "cameras", "type": "list", "title": "Cameras", "default": [],
+  "row": { "title": "name", "subtitle": ["objects", "note"] },
+  "fields": [
+    { "key": "name", "type": "string", "title": "Name", "required": true },
+    { "key": "note", "type": "string", "title": "Note" },
+    { "key": "objects", "type": "list", "title": "Objects",
+      "fields": [{ "key": "object", "type": "string", "title": "Object", "choices": "plugin" }] }
+  ]
+}
+```
+
+- The titles of the nested rows show in order with a comma between them. The nested list's own `row.title` picks the field, or its first `string` field without one. Entities and plugin choices show by name.
+- Nested rows without a title are left out. When none has one, the next key in `subtitle` shows.
+- A nested list cannot be the row's `title`.
+
+Kiosk Satellite releases up to 2027.1.1 refuse a manifest with a nested list in `subtitle`, so set `minAppVersion` to `2027.1.2` or later.
+
+### List values and conditions
 
 `configure` receives a list as a read-only `List` of `Map` rows, in the order the user set. KS fills in every field, so each row has all its keys:
 

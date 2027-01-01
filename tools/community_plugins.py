@@ -86,6 +86,8 @@ DASHBOARD_APP_VERSION = '2026.12.3'
 CARD_EXTRAS_APP_VERSION = '2026.12.10'
 # The first release that takes a `group` on a dashboard card's setting. Older ones refuse the manifest.
 CARD_GROUPS_APP_VERSION = '2026.12.46'
+# The first release that takes a nested list in a list setting's `row.subtitle`. Older ones refuse the manifest.
+NESTED_SUBTITLE_APP_VERSION = '2027.1.2'
 # The first release that takes each of these capabilities. Older ones refuse a manifest that declares it.
 CAPABILITY_APP_VERSIONS = {
     'vision.match': '2026.12.20',
@@ -793,6 +795,20 @@ def groups_card_settings(manifest):
                for row in card.get('settings') or [])
 
 
+def nested_list_subtitle(manifest):
+    """Whether one of the plugin's list settings names a nested list in its row's subtitle, which releases before
+    NESTED_SUBTITLE_APP_VERSION refuse."""
+    for setting in manifest.get('settings') or []:
+        if not isinstance(setting, dict) or setting.get('type') != 'list' or not isinstance(setting.get('row'), dict):
+            continue
+        shown = setting['row'].get('subtitle')
+        keys = shown if isinstance(shown, list) else [shown]
+        if any(isinstance(field, dict) and field.get('type') == 'list' and field.get('key') in keys
+               for field in setting.get('fields') or []):
+            return True
+    return False
+
+
 def app_version_need(manifest):
     """(release, why) for the oldest Kiosk Satellite release that installs the plugin whatever its minAppVersion
     says, or None. `why` starts the sentence that tells a submitter what needs that release."""
@@ -805,6 +821,8 @@ def app_version_need(manifest):
         needs.append((CARD_EXTRAS_APP_VERSION, f'A dashboard card with {extra} needs'))
     if groups_card_settings(manifest):
         needs.append((CARD_GROUPS_APP_VERSION, 'A dashboard card with settings in groups needs'))
+    if nested_list_subtitle(manifest):
+        needs.append((NESTED_SUBTITLE_APP_VERSION, 'A list setting with a nested list in its subtitle needs'))
     declared = manifest.get('capabilities')
     declared = set(declared) if isinstance(declared, list) else set()
     for version in set(CAPABILITY_APP_VERSIONS.values()):
