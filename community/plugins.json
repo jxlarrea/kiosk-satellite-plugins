@@ -235,6 +235,11 @@
     "added": "2026-12-24"
   },
   {
+    "repository": "gitagogaming/ks-two-way-audio",
+    "id": "two-way-audio",
+    "added": "2027-01-02"
+  },
+  {
     "repository": "hmmbob/kiosk-satellite-bing-wallpapers",
     "id": "kiosk-satellite-bing-wallpapers",
     "added": "2026-10-21"
